@@ -1,9 +1,15 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { PLACES, type Shot } from "@/lib/places";
 import type { City, Leg } from "@/lib/catalog";
 import { pretty, stayHref } from "@/lib/logic";
 import type { Heart, Member } from "@/lib/types";
+
+const CityMap = dynamic(() => import("./RouteMap").then((m) => m.CityMap), {
+  ssr: false,
+  loading: () => <div className="map-fallback">Loading the map…</div>,
+});
 
 function Frame({ shot, eager }: { shot: Shot; eager?: boolean }) {
   return (
@@ -69,6 +75,9 @@ export function CityDetail({
           {mine("city", city.id) ? "♥" : "♡"} {names("city", city.id).length || ""} {names("city", city.id).join(", ")}
         </button>
       </header>
+      <div className="mapwrap city">
+        <CityMap lat={city.lat} lng={city.lng} name={city.name} />
+      </div>
 
       {arrive && (
         <section className="leg-block">

@@ -3,13 +3,15 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ComparePanel, GroupPanel, PlanPanel, RoutePanel, SurveyPanel } from "./panels";
+import { Onboarding } from "./Onboarding";
+import { budgetOverlap, money, overlapInfo, pretty } from "@/lib/logic";
 import type { Bundle, HeartType, Member, MemberInput } from "@/lib/types";
 
 const TABS = [
   ["group", "Group"],
   ["survey", "Survey"],
   ["compare", "Compare"],
-  ["route", "Italy + Greece"],
+  ["route", "Routes"],
   ["plan", "Plan"],
 ] as const;
 
@@ -20,16 +22,20 @@ export function TripStudio({ bundle: initial, initialTab }: { bundle: Bundle; in
   const [bundle, setBundle] = useState(initial);
   const [tab, setTab] = useState<Tab>(TABS.some((t) => t[0] === initialTab) ? (initialTab as Tab) : "group");
   const [me, setMe] = useState<Member | null>(null);
+  const [ready, setReady] = useState(false);
+  const [showOnboard, setShowOnboard] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const [joinName, setJoinName] = useState("");
-  const [tripName, setTripName] = useState("After graduation");
+  const [tripName, setTripName] = useState("June 2027");
   const [copied, setCopied] = useState(false);
   const code = bundle.trip.code;
 
   useEffect(() => {
     const id = localStorage.getItem(`andiamo:${code}`);
+    const done = localStorage.getItem(`andiamo:${code}:onboarded`);
     setMe(bundle.members.find((m) => m.id === id) || null);
+    setShowOnboard(!id && done !== "1");
+    setReady(true);
   }, [bundle, code]);
 
   async function refresh() {
@@ -49,18 +55,21 @@ export function TripStudio({ bundle: initial, initialTab }: { bundle: Bundle; in
     setSaving(false);
     if (!res.ok) {
       setError(json.error || "Could not save.");
-      return;
+      return false;
     }
     localStorage.setItem(`andiamo:${code}`, json.id);
+    localStorage.setItem(`andiamo:${code}:onboarded`, "1");
     setMe(json);
+    setShowOnboard(false);
     await refresh();
     if (!opts?.stay) setTab("group");
+    return true;
   }
 
   async function onHeart(targetType: HeartType, targetId: string) {
     if (!me) {
-      setTab("survey");
-      setError("Add your name in the survey first. Then you can heart places.");
+      setShowOnboard(true);
+      setError("Tell the group your name first. Then you can heart places.");
       return;
     }
     setError(null);
@@ -85,65 +94,50 @@ export function TripStudio({ bundle: initial, initialTab }: { bundle: Bundle; in
       body: JSON.stringify({ name: tripName }),
     });
     const trip = await res.json();
-    if (res.ok) router.push(`/t/${trip.code}?tab=survey`);
+    if (res.ok) router.push(`/t/${trip.code}`);
   }
 
   async function copyLink() {
     const url = `${window.location.origin}/t/${code}`;
     await navigator.clipboard.writeText(url);
-    setError(null);
-    setJoinName("");
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
   }
 
+  const overlap = overlapInfo(bundle.members);
+  const budget = budgetOverlap(bundle.members);
+  const dateLabel = overlap.best.length
+    ? `${pretty(overlap.best[0])} – ${pretty(overlap.best[overlap.best.length - 1])}`
+    : "Early June 2027";
+  const budgetLabel = budget?.ok ? `${money(budget.floor)}–${money(budget.ceiling)}` : "Set a budget";
+
   return (
     <main className="shell">
       <header className="masthead">
-        <div>
-          <div className="kicker">{bundle.trip.demo ? "Sample group · Villanova ’27" : "Your group"}</div>
-          <div className="brand">
-            Andiamo
-            <small>{bundle.trip.name}. Early June 2027, from Philadelphia or New York.</small>
-          </div>
+        <button className="brand" type="button" onClick={() => setTab("group")}>
+          Andiamo
+        </button>
+        <div className="searchbar" role="group" aria-label="This trip">
+          <span>
+            <em>Dates</em>
+            <b>{dateLabel}</b>
+          </span>
+          <span>
+            <em>Travelers</em>
+            <b>
+              {bundle.members.length} {bundle.members.length === 1 ? "person" : "people"}
+            </b>
+          </span>
+          <span>
+            <em>Shared budget</em>
+            <b>{budgetLabel}</b>
+          </span>
         </div>
         <div className="top-actions">
-          {me ? (
-            <span className="muted">You are {me.name}</span>
-          ) : (
-            <form
-              className="inline"
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (!joinName.trim()) return;
-                onSave(
-                  {
-                    name: joinName.trim(),
-                    budgetMin: 1500,
-                    budgetMax: 2500,
-                    freeFrom: "2027-06-05",
-                    freeTo: "2027-06-19",
-                    blackouts: [],
-                    length: "either",
-                    vibes: [],
-                    lodging: "mid",
-                  },
-                  { stay: true },
-                );
-              }}
-            >
-              <input
-                aria-label="Your name"
-                placeholder="Your name to join"
-                value={joinName}
-                onChange={(e) => setJoinName(e.target.value)}
-              />
-            </form>
-          )}
           <button className="btn" type="button" onClick={copyLink}>
-            {copied ? "Link copied" : "Copy invite link"}
+            {copied ? "Copied" : "Invite"}
           </button>
-          <form onSubmit={createTrip} className="inline" style={{ display: "flex", gap: 6 }}>
+          <form onSubmit={createTrip} className="inline">
             <input aria-label="New trip name" value={tripName} onChange={(e) => setTripName(e.target.value)} />
             <button className="btn primary" type="submit">
               New trip
@@ -152,20 +146,85 @@ export function TripStudio({ bundle: initial, initialTab }: { bundle: Bundle; in
         </div>
       </header>
 
-      <nav className="tabs">
+      <nav className="tabs" aria-label="Sections">
         {TABS.map(([id, label]) => (
           <button key={id} className={tab === id ? "tab on" : "tab"} onClick={() => setTab(id)} type="button">
             {label}
           </button>
         ))}
       </nav>
-      {error && <p className="err">{error}</p>}
+      {error && !showOnboard && <p className="err">{error}</p>}
 
       {tab === "group" && <GroupPanel bundle={bundle} onHeart={onHeart} me={me} />}
       {tab === "survey" && <SurveyPanel me={me} saving={saving} onSave={onSave} />}
       {tab === "compare" && <ComparePanel bundle={bundle} me={me} onHeart={onHeart} />}
       {tab === "route" && <RoutePanel bundle={bundle} me={me} onHeart={onHeart} />}
       {tab === "plan" && <PlanPanel bundle={bundle} />}
+
+      <nav className="dock" aria-label="Sections">
+        {TABS.map(([id, label]) => (
+          <button key={id} className={tab === id ? "on" : ""} type="button" onClick={() => setTab(id)}>
+            <DockIcon id={id} />
+            {label}
+          </button>
+        ))}
+      </nav>
+
+      {ready && showOnboard && (
+        <Onboarding
+          saving={saving}
+          error={error}
+          onLater={() => {
+            localStorage.setItem(`andiamo:${code}:onboarded`, "1");
+            setShowOnboard(false);
+          }}
+          onDone={(input) => onSave(input)}
+        />
+      )}
     </main>
+  );
+}
+
+function DockIcon({ id }: { id: Tab }) {
+  const props = { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, "aria-hidden": true };
+  if (id === "group") {
+    return (
+      <svg {...props}>
+        <circle cx="9" cy="8" r="3" />
+        <path d="M3.5 19c.6-3 2.7-4.5 5.5-4.5S14 16 14.5 19" />
+        <circle cx="17" cy="9" r="2.2" />
+        <path d="M16.2 14.6c2.2.3 3.8 1.6 4.3 4.4" />
+      </svg>
+    );
+  }
+  if (id === "survey") {
+    return (
+      <svg {...props}>
+        <rect x="5" y="3.5" width="14" height="17" rx="2" />
+        <path d="M8 8h8M8 12h8M8 16h5" />
+      </svg>
+    );
+  }
+  if (id === "compare") {
+    return (
+      <svg {...props}>
+        <rect x="3.5" y="4" width="7" height="16" rx="1.5" />
+        <rect x="13.5" y="8" width="7" height="12" rx="1.5" />
+      </svg>
+    );
+  }
+  if (id === "route") {
+    return (
+      <svg {...props}>
+        <path d="M12 21s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10z" />
+        <circle cx="12" cy="11" r="2" />
+      </svg>
+    );
+  }
+  return (
+    <svg {...props}>
+      <rect x="4" y="5" width="16" height="15" rx="2" />
+      <path d="M8 3.5V7M16 3.5V7M4 10h16" />
+    </svg>
   );
 }

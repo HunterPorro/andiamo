@@ -66,6 +66,8 @@ The sample group, the cost comparison, and the Italy + Greece map:
 
 ![Group summary](docs/screenshots/group.png)
 
+![First-run survey](docs/screenshots/survey.png)
+
 ![Compare trips](docs/screenshots/compare.png)
 
 ![Italy and Greece route](docs/screenshots/route.png)

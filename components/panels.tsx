@@ -37,12 +37,22 @@ import {
 } from "@/lib/logic";
 import type { Bundle, HeartType, Member, MemberInput, Stopover, Vibe } from "@/lib/types";
 
-const RouteMap = dynamic(() => import("./RouteMap"), {
+const RoutesMap = dynamic(() => import("./RouteMap").then((m) => m.RoutesMap), {
+  ssr: false,
+  loading: () => <div className="map-fallback">Loading the map…</div>,
+});
+const WorldMap = dynamic(() => import("./RouteMap").then((m) => m.WorldMap), {
   ssr: false,
   loading: () => <div className="map-fallback">Loading the map…</div>,
 });
 
 const TIERS: Lodging[] = ["hostel", "budget", "mid", "boutique", "luxury"];
+const ROUTE_COLORS: Record<string, string> = {
+  "week-value": "#006ce4",
+  "week-classic": "#e8590c",
+  "two-openjaw": "#0ca678",
+  "two-classic": "#9c36b5",
+};
 const VIBES = Object.keys(VIBE_LABEL) as Vibe[];
 
 function Photo({ src, label }: { src: string; label?: string }) {
@@ -293,7 +303,7 @@ export function SurveyPanel({
 }: {
   me: Member | null;
   saving: boolean;
-  onSave: (input: MemberInput, opts?: { stay?: boolean }) => Promise<void>;
+  onSave: (input: MemberInput, opts?: { stay?: boolean }) => Promise<void | boolean>;
 }) {
   const [form, setForm] = useState<MemberInput>(me ? { ...me } : blank());
   const [msg, setMsg] = useState<string | null>(null);
@@ -508,6 +518,13 @@ export function ComparePanel({
         Mid-range is the researched total. The other lodging steps scale lodging and food from that baseline. Flights and
         getting around stay put. Not quotes. Sightseeing tickets, bags, insurance, and nightlife are mostly extra.
       </p>
+      <div className="mapwrap short">
+        <WorldMap
+          selected={selected}
+          onSelect={setSelected}
+          labels={Object.fromEntries(rows.map((row) => [row.d.id, `${row.d.name} · ${moneyRange(row.cost.total)}`]))}
+        />
+      </div>
       <div className="destgrid">
         {rows.map((row) => {
           const shot = DEST_SHOTS[row.d.id];
@@ -521,7 +538,7 @@ export function ComparePanel({
               <img src={shot?.src || row.d.image} alt={shot?.alt || row.d.name} loading="lazy" decoding="async" />
               <p className="kicker">{row.d.badge}</p>
               <h3>{row.d.name}</h3>
-              <p>{moneyRange(row.cost.total)} · estimate</p>
+              <p className="price-line">{moneyRange(row.cost.total)}</p>
             </button>
           );
         })}
@@ -635,10 +652,6 @@ export function RoutePanel({
   const route = routeById(routeId)!;
   const overlap = overlapInfo(bundle.members);
   const start = overlap.best.length >= 7 ? overlap.best[0] : "2027-06-05";
-  const points = route.stops.map((s) => {
-    const city = cityById(s.cityId)!;
-    return { name: city.name, lat: city.lat, lng: city.lng };
-  });
   let cursor = start;
   const stays = route.stops.map((s) => {
     const checkin = cursor;
@@ -664,7 +677,15 @@ export function RoutePanel({
         ))}
       </div>
       <div className="mapwrap">
-        <RouteMap key={route.id} points={points} />
+        <RoutesMap activeId={routeId} onSelect={setRouteId} />
+        <div className="mapkey">
+          {ROUTES.map((r) => (
+            <button key={r.id} type="button" className={r.id === routeId ? "on" : ""} onClick={() => setRouteId(r.id)}>
+              <i style={{ background: ROUTE_COLORS[r.id] }} />
+              {r.weeks === 1 ? "1 week" : "2 weeks"} · {r.name.split(":")[0]}
+            </button>
+          ))}
+        </div>
       </div>
       <section className="card">
         <h2>{route.name}</h2>
