@@ -99,12 +99,12 @@ export function TripStudio({ bundle: initial, initialTab }: { bundle: Bundle; in
 
   return (
     <main className="shell">
-      <header className="top">
+      <header className="masthead">
         <div>
-          <div className="kicker">{bundle.trip.demo ? "Sample group" : "Your group"}</div>
+          <div className="kicker">{bundle.trip.demo ? "Sample group · Villanova ’27" : "Your group"}</div>
           <div className="brand">
             Andiamo
-            <small>{bundle.trip.name} · early June 2027 · from PHL or NYC</small>
+            <small>{bundle.trip.name}. Early June 2027, from Philadelphia or New York.</small>
           </div>
         </div>
         <div className="top-actions">

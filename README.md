@@ -69,3 +69,5 @@ The sample group, the cost comparison, and the Italy + Greece map:
 ![Compare trips](docs/screenshots/compare.png)
 
 ![Italy and Greece route](docs/screenshots/route.png)
+
+![Rome](docs/screenshots/city.png)

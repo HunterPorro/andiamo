@@ -2,6 +2,8 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
+import { CityDetail } from "./CityDetail";
+import { DEST_SHOTS } from "@/lib/places";
 import {
   DESTINATIONS,
   TIER_LABEL,
@@ -93,11 +95,31 @@ export function GroupPanel({
 
   return (
     <div className="stack">
-      <p className="banner">
-        {bundle.trip.demo
-          ? "This sample is five fictional friends from Villanova ’27. Copy the invite link, or start a new trip and send that instead. Prices are estimates, not quotes."
-          : "Share the invite link. Each person answers the survey. Hearts and the plan update for everyone on this trip."}
-      </p>
+      <section className="mast">
+        <img
+          src={DEST_SHOTS["italy-greece"].src}
+          alt={DEST_SHOTS["italy-greece"].alt}
+          width={1200}
+          height={800}
+        />
+        <div className="mast-copy">
+          <p className="kicker">{bundle.trip.demo ? "Five friends, one ceiling" : bundle.trip.name}</p>
+          <h2>
+            {overlap.best.length
+              ? `${pretty(overlap.best[0])} to ${pretty(overlap.best[overlap.best.length - 1])}.`
+              : "Dates still don’t overlap."}
+          </h2>
+          <p className="lede">
+            {budget?.ok
+              ? `${money(budget.floor)}–${money(budget.ceiling)} is what every survey can live with.`
+              : "The budgets don’t overlap yet."}{" "}
+            {plan.winnerId
+              ? `${destById(plan.winnerId)?.name} is where the hearts are pointing.`
+              : "The plan starts once someone answers."}
+          </p>
+          <p className="caption">{DEST_SHOTS["italy-greece"].credit}</p>
+        </div>
+      </section>
       {members.length === 0 ? (
         <div className="card">
           <h2>Nobody has answered yet</h2>
@@ -486,25 +508,27 @@ export function ComparePanel({
         Mid-range is the researched total. The other lodging steps scale lodging and food from that baseline. Flights and
         getting around stay put. Not quotes. Sightseeing tickets, bags, insurance, and nightlife are mostly extra.
       </p>
-      <div className="compare">
-        <div>
-          {rows.map((row) => (
+      <div className="destgrid">
+        {rows.map((row) => {
+          const shot = DEST_SHOTS[row.d.id];
+          return (
             <button
               key={row.d.id}
               type="button"
-              className={row.d.id === current.d.id ? "listbtn on" : "listbtn"}
+              className={row.d.id === current.d.id ? "destcard on" : "destcard"}
               onClick={() => setSelected(row.d.id)}
             >
-              <span>
-                {row.d.name}
-                <span className="who">{row.d.badge}</span>
-              </span>
-              <span>{moneyRange(row.cost.total)}</span>
+              <img src={shot?.src || row.d.image} alt={shot?.alt || row.d.name} loading="lazy" decoding="async" />
+              <p className="kicker">{row.d.badge}</p>
+              <h3>{row.d.name}</h3>
+              <p>{moneyRange(row.cost.total)} · estimate</p>
             </button>
-          ))}
-        </div>
+          );
+        })}
+      </div>
+      <div className="compare">
         <article className="card">
-          <Photo src={current.d.image} label={current.d.badge} />
+          <Photo src={DEST_SHOTS[current.d.id]?.src || current.d.image} label={current.d.badge} />
           <div className="kicker">Estimate · {weeks === 1 ? "1 week" : "2 weeks"} · {TIER_LABEL[lodging]}</div>
           <h2>{current.d.name}</h2>
           <div className="price">{moneyRange(current.cost.total)}</div>
@@ -515,7 +539,12 @@ export function ComparePanel({
             ))}
             {extra && <i style={{ width: `${(extraMid / sum) * 100}%`, background: "#3e6848" }} />}
           </div>
-          <div className="legend">Bar uses the midpoint of each range.</div>
+          <div className="legend">
+            <span><b style={{ background: "#1b1612" }} />Flights</span>
+            <span><b style={{ background: "#9c3b24" }} />Lodging</span>
+            <span><b style={{ background: "#c4843a" }} />Food</span>
+            <span><b style={{ background: "#163e48" }} />Getting around</span>
+          </div>
           {parts.map((p) => (
             <div className="split" key={p[0]}>
               <span>{p[0]}</span>
@@ -586,7 +615,7 @@ export function ComparePanel({
       <p className="muted">
         Sources include KAYAK fare pages, Icelandair and TAP stopover terms, Turkish Airlines’ stopover hotel, Copa’s Panama
         stopover, Discover Puerto Rico, JapanPrep, and Travel Dojo. Fare snapshots are from December 2026 for travel in June 2027.
-        Photos: Unsplash, Unsplash License.
+        Photos are Unsplash or Wikimedia Commons. Credits sit on the pictures.
       </p>
     </div>
   );
@@ -602,6 +631,7 @@ export function RoutePanel({
   onHeart: (type: HeartType, id: string) => void;
 }) {
   const [routeId, setRouteId] = useState("week-value");
+  const [focus, setFocus] = useState("rome");
   const route = routeById(routeId)!;
   const overlap = overlapInfo(bundle.members);
   const start = overlap.best.length >= 7 ? overlap.best[0] : "2027-06-05";
@@ -618,6 +648,11 @@ export function RoutePanel({
   });
   const end = cursor;
   const jaw = `https://www.google.com/travel/flights?q=${encodeURIComponent(`JFK to FCO on ${start}, ATH to JFK on ${end}`)}`;
+  const focusId = route.stops.some((s) => s.cityId === focus) ? focus : route.stops[0].cityId;
+  const focusStay = stays.find((s) => s.cityId === focusId);
+  const focusIndex = stays.findIndex((s) => s.cityId === focusId);
+  const focusCity = cityById(focusId)!;
+  const arrive = focusIndex > 0 ? legBetween(route.stops[focusIndex - 1].cityId, focusId) || null : null;
 
   return (
     <div className="stack">
@@ -656,77 +691,58 @@ export function RoutePanel({
           </a>
         </div>
       </section>
-      <div className="timeline">
-        {stays.map((stay, index) => {
+      <div className="strip">
+        {stays.map((stay) => {
           const city = cityById(stay.cityId)!;
-          const prev = index > 0 ? route.stops[index - 1].cityId : null;
-          const leg = prev ? legBetween(prev, stay.cityId) : null;
           return (
-            <div key={stay.cityId}>
-              {leg && (
-                <div className="leg">
-                  {leg.mode} · {leg.time} · about {leg.cost}. {leg.tip}{" "}
-                  <a href={leg.href} target="_blank" rel="noreferrer">
-                    {leg.link}
-                  </a>
-                </div>
-              )}
-              <article className="card">
-                <div className="city-block">
-                  <img src={city.image} alt="" onError={(e) => ((e.target as HTMLImageElement).style.display = "none")} />
-                  <div>
-                    <div className="kicker">
-                      {stay.nights} nights · {pretty(stay.checkin)}–{pretty(stay.checkout)}
-                    </div>
-                    <h3>
-                      {city.name} <span className="muted">{city.country}</span>
-                    </h3>
-                    <p>{city.blurb}</p>
-                    <HeartButton
-                      on={!!me && bundle.hearts.some((h) => h.memberId === me.id && h.targetType === "city" && h.targetId === city.id)}
-                      count={heartNames(bundle.hearts, bundle.members, "city", city.id).length}
-                      names={heartNames(bundle.hearts, bundle.members, "city", city.id)}
-                      onClick={() => onHeart("city", city.id)}
-                    />
-                    <div className="links" style={{ marginTop: 8 }}>
-                      <a href={stayHref("booking", city.name, stay.checkin, stay.checkout)} target="_blank" rel="noreferrer">
-                        Booking.com
-                      </a>
-                      <a href={stayHref("airbnb", city.name, stay.checkin, stay.checkout)} target="_blank" rel="noreferrer">
-                        Airbnb
-                      </a>
-                      <a href={stayHref("hostel", city.name, stay.checkin, stay.checkout)} target="_blank" rel="noreferrer">
-                        Hostelworld
-                      </a>
-                    </div>
-                  </div>
-                </div>
-                <div className="days">
-                  {city.activities.map((act) => (
-                    <div className="daycard" key={act.id}>
-                      <strong>
-                        {act.kind === "eat" ? "Eat" : act.kind === "do" ? "Do" : "See"} · {act.name}
-                      </strong>
-                      <div className="muted">{act.note}</div>
-                      <div className="links">
-                        <a href={act.href} target="_blank" rel="noreferrer">
-                          {act.link}
-                        </a>
-                        <HeartButton
-                          on={!!me && bundle.hearts.some((h) => h.memberId === me.id && h.targetType === "activity" && h.targetId === act.id)}
-                          count={heartNames(bundle.hearts, bundle.members, "activity", act.id).length}
-                          names={heartNames(bundle.hearts, bundle.members, "activity", act.id)}
-                          onClick={() => onHeart("activity", act.id)}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </article>
-            </div>
+            <button key={stay.cityId} type="button" className={stay.cityId === focusId ? "on" : ""} onClick={() => setFocus(stay.cityId)}>
+              <img src={city.image} alt="" />
+              <span>
+                {city.name}
+                <br />
+                {stay.nights}n
+              </span>
+            </button>
           );
         })}
       </div>
+      {focusStay && (
+        <CityDetail
+          city={focusCity}
+          nights={focusStay.nights}
+          checkin={focusStay.checkin}
+          checkout={focusStay.checkout}
+          arrive={arrive}
+          members={bundle.members}
+          hearts={bundle.hearts}
+          me={me}
+          onHeart={onHeart}
+        />
+      )}
+      <section className="card">
+        <p className="kicker">The legs</p>
+        <h2>Moving between cities</h2>
+        {stays.map((stay, index) => {
+          if (index === 0) return null;
+          const leg = legBetween(route.stops[index - 1].cityId, stay.cityId);
+          const from = cityById(route.stops[index - 1].cityId)!;
+          const to = cityById(stay.cityId)!;
+          if (!leg) return null;
+          return (
+            <div className="leg" key={from.id + to.id}>
+              <strong>
+                {from.name} to {to.name}
+              </strong>
+              <div>
+                {leg.mode} · {leg.time} · about {leg.cost}. {leg.tip}{" "}
+                <a href={leg.href} target="_blank" rel="noreferrer">
+                  {leg.link}
+                </a>
+              </div>
+            </div>
+          );
+        })}
+      </section>
       <section className="card">
         <h3>Islands you can swap in</h3>
         <p className="muted">Milos and Mykonos are not in the sample routes. Heart one if the group should argue about it on purpose.</p>
@@ -778,6 +794,12 @@ export function PlanPanel({ bundle }: { bundle: Bundle }) {
   return (
     <div className="stack">
       <section className="card">
+        <img
+          src={DEST_SHOTS[winner.id]?.src || winner.image}
+          alt={DEST_SHOTS[winner.id]?.alt || winner.name}
+          style={{ width: "100%", height: 360, objectFit: "cover", display: "block" }}
+        />
+        <p className="caption">{DEST_SHOTS[winner.id]?.credit}</p>
         <div className="kicker">Built from the surveys and hearts · estimate</div>
         <h2>{winner.name}</h2>
         <div className="price">{moneyRange(plan.cost.total)}</div>
@@ -801,7 +823,7 @@ export function PlanPanel({ bundle }: { bundle: Bundle }) {
       )}
       <section className="card">
         <h2>Day by day</h2>
-        <div className="days">
+        <div className="days rail">
           {plan.days.map((d) => (
             <div className="daycard" key={d.day + d.title}>
               <div className="kicker">{d.day}</div>
