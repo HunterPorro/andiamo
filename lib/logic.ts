@@ -1,0 +1,436 @@
+import {
+  DESTINATIONS,
+  TIER_LABEL,
+  TIER_SCALE,
+  VIBE_LABEL,
+  WINDOW_END,
+  WINDOW_START,
+  cityById,
+  destById,
+  legBetween,
+  routeById,
+} from "./catalog";
+import type { Heart, Lodging, Member, Range, Stopover, Vibe } from "./types";
+
+export type PlanDay = { day: string; title: string; detail: string };
+
+export type Cost = {
+  flights: Range;
+  lodging: Range;
+  food: Range;
+  transport: Range;
+  stopover: Range | null;
+  total: Range;
+  official: boolean;
+};
+
+export function addDays(iso: string, n: number) {
+  const [y, m, d] = iso.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  dt.setUTCDate(dt.getUTCDate() + n);
+  return dt.toISOString().slice(0, 10);
+}
+
+export function eachDate(start: string, end: string) {
+  const out: string[] = [];
+  if (!start || !end || start > end) return out;
+  for (let d = start; d <= end; d = addDays(d, 1)) out.push(d);
+  return out;
+}
+
+export function pretty(iso: string) {
+  if (!iso) return "";
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+export function money(n: number) {
+  return n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+}
+
+export function moneyRange(r: Range) {
+  if (r.lo === 0 && r.hi === 0) return "$0";
+  return `${money(r.lo)}–${money(r.hi)}`;
+}
+
+function r10(n: number) {
+  return Math.round(n / 10) * 10;
+}
+
+function scaleRange(r: Range, k: number): Range {
+  return { lo: r10(r.lo * k), hi: r10(r.hi * k) };
+}
+
+export function quote(destId: string, weeks: 1 | 2, lodging: Lodging, stopover: Stopover): Cost {
+  const dest = destById(destId)!;
+  const parts = weeks === 2 ? dest.w2 : dest.w1;
+  const officialTotal = weeks === 2 ? dest.total2 : dest.total1;
+  const scale = TIER_SCALE[lodging];
+  const base: Cost = {
+    flights: dest.flights,
+    lodging: lodging === "mid" ? parts.lodging : scaleRange(parts.lodging, scale.stay),
+    food: lodging === "mid" ? parts.food : scaleRange(parts.food, scale.food),
+    transport: parts.transport,
+    stopover: null,
+    total: officialTotal,
+    official: lodging === "mid",
+  };
+  if (lodging !== "mid") {
+    base.total = {
+      lo: r10(base.flights.lo + base.lodging.lo + base.food.lo + base.transport.lo),
+      hi: r10(base.flights.hi + base.lodging.hi + base.food.hi + base.transport.hi),
+    };
+    base.official = false;
+  }
+  return applyStopover(destId, weeks, base, stopover);
+}
+
+function applyStopover(destId: string, weeks: 1 | 2, base: Cost, stopover: Stopover): Cost {
+  if (stopover === "none") return base;
+  if (stopover === "iceland") {
+    const pairs = destId === "italy-greece" || destId === "portugal-spain";
+    if (!pairs || weeks !== 2) return base;
+    const extra = destId === "italy-greece" ? { lo: 100, hi: 200 } : { lo: 200, hi: 300 };
+    return {
+      ...base,
+      stopover: extra,
+      official: false,
+      total: { lo: base.total.lo + extra.lo, hi: base.total.hi + extra.hi },
+    };
+  }
+  if (stopover === "copa" && (destId === "peru" || destId === "patagonia")) {
+    return {
+      ...base,
+      stopover: { lo: 50, hi: 50 },
+      official: false,
+      total: { lo: base.total.lo + 50, hi: base.total.hi + 50 },
+    };
+  }
+  return base;
+}
+
+export function stopoverNote(destId: string, weeks: 1 | 2, stopover: Stopover) {
+  if (stopover === "none") return null;
+  if (stopover === "iceland") {
+    if (weeks === 1) return "Iceland on a one-week trip is not worth it. The stop is free in airfare and expensive in days.";
+    if (destId !== "italy-greece" && destId !== "portugal-spain") {
+      return "Icelandair’s free stopover pairs with Rome or Lisbon, from JFK, EWR, or Boston. It does not fly PHL.";
+    }
+    return "Three Iceland nights swapped in. Airfare stays about the same (it does not get cheaper). Iceland runs about $110–$190 a day, more than Italy, Greece, or Portugal.";
+  }
+  if (stopover === "tap") {
+    if (destId === "portugal-spain") {
+      return "TAP’s free stopover is the right add-on here: up to 10 days in Lisbon or Porto, no extra airfare, from JFK. It does not discount the Spain flights.";
+    }
+    return "TAP’s free stopover is for Lisbon or Porto, so it belongs on the Portugal + Spain trip.";
+  }
+  if (stopover === "turkish") {
+    return "Turkish Airlines includes one hotel night in Istanbul on many JFK or EWR tickets, if the whole itinerary is on Turkish. Later nights are not free. Confirm the route before you count on it.";
+  }
+  if (stopover === "copa") {
+    if (destId === "peru" || destId === "patagonia") {
+      return "Copa’s Panama stopover adds about $50 in taxes and has to be requested when you buy. It fits Peru and Patagonia.";
+    }
+    return "Copa’s Panama stopover fits Peru and Patagonia, not this route.";
+  }
+  return null;
+}
+
+export function freeDates(member: Member) {
+  const blackout = new Set(member.blackouts);
+  return eachDate(member.freeFrom, member.freeTo).filter((d) => !blackout.has(d));
+}
+
+export function overlapInfo(members: Member[]) {
+  const universe = eachDate(WINDOW_START, WINDOW_END);
+  if (members.length === 0) return { dates: [] as string[], best: [] as string[], counts: {} as Record<string, number> };
+  const sets = members.map((m) => new Set(freeDates(m)));
+  const counts: Record<string, number> = {};
+  for (const day of universe) counts[day] = sets.filter((s) => s.has(day)).length;
+  const dates = universe.filter((d) => counts[d] === members.length);
+  const runs: string[][] = [];
+  let cur: string[] = [];
+  for (const day of dates) {
+    if (cur.length === 0 || addDays(cur[cur.length - 1], 1) === day) cur.push(day);
+    else {
+      runs.push(cur);
+      cur = [day];
+    }
+  }
+  if (cur.length) runs.push(cur);
+  const best = [...runs].sort((a, b) => b.length - a.length)[0] || [];
+  return { dates, best, counts };
+}
+
+export function budgetOverlap(members: Member[]) {
+  if (members.length === 0) return null;
+  const floor = Math.max(...members.map((m) => m.budgetMin));
+  const ceiling = Math.min(...members.map((m) => m.budgetMax));
+  return { floor, ceiling, ok: floor <= ceiling };
+}
+
+export function vibeCounts(members: Member[]) {
+  const counts = {} as Record<Vibe, number>;
+  (Object.keys(VIBE_LABEL) as Vibe[]).forEach((v) => (counts[v] = 0));
+  members.forEach((m) => m.vibes.forEach((v) => (counts[v] += 1)));
+  return counts;
+}
+
+export function lodgingMode(members: Member[]): Lodging {
+  if (members.length === 0) return "mid";
+  const counts = new Map<Lodging, number>();
+  members.forEach((m) => counts.set(m.lodging, (counts.get(m.lodging) || 0) + 1));
+  const ranked = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+  if (ranked.length > 1 && ranked[0][1] === ranked[1][1]) return "mid";
+  return ranked[0][0];
+}
+
+export function chooseWeeks(members: Member[], bestRun: number): 1 | 2 {
+  const want2 = members.filter((m) => m.length === "2").length;
+  const want1 = members.filter((m) => m.length === "1").length;
+  if (bestRun >= 13 && want2 > want1) return 2;
+  return 1;
+}
+
+export function namesOf(members: Member[]) {
+  return members.map((m) => m.name.split(" ")[0]).join(", ");
+}
+
+export function heartNames(hearts: Heart[], members: Member[], type: string, id: string) {
+  const ids = new Set(hearts.filter((h) => h.targetType === type && h.targetId === id).map((h) => h.memberId));
+  return members.filter((m) => ids.has(m.id)).map((m) => m.name.split(" ")[0]);
+}
+
+export function yymmdd(iso: string) {
+  return iso.slice(2).replace(/-/g, "");
+}
+
+export function flightHref(from: string, place: string, start: string, end: string) {
+  const q = `Flights from ${from} to ${place} on ${start} through ${end}`;
+  return `https://www.google.com/travel/flights?q=${encodeURIComponent(q)}`;
+}
+
+export function skyHref(from: string, sky: string, start: string, end: string) {
+  return `https://www.skyscanner.com/transport/flights/${from}/${sky}/${yymmdd(start)}/${yymmdd(end)}/`;
+}
+
+export function stayHref(kind: "booking" | "airbnb" | "hostel", city: string, start: string, end: string) {
+  if (kind === "booking") {
+    return `https://www.booking.com/searchresults.html?ss=${encodeURIComponent(city)}&checkin=${start}&checkout=${end}&group_adults=4&no_rooms=2&group_children=0`;
+  }
+  if (kind === "airbnb") {
+    return `https://www.airbnb.com/s/${encodeURIComponent(city)}/homes?checkin=${start}&checkout=${end}&adults=4`;
+  }
+  return `https://www.hostelworld.com/s?q=${encodeURIComponent(city)}&from=${start}&to=${end}&guests=1`;
+}
+
+function scoreDest(destId: string, weeks: 1 | 2, lodging: Lodging, ceiling: number, vibes: Record<Vibe, number>, hearts: number) {
+  const cost = quote(destId, weeks, lodging, "none").total;
+  let score = 0;
+  if (cost.hi <= ceiling) score += 4;
+  else if (cost.lo <= ceiling) score += 3;
+  else if (cost.lo <= ceiling * 1.25) score += 1;
+  else score -= 2;
+  const dest = destById(destId)!;
+  dest.vibes.forEach((v) => (score += vibes[v] || 0));
+  score += hearts * 3;
+  return score;
+}
+
+export function buildPlan(members: Member[], hearts: Heart[]) {
+  const overlap = overlapInfo(members);
+  const budget = budgetOverlap(members);
+  const lodging = lodgingMode(members);
+  const weeks = chooseWeeks(members, overlap.best.length);
+  const vibes = vibeCounts(members);
+  const ceiling = budget ? budget.ceiling : 0;
+  const floor = budget ? budget.floor : 0;
+  const heartCount: Record<string, number> = {};
+  hearts.forEach((h) => {
+    if (h.targetType === "itinerary") heartCount[h.targetId] = (heartCount[h.targetId] || 0) + 1;
+  });
+
+  const start = overlap.best.length >= 7 ? overlap.best[0] : "2027-06-05";
+  const end = addDays(start, weeks === 1 ? 7 : 14);
+
+  if (members.length === 0) {
+    return emptyPlan();
+  }
+
+  const ranked = DESTINATIONS.map((d) => ({
+    d,
+    cost: quote(d.id, weeks, lodging, "none"),
+    score: scoreDest(d.id, weeks, lodging, ceiling, vibes, heartCount[d.id] || 0),
+  })).sort((a, b) => b.score - a.score || a.cost.total.lo - b.cost.total.lo);
+
+  const italy = ranked.find((r) => r.d.id === "italy-greece")!;
+  const topHearts = Math.max(0, ...Object.values(heartCount));
+  const italyHearts = heartCount["italy-greece"] || 0;
+  const italyFitsLow = italy.cost.total.lo <= ceiling;
+  const useItaly = italyHearts > 0 && italyHearts >= topHearts && italyFitsLow;
+  const winner = useItaly ? italy : ranked[0];
+
+  const safePool = ranked.filter((r) => r.cost.total.hi <= ceiling && r.d.id !== winner.d.id);
+  const safe = safePool[0] || null;
+
+  const conflicts: string[] = [];
+  if (budget && budget.ok && budget.ceiling - budget.floor <= 300) {
+    conflicts.push(
+      `Written budgets only overlap at ${money(floor)}–${money(ceiling)} per person. A plan above that means someone raises their maximum, on purpose.`,
+    );
+  }
+  if (budget && !budget.ok) {
+    conflicts.push(
+      `No budget works for everyone yet. The highest minimum is ${money(floor)} and the lowest maximum is ${money(Math.min(...members.map((m) => m.budgetMax)))}.`,
+    );
+  }
+  const want2 = members.filter((m) => m.length === "2");
+  if (weeks === 1 && want2.length && overlap.best.length < 13) {
+    const span = overlap.best.length
+      ? `${pretty(overlap.best[0])}–${pretty(overlap.best[overlap.best.length - 1])} (${overlap.best.length} days)`
+      : "no shared run";
+    conflicts.push(`${namesOf(want2)} asked for two weeks. Shared dates are ${span}, so the plan is one week.`);
+  }
+  const tiers = new Map<Lodging, Member[]>();
+  members.forEach((m) => {
+    const list = tiers.get(m.lodging) || [];
+    list.push(m);
+    tiers.set(m.lodging, list);
+  });
+  if (tiers.size >= 3) {
+    const bits = [...tiers.entries()].map(([tier, people]) => `${TIER_LABEL[tier]} (${namesOf(people)})`);
+    conflicts.push(`Lodging votes are split: ${bits.join(", ")}. Costs here use ${TIER_LABEL[lodging]}, the researched baseline when that is the middle setting.`);
+  }
+  const pricey = hearts.filter((h) => h.targetId === "santorini" || h.targetId === "mykonos");
+  if (winner.d.id === "italy-greece" && pricey.length && ceiling <= 2200) {
+    const who = namesOf(members.filter((m) => pricey.some((h) => h.memberId === m.id)));
+    conflicts.push(
+      `${who} hearted Santorini or Mykonos. In June those beds are the line item that pushes Plan A over a tight budget. The route below uses Naxos unless you all agree to spend more.`,
+    );
+  }
+  conflicts.push(winner.d.june);
+
+  const why = [
+    `${winner.d.name} collected ${italyHearts && winner.d.id === "italy-greece" ? italyHearts : heartCount[winner.d.id] || 0} hearts and matches the vibes people actually picked.`,
+    `At ${TIER_LABEL[lodging].toLowerCase()} for ${weeks === 1 ? "one week" : "two weeks"}, the researched estimate is ${moneyRange(winner.cost.total)} per person.`,
+  ];
+  if (winner.d.id === "italy-greece") {
+    why.push(
+      `That only sits inside the shared budget at the low end (${money(winner.cost.total.lo)} vs a ceiling of ${money(ceiling)}). Flying from JFK or EWR instead of PHL is the realistic way to land there. Portugal + Spain is the similar trip for less, at ${moneyRange(quote("portugal-spain", weeks, lodging, "none").total)}.`,
+    );
+  }
+
+  let routeId: string | null = null;
+  let days: PlanDay[] = [];
+  if (winner.d.id === "italy-greece") {
+    routeId = weeks === 2 ? (ceiling < 2800 ? "two-openjaw" : "two-classic") : ceiling < 2200 ? "week-value" : "week-classic";
+    days = italyDays(routeId, start, hearts, members);
+  } else {
+    const blocks = weeks === 2 ? winner.d.blocks2 : winner.d.blocks1;
+    days = blocks.map((b) => ({ day: b.title, title: b.title, detail: b.detail }));
+  }
+
+  const alt = safe;
+  const alternativeWhy = alt
+    ? `${alt.d.name} stays inside everyone’s written maximum. The estimate is ${moneyRange(alt.cost.total)}, and the top of that range is still under the ${money(ceiling)} ceiling.`
+    : "Nothing in the set has a high estimate under everyone’s maximum. The group has to raise a ceiling or shorten the trip.";
+
+  return {
+    weeks,
+    lodging,
+    start,
+    end,
+    overlapBest: overlap.best,
+    budget,
+    winnerId: winner.d.id,
+    cost: winner.cost,
+    why,
+    alternativeId: alt?.d.id || null,
+    alternativeWhy,
+    conflicts,
+    routeId,
+    days,
+  };
+}
+
+function italyDays(routeId: string, start: string, hearts: Heart[], members: Member[]): PlanDay[] {
+  const route = routeById(routeId)!;
+  const days: PlanDay[] = [];
+  let date = start;
+  let n = 1;
+  route.stops.forEach((stop, index) => {
+    const city = cityById(stop.cityId)!;
+    const leg = index === 0 ? null : legBetween(route.stops[index - 1].cityId, stop.cityId);
+    for (let night = 0; night < stop.nights; night += 1) {
+      const act = city.activities[night % city.activities.length];
+      const hearted = hearts.filter((h) => h.targetId === act.id || (night === 0 && h.targetId === city.id));
+      const who = namesOf(members.filter((m) => hearted.some((h) => h.memberId === m.id)));
+      const bits = [];
+      if (night === 0 && leg) bits.push(`${leg.mode}: ${leg.time}. About ${leg.cost} per person. ${leg.tip}`);
+      else if (night === 0) bits.push(`Arrive in ${city.name}. ${city.blurb}`);
+      bits.push(`${act.name}. ${act.note}`);
+      if (who) bits.push(`Hearted by ${who}.`);
+      days.push({
+        day: `Day ${n} · ${pretty(date)}`,
+        title: night === 0 ? city.name : `${city.name}, continued`,
+        detail: bits.join(" "),
+      });
+      date = addDays(date, 1);
+      n += 1;
+    }
+  });
+  days.push({
+    day: `Day ${n} · ${pretty(date)}`,
+    title: "Fly home",
+    detail: route.openJaw + " Search JFK, EWR, and PHL. NYC has been the cheaper sample.",
+  });
+  return days;
+}
+
+function emptyPlan() {
+  return {
+    weeks: 1 as const,
+    lodging: "mid" as Lodging,
+    start: "2027-06-05",
+    end: "2027-06-12",
+    overlapBest: [] as string[],
+    budget: null,
+    winnerId: "",
+    cost: null,
+    why: ["The plan shows up once at least one person finishes the survey."],
+    alternativeWhy: "",
+    alternativeId: null,
+    conflicts: [] as string[],
+    routeId: null,
+    days: [] as PlanDay[],
+  };
+}
+
+export type BuiltPlan = ReturnType<typeof buildPlan>;
+
+export function planPrompt(plan: BuiltPlan, members: Member[], hearts: Heart[]) {
+  const people = members.map((m) => ({
+    name: m.name,
+    budget: [m.budgetMin, m.budgetMax],
+    free: [m.freeFrom, m.freeTo],
+    blackouts: m.blackouts,
+    length: m.length,
+    vibes: m.vibes,
+    lodging: m.lodging,
+  }));
+  const loved = hearts.map((h) => ({
+    by: members.find((m) => m.id === h.memberId)?.name,
+    what: h.targetType + ":" + h.targetId,
+  }));
+  return [
+    "Write a short group-trip recommendation for college friends.",
+    "Be concrete and kind. Name the money conflict instead of smoothing it over.",
+    "Do not invent exact prices. Use only the figures in this JSON, and call them estimates.",
+    "Plain prose. No markdown tables. Under 280 words. End with the single decision the group still has to make.",
+    JSON.stringify({ people, loved, plan: { ...plan, days: plan.days.slice(0, 8) } }),
+  ].join("\n\n");
+}
