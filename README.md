@@ -16,6 +16,8 @@ A small web app for planning a post-graduation trip with friends. It is aimed at
 - The wallet tab pools money for flights, stays, ferries, and tickets. Each person pays their share with Stripe Checkout, or the organizer marks a share paid outside the app. A settle-up view covers expenses someone already fronted.
 - Book searches sample or live fares, stay searches, and ticket links. Any result can be added to the wallet.
 - Discover ranks extra places from the survey and the hearts. Ask for something like “somewhere quieter than Mykonos.”
+- The plan is a day-by-day with morning, afternoon, and evening, plus the train or ferry between cities. Drag a day to reorder cities. Anything in Book or Discover can drop onto a day.
+- The group tab has polls (with a deadline and a nudge for people who have not voted) and a packing list. Personal items include a passport that stays valid for three months after you leave Schengen, and an ETIAS note for 2027. Shared items are one check for the group.
 
 ## Run it
 

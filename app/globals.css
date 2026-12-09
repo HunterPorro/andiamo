@@ -537,7 +537,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .thing:hover img, .shot:hover img, .destcard:hover img { transform: scale(1.05); }
 
 @media (prefers-reduced-motion: no-preference) {
-  .panel-in { animation: rise 0.28s ease; }
+  .panel-in { animation: rise 0.4s ease; }
   .rise > * { animation: fadeup 0.45s ease both; }
   .rise > *:nth-child(2) { animation-delay: 0.05s; }
   .rise > *:nth-child(3) { animation-delay: 0.1s; }
@@ -914,6 +914,32 @@ a.brand { color: #fff; text-decoration: none; }
 .ask { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
 .ask label { flex: 1; min-width: 220px; }
 .wallet-lead .price { font-size: 28px; }
+.count-big { font-size: clamp(32px, 5vw, 48px); font-weight: 800; letter-spacing: -0.03em; margin: 0 0 6px; color: var(--ink, #1a1d23); }
+.day-board { display: flex; flex-direction: column; gap: 12px; }
+.day-rich { padding: 14px; }
+.day-rich.over { outline: 2px solid var(--blue); }
+.day-slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.slot { background: #f7f8fa; border-radius: 14px; padding: 10px; min-height: 92px; }
+.slot p { margin: 4px 0 0; font-size: 14px; }
+.slot-item { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 4px 8px; }
+.leg-card { border: 1px dashed var(--blue); border-radius: 16px; padding: 12px 14px; margin-bottom: 8px; background: #f3f8ff; }
+.poll-options { display: flex; flex-direction: column; gap: 8px; }
+.poll-option { display: flex; flex-direction: column; gap: 6px; text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 14px; padding: 10px 12px; }
+.poll-option.on { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0, 108, 228, 0.16); }
+.poll-option em { color: var(--muted); font-style: normal; font-size: 13px; margin-left: 8px; }
+.pack-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.pack-list li { display: flex; gap: 10px; align-items: flex-start; }
+.pack-list .check { flex: 0 0 auto; }
+.skel-list { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+.skel-row { height: 72px; border-radius: 16px; }
+.btn:focus-visible, .chip:focus-visible, .grip:focus-visible, .poll-option:focus-visible, .textbtn:focus-visible, .slot-item button:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+@media (max-width: 720px) {
+  .day-slots { grid-template-columns: 1fr; }
+  .ledger li .btn, .fares li .btn, .stay-card .btn { flex: 1 1 100%; }
+}
 
 @media print {
   .no-print, .masthead, .tabs, .dock, .sheet-scrim, .onboard, .toast, .land-nav { display: none !important; }

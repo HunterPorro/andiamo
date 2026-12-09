@@ -200,12 +200,12 @@ export function WalletPanel({
                     </span>
                     <b>{money(share.amount)}</b>
                     {share.status === "pending" && mine && (
-                      <button className="btn primary" type="button" disabled={busy !== null} onClick={() => pay(pool.id, share.memberId)}>
+                      <button className="btn primary" type="button" disabled={busy !== null} aria-label={`Pay ${firstName(members, share.memberId)}'s ${money(share.amount)} share of ${pool.title}`} onClick={() => pay(pool.id, share.memberId)}>
                         Pay my share
                       </button>
                     )}
                     {share.status === "pending" && showOrganizer && (
-                      <button className="btn" type="button" disabled={busy !== null} onClick={() => markOutside(pool.id, share.memberId)}>
+                      <button className="btn" type="button" disabled={busy !== null} aria-label={`Mark ${firstName(members, share.memberId)} paid outside the app for ${pool.title}`} onClick={() => markOutside(pool.id, share.memberId)}>
                         Mark paid outside the app
                       </button>
                     )}

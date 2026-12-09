@@ -10,20 +10,24 @@ type Pick = Rec & { reasons?: string[] };
 export function DiscoverPanel({
   bundle,
   onHeart,
+  onSchedule,
 }: {
   bundle: Bundle;
   onHeart: (type: HeartType, id: string) => void;
+  onSchedule?: (title: string, kind: string) => void;
 }) {
   const ceiling = budgetOverlap(bundle.members)?.ceiling || 0;
   const ranked = rankRecs(bundle.members, bundle.hearts, ceiling);
   const [prompt, setPrompt] = useState("somewhere quieter than Mykonos");
   const [picks, setPicks] = useState<Pick[] | null>(null);
   const [asking, setAsking] = useState(false);
+  const [askError, setAskError] = useState<string | null>(null);
   const saved = (id: string) => bundle.hearts.some((heart) => heart.targetId === id);
 
   async function ask(e: React.FormEvent) {
     e.preventDefault();
     setAsking(true);
+    setAskError(null);
     try {
       const res = await fetch("/api/discover", {
         method: "POST",
@@ -31,7 +35,11 @@ export function DiscoverPanel({
         body: JSON.stringify({ prompt }),
       });
       const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Could not answer that.");
       setPicks(json.picks || []);
+      if (!json.picks?.length) setAskError("Nothing matched. Try a place, a mood, or a city already on the route.");
+    } catch (err) {
+      setAskError(err instanceof Error ? err.message : "Could not answer that.");
     } finally {
       setAsking(false);
     }
@@ -46,15 +54,22 @@ export function DiscoverPanel({
         <h2>Places that fit this group</h2>
         <p>
           Ranked from the survey, the budget{ceiling ? ` (the tightest max is ${money(ceiling)})` : ""}, and what people already saved.
-          Add to plan saves it for the group. It does not move the day-by-day editor by itself.
+          Add to plan saves it for the group. Add to a day puts it on the first morning of the itinerary. You can drag it to another slot.
         </p>
         <form className="ask" onSubmit={ask}>
           <label>
             Ask for a place
             <input value={prompt} onChange={(e) => setPrompt(e.target.value)} />
           </label>
-          <button className="btn primary" type="submit" disabled={asking}>{asking ? "Looking…" : "Ask"}</button>
+          <button className="btn primary" type="submit" disabled={asking} aria-label="Ask for a place">{asking ? "Looking…" : "Ask"}</button>
         </form>
+        {askError && <p className="err" role="alert">{askError}</p>}
+        {asking && (
+          <div className="skel-list" role="status" aria-label="Looking for places">
+            <div className="skel skel-row" />
+            <div className="skel skel-row" />
+          </div>
+        )}
       </section>
       <div className="rec-grid">
         {list.map((rec) => (
@@ -71,9 +86,16 @@ export function DiscoverPanel({
                 ))}
               </ul>
               <p className="price-line">From {money(rec.priceFrom)} · {rec.bestFor}</p>
-              <button className={saved(rec.id) ? "btn primary" : "btn"} type="button" onClick={() => onHeart("city", rec.id)}>
-                {saved(rec.id) ? "Saved for the group" : "Add to plan"}
-              </button>
+              <div className="links">
+                <button className={saved(rec.id) ? "btn primary" : "btn"} type="button" aria-label={saved(rec.id) ? `${rec.name} is saved` : `Save ${rec.name} for the group`} onClick={() => onHeart("city", rec.id)}>
+                  {saved(rec.id) ? "Saved for the group" : "Add to plan"}
+                </button>
+                {onSchedule && (
+                  <button className="btn" type="button" aria-label={`Add ${rec.name} to a day`} onClick={() => onSchedule(rec.name, "place")}>
+                    Add to a day
+                  </button>
+                )}
+              </div>
             </div>
           </article>
         ))}

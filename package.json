@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "test": "tsx --test test/sprint8.test.ts"
   },
   "dependencies": {
     "leaflet": "1.9.4",
@@ -21,6 +22,7 @@
     "@types/qrcode": "1.5.5",
     "@types/react": "18.3.18",
     "@types/react-dom": "18.3.5",
+    "tsx": "^4.20.6",
     "typescript": "5.7.2"
   }
 }

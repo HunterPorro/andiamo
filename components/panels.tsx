@@ -2,8 +2,11 @@
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CityDetail } from "./CityDetail";
+import { DayBoard } from "./DayBoard";
+import { PackPanel } from "./PackPanel";
+import { PollsPanel } from "./PollsPanel";
 import { DEST_SHOTS } from "@/lib/places";
 import {
   DESTINATIONS,
@@ -18,7 +21,8 @@ import {
   routeById,
   ROUTES,
 } from "@/lib/catalog";
-import type { Lodging } from "@/lib/types";
+import { buildDayCards } from "@/lib/days";
+import { displayPolls, displayVotes, nudgeLine, tally } from "@/lib/polls";
 import {
   addDays,
   adjustCost,
@@ -49,7 +53,7 @@ import {
   type Cost,
   type PlanStop,
 } from "@/lib/logic";
-import type { Bundle, DepositItem, HeartType, Member, MemberInput, Stopover, Vibe } from "@/lib/types";
+import type { Bundle, DepositItem, HeartType, Lodging, Member, MemberInput, Stopover, Vibe } from "@/lib/types";
 
 const RoutesMap = dynamic(() => import("./RouteMap").then((m) => m.RoutesMap), {
   ssr: false,
@@ -145,11 +149,17 @@ export function GroupPanel({
   me,
   onHeart,
   onCheck,
+  onChange,
+  onSchedule,
+  initialView,
 }: {
   bundle: Bundle;
   me: Member | null;
   onHeart: (type: HeartType, id: string) => void;
   onCheck: (memberId: string, item: DepositItem) => void;
+  onChange: (bundle: Bundle) => void;
+  onSchedule: (title: string, kind: string) => void;
+  initialView?: string;
 }) {
   const { members, hearts } = bundle;
   const overlap = overlapInfo(members);
@@ -158,9 +168,21 @@ export function GroupPanel({
   const plan = buildPlan(members, hearts);
   const may = eachDate("2027-05-22", "2027-05-31");
   const june = eachDate("2027-06-01", "2027-06-30");
+  const lane = initialView === "polls" || initialView === "packing" ? initialView : "overview";
+  const [section, setSection] = useState<"overview" | "polls" | "packing">(lane);
+  const depart = overlap.best[0] || plan.start;
+  const [daysOut, setDaysOut] = useState<number | null>(null);
+  useEffect(() => {
+    const ms = Date.parse(`${depart}T00:00:00Z`) - Date.now();
+    setDaysOut(Math.max(0, Math.ceil(ms / 86400000)));
+  }, [depart]);
+  useEffect(() => {
+    if (initialView === "polls" || initialView === "packing" || initialView === "overview") setSection(initialView);
+  }, [initialView]);
 
   return (
     <div className="stack">
+      {(members.length === 0 || section === "overview") && (
       <section className="mast">
         <Image
           src={DEST_SHOTS["italy-greece"].src}
@@ -189,6 +211,7 @@ export function GroupPanel({
           </button>
         </span>
       </section>
+      )}
       {members.length === 0 ? (
         <div className="card">
           <h2>Nobody has answered yet</h2>
@@ -196,8 +219,22 @@ export function GroupPanel({
         </div>
       ) : (
         <>
+          <div className="chips" role="tablist" aria-label="Group sections">
+            {(["overview", "polls", "packing"] as const).map((id) => (
+              <button key={id} type="button" role="tab" aria-selected={section === id} className={section === id ? "chip on" : "chip"} onClick={() => setSection(id)}>
+                {id === "overview" ? "Overview" : id === "polls" ? "Polls" : "Packing"}
+              </button>
+            ))}
+          </div>
+          {section === "polls" && <PollsPanel bundle={bundle} me={me} onChange={onChange} onSchedule={onSchedule} />}
+          {section === "packing" && <PackPanel bundle={bundle} me={me} onChange={onChange} />}
+          {section === "overview" && (
+        <>
           <section className="card next-decision">
-            <p className="kicker">Next decision</p>
+            <p className="kicker">Dashboard</p>
+            <p className="count-big" aria-live="polite">
+              {daysOut === null ? "Counting the days" : `${daysOut} days out`}
+            </p>
             <h2>
               {plan.cost && budget?.ok
                 ? `${destById(plan.winnerId)?.name}: ${fitAgainst(midpoint(plan.cost.total), budget.ceiling)}`
@@ -397,6 +434,8 @@ export function GroupPanel({
             </div>
             <p className="muted">{hearts.map((h) => heartLabel(h.targetType, h.targetId)).filter((v, i, a) => a.indexOf(v) === i).slice(0, 8).join(" · ")}</p>
           </section>
+        </>
+          )}
         </>
       )}
     </div>
@@ -1016,7 +1055,17 @@ function BudgetMeter({ planLo, planHi, members }: { planLo: number; planHi: numb
   );
 }
 
-export function PlanPanel({ bundle }: { bundle: Bundle }) {
+export function PlanPanel({
+  bundle,
+  stage,
+  onStaged,
+  onChange,
+}: {
+  bundle: Bundle;
+  stage?: { title: string; kind: string } | null;
+  onStaged?: () => void;
+  onChange?: (bundle: Bundle) => void;
+}) {
   const plan = useMemo(() => buildPlan(bundle.members, bundle.hearts), [bundle.members, bundle.hearts]);
   const winner = destById(plan.winnerId);
   const alt = plan.alternativeId ? destById(plan.alternativeId) : null;
@@ -1033,6 +1082,49 @@ export function PlanPanel({ bundle }: { bundle: Bundle }) {
     setStops(initialStops(plan));
     setSuggestion(null);
   }, [sig, plan]);
+
+  const stopsRef = useRef(stops);
+  stopsRef.current = stops;
+  useEffect(() => {
+    if (!stage) return;
+    const first = buildDayCards(stopsRef.current, plan.start)[0];
+    if (!first) return;
+    let cancel = false;
+    (async () => {
+      const res = await fetch(`/api/trips/${bundle.trip.code}/plan-items`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "add", date: first.date, slot: "morning", title: stage.title, kind: stage.kind }),
+      });
+      if (cancel || !res.ok) return;
+      onChange?.(await res.json());
+      onStaged?.();
+    })();
+    return () => {
+      cancel = true;
+    };
+    // Stage is the only trigger. Stops are read from the ref so a reorder does not add the item twice.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stage, plan.start, bundle.trip.code]);
+
+  async function saveItem(body: unknown) {
+    const res = await fetch(`/api/trips/${bundle.trip.code}/plan-items`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    if (res.ok) onChange?.(await res.json());
+  }
+
+  function reorderStop(from: number, to: number) {
+    setStops((prev) => {
+      if (to < 0 || to >= prev.length || from === to) return prev;
+      const next = [...prev];
+      const [row] = next.splice(from, 1);
+      next.splice(to, 0, row);
+      return next;
+    });
+  }
 
   const baseNights = Math.max(1, baseStops.reduce((sum, stop) => sum + stop.nights, 0));
   const nights = Math.max(1, stops.reduce((sum, stop) => sum + stop.nights, 0));
@@ -1264,15 +1356,25 @@ export function PlanPanel({ bundle }: { bundle: Bundle }) {
           </div>
         )}
         <CostSplit cost={cost} people={bundle.members.length || 1} ceiling={plan.budget?.ok ? plan.budget.ceiling : null} />
-        <div className="days">
-          {days.map((d) => (
-            <div className="daycard" key={d.date + d.title}>
-              <div className="kicker">{d.day}</div>
-              <strong>{d.title}</strong>
-              <div>{d.detail}</div>
+        {displayPolls(bundle.trip.demo, bundle.trip.id, bundle.polls).map((poll) => {
+          const votes = displayVotes(bundle.trip.demo, bundle.trip.id, bundle.polls, bundle.votes);
+          const result = tally(poll, votes);
+          if (!result.leader && !result.tied) return null;
+          return (
+            <div className="callout" key={poll.id}>
+              <strong>{poll.question}</strong> {result.leader ? `${result.leader.label} is ahead.` : "The vote is tied."} {nudgeLine(poll, votes, bundle.members)}
             </div>
-          ))}
-        </div>
+          );
+        })}
+        <DayBoard
+          stops={stops}
+          start={plan.start}
+          homeNote={home}
+          items={bundle.planItems}
+          onMoveStop={reorderStop}
+          onMoveItem={(id, date, slot) => saveItem({ action: "move", id, date, slot })}
+          onRemoveItem={(id) => saveItem({ action: "remove", id })}
+        />
         <div className="links no-print" style={{ marginTop: 12 }}>
           <a href={flightHref("JFK", winner.place || winner.stayCity, plan.start, end)} target="_blank" rel="noreferrer">
             Flights from JFK

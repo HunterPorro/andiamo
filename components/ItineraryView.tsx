@@ -1,9 +1,9 @@
 import Link from "next/link";
+import { DayBoard } from "./DayBoard";
 import {
   addDays,
   adjustCost,
   buildPlan,
-  daysFromStops,
   fitAgainst,
   initialStops,
   midpoint,
@@ -29,13 +29,6 @@ export function ItineraryView({ bundle, stopsQuery }: { bundle: Bundle; stopsQue
     ? adjustCost(plan.cost, nights / baseNights, Math.max(1, stops.length) / Math.max(1, base.length))
     : null;
   const end = addDays(plan.start, nights);
-  const days = daysFromStops(
-    stops,
-    plan.start,
-    bundle.hearts,
-    bundle.members,
-    "Fly into Rome, home from Athens. Search New York and Philadelphia.",
-  );
   const people = Math.max(1, bundle.members.length);
   const ceiling = plan.budget?.ok ? plan.budget.ceiling : null;
 
@@ -63,15 +56,12 @@ export function ItineraryView({ bundle, stopsQuery }: { bundle: Bundle; stopsQue
             </li>
           ))}
         </ol>
-        <div className="days">
-          {days.map((day) => (
-            <div className="daycard" key={day.date + day.title}>
-              <div className="kicker">{day.day}</div>
-              <strong>{day.title}</strong>
-              <div>{day.detail}</div>
-            </div>
-          ))}
-        </div>
+        <DayBoard
+          stops={stops}
+          start={plan.start}
+          homeNote="Fly into Rome, home from Athens. Search New York and Philadelphia."
+          items={bundle.planItems}
+        />
         <p className="muted">Share this page in the group chat. The cities and nights on this link stay put.</p>
       </article>
     </main>

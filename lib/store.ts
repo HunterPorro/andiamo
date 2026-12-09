@@ -1,9 +1,23 @@
 import fs from "fs";
 import path from "path";
-import type { Bundle, Check, DepositItem, Expense, Heart, HeartType, Member, MemberInput, PayMethod, PoolItem, Trip } from "./types";
+import type { Bundle, Check, DepositItem, Expense, Heart, HeartType, Member, MemberInput, PackCheck, PackItem, PayMethod, PlanItem, Poll, PoolItem, SlotName, Trip, Vote } from "./types";
+import { demoPackChecks } from "./packing";
+import { demoPolls, demoVotes } from "./polls";
 import { demoExpenses, demoPools } from "./wallet";
 
-type DB = { trips: Trip[]; members: Member[]; hearts: Heart[]; checks?: Check[]; pools?: PoolItem[]; expenses?: Expense[] };
+type DB = {
+  trips: Trip[];
+  members: Member[];
+  hearts: Heart[];
+  checks?: Check[];
+  pools?: PoolItem[];
+  expenses?: Expense[];
+  planItems?: PlanItem[];
+  polls?: Poll[];
+  votes?: Vote[];
+  packItems?: PackItem[];
+  packChecks?: PackCheck[];
+};
 
 const DEPOSITS: DepositItem[] = ["flights", "first-night", "ferries"];
 
@@ -125,6 +139,11 @@ function withDemo(db: DB): DB {
     checks: [...(s.checks || []), ...(db.checks || [])],
     pools: [...(s.pools || []), ...(db.pools || [])],
     expenses: [...(s.expenses || []), ...(db.expenses || [])],
+    planItems: [...(s.planItems || []), ...(db.planItems || [])],
+    polls: [...(s.polls || []), ...(db.polls || [])],
+    votes: [...(s.votes || []), ...(db.votes || [])],
+    packItems: [...(s.packItems || []), ...(db.packItems || [])],
+    packChecks: [...(s.packChecks || []), ...(db.packChecks || [])],
   };
 }
 
@@ -219,7 +238,28 @@ function bundleOf(db: DB, code: string): Bundle | null {
     checks: (db.checks || []).filter((check) => check.tripId === trip.id),
     pools: (db.pools || []).filter((pool) => pool.tripId === trip.id),
     expenses: (db.expenses || []).filter((expense) => expense.tripId === trip.id),
+    planItems: (db.planItems || []).filter((item) => item.tripId === trip.id),
+    polls: (db.polls || []).filter((poll) => poll.tripId === trip.id),
+    votes: (db.votes || []).filter((vote) => vote.tripId === trip.id),
+    packItems: (db.packItems || []).filter((item) => item.tripId === trip.id),
+    packChecks: (db.packChecks || []).filter((check) => check.tripId === trip.id),
   };
+}
+
+function ensureDemoPolls(db: DB, trip: Trip) {
+  if (!trip.demo) return;
+  db.polls = db.polls || [];
+  db.votes = db.votes || [];
+  if (!db.polls.some((poll) => poll.tripId === trip.id)) {
+    db.polls.push(...demoPolls(trip.id));
+    db.votes.push(...demoVotes(trip.id));
+  }
+}
+
+function ensureDemoPack(db: DB, trip: Trip) {
+  if (!trip.demo) return;
+  db.packChecks = db.packChecks || [];
+  if (!db.packChecks.some((check) => check.tripId === trip.id)) db.packChecks.push(...demoPackChecks(trip.id));
 }
 
 function ensureDemoWallet(db: DB, trip: Trip) {
@@ -438,6 +478,128 @@ export function markShare(code: string, poolId: string, memberId: string, method
     share.status = "paid";
     share.method = method;
     share.paidAt = new Date().toISOString();
+    await writeDb(db);
+    return bundleOf(db, code);
+  });
+}
+
+const SLOTS: SlotName[] = ["morning", "afternoon", "evening"];
+
+export function addPlanItem(code: string, input: { date: string; slot: string; title: string; kind?: string }): Promise<Bundle | null> {
+  return locked(async () => {
+    const db = await readDb();
+    const trip = db.trips.find((t) => t.code === code);
+    if (!trip) return null;
+    const slot = SLOTS.includes(input.slot as SlotName) ? (input.slot as SlotName) : "morning";
+    db.planItems = db.planItems || [];
+    db.planItems.push({
+      id: crypto.randomUUID(),
+      tripId: trip.id,
+      date: String(input.date || "").slice(0, 10),
+      slot,
+      title: String(input.title || "Plan item").slice(0, 80),
+      kind: String(input.kind || "note").slice(0, 24),
+      createdAt: new Date().toISOString(),
+    });
+    await writeDb(db);
+    return bundleOf(db, code);
+  });
+}
+
+export function movePlanItem(code: string, id: string, date: string, slot: string): Promise<Bundle | null> {
+  return locked(async () => {
+    const db = await readDb();
+    const trip = db.trips.find((t) => t.code === code);
+    if (!trip) return null;
+    const item = (db.planItems || []).find((row) => row.id === id && row.tripId === trip.id);
+    if (!item) return null;
+    item.date = String(date).slice(0, 10);
+    item.slot = SLOTS.includes(slot as SlotName) ? (slot as SlotName) : item.slot;
+    await writeDb(db);
+    return bundleOf(db, code);
+  });
+}
+
+export function removePlanItem(code: string, id: string): Promise<Bundle | null> {
+  return locked(async () => {
+    const db = await readDb();
+    const trip = db.trips.find((t) => t.code === code);
+    if (!trip) return null;
+    db.planItems = (db.planItems || []).filter((row) => !(row.id === id && row.tripId === trip.id));
+    await writeDb(db);
+    return bundleOf(db, code);
+  });
+}
+
+export function createPoll(code: string, input: { question: string; options: string[]; deadline: string }): Promise<Bundle | null> {
+  return locked(async () => {
+    const db = await readDb();
+    const trip = db.trips.find((t) => t.code === code);
+    if (!trip) return null;
+    ensureDemoPolls(db, trip);
+    const options = (input.options || []).map((label) => String(label).trim()).filter(Boolean).slice(0, 4);
+    if (options.length < 2 || !String(input.question || "").trim()) return null;
+    db.polls = db.polls || [];
+    db.polls.push({
+      id: crypto.randomUUID(),
+      tripId: trip.id,
+      question: String(input.question).slice(0, 120),
+      options: options.map((label) => ({ id: crypto.randomUUID(), label: label.slice(0, 60) })),
+      deadline: String(input.deadline || "2027-04-24").slice(0, 10),
+      createdAt: new Date().toISOString(),
+    });
+    await writeDb(db);
+    return bundleOf(db, code);
+  });
+}
+
+export function castVote(code: string, pollId: string, memberId: string, optionId: string): Promise<Bundle | null> {
+  return locked(async () => {
+    const db = await readDb();
+    const trip = db.trips.find((t) => t.code === code);
+    if (!trip) return null;
+    const member = db.members.find((row) => row.id === memberId && row.tripId === trip.id);
+    if (!member) return null;
+    ensureDemoPolls(db, trip);
+    const poll = (db.polls || []).find((row) => row.id === pollId && row.tripId === trip.id);
+    if (!poll || !poll.options.some((option) => option.id === optionId)) return null;
+    db.votes = (db.votes || []).filter((vote) => !(vote.tripId === trip.id && vote.pollId === pollId && vote.memberId === memberId));
+    db.votes.push({ id: crypto.randomUUID(), tripId: trip.id, pollId, memberId, optionId });
+    await writeDb(db);
+    return bundleOf(db, code);
+  });
+}
+
+export function togglePack(code: string, itemId: string, memberId: string): Promise<Bundle | null> {
+  return locked(async () => {
+    const db = await readDb();
+    const trip = db.trips.find((t) => t.code === code);
+    if (!trip) return null;
+    if (memberId !== "group" && !db.members.some((row) => row.id === memberId && row.tripId === trip.id)) return null;
+    ensureDemoPack(db, trip);
+    db.packChecks = db.packChecks || [];
+    const idx = db.packChecks.findIndex((check) => check.tripId === trip.id && check.itemId === itemId && check.memberId === memberId);
+    if (idx >= 0) db.packChecks.splice(idx, 1);
+    else db.packChecks.push({ id: crypto.randomUUID(), tripId: trip.id, itemId: String(itemId).slice(0, 40), memberId });
+    await writeDb(db);
+    return bundleOf(db, code);
+  });
+}
+
+export function addPackItem(code: string, input: { title: string; detail?: string; scope?: string }): Promise<Bundle | null> {
+  return locked(async () => {
+    const db = await readDb();
+    const trip = db.trips.find((t) => t.code === code);
+    if (!trip) return null;
+    ensureDemoPack(db, trip);
+    db.packItems = db.packItems || [];
+    db.packItems.push({
+      id: crypto.randomUUID(),
+      tripId: trip.id,
+      title: String(input.title || "Item").slice(0, 80),
+      detail: String(input.detail || "").slice(0, 180),
+      scope: input.scope === "shared" ? "shared" : "personal",
+    });
     await writeDb(db);
     return bundleOf(db, code);
   });

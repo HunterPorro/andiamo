@@ -1,0 +1,162 @@
+"use client";
+
+import { useState } from "react";
+import { cityById } from "@/lib/catalog";
+import { pretty } from "@/lib/logic";
+import { displayPolls, displayVotes, nudgeLine, tally } from "@/lib/polls";
+import { recById } from "@/lib/recs";
+import type { Bundle, Member } from "@/lib/types";
+
+export function PollsPanel({
+  bundle,
+  me,
+  onChange,
+  onSchedule,
+}: {
+  bundle: Bundle;
+  me: Member | null;
+  onChange: (bundle: Bundle) => void;
+  onSchedule: (title: string, kind: string) => void;
+}) {
+  const polls = displayPolls(bundle.trip.demo, bundle.trip.id, bundle.polls);
+  const votes = displayVotes(bundle.trip.demo, bundle.trip.id, bundle.polls, bundle.votes);
+  const [question, setQuestion] = useState("");
+  const [a, setA] = useState("");
+  const [b, setB] = useState("");
+  const [deadline, setDeadline] = useState("2027-04-24");
+  const [note, setNote] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function post(body: unknown) {
+    const res = await fetch(`/api/trips/${bundle.trip.code}/polls`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.error || "Could not save the poll.");
+    onChange(json);
+  }
+
+  async function vote(pollId: string, optionId: string) {
+    if (!me) {
+      setNote("Add your name on the survey, then vote.");
+      return;
+    }
+    setBusy(true);
+    setNote(null);
+    try {
+      await post({ action: "vote", pollId, optionId, memberId: me.id });
+    } catch (err) {
+      setNote(err instanceof Error ? err.message : "Could not save the vote.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function create(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setNote(null);
+    try {
+      await post({ question, options: [a, b], deadline });
+      setQuestion("");
+      setA("");
+      setB("");
+      setNote("Poll added.");
+    } catch (err) {
+      setNote(err instanceof Error ? err.message : "Could not add the poll.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="stack">
+      {note && (
+        <p className="callout" role="status">
+          {note}
+        </p>
+      )}
+      {!polls.length && (
+        <div className="empty">
+          <strong>No polls yet.</strong>
+          <p>Ask the group a short question. The result can go on the itinerary.</p>
+        </div>
+      )}
+      {polls.map((poll) => {
+        const result = tally(poll, votes);
+        const mine = me ? votes.find((vote) => vote.pollId === poll.id && vote.memberId === me.id) : null;
+        const place = result.leader && (cityById(result.leader.id) || recById(result.leader.id));
+        return (
+          <section className="card" key={poll.id} aria-labelledby={`poll-${poll.id}`}>
+            <p className="kicker">Deadline {pretty(poll.deadline)}</p>
+            <h2 id={`poll-${poll.id}`}>{poll.question}</h2>
+            <p className="fine">{nudgeLine(poll, votes, bundle.members)}</p>
+            <div className="poll-options" role="group" aria-label={poll.question}>
+              {result.rows.map((row) => {
+                const pct = result.cast ? Math.round((row.count / result.cast) * 100) : 0;
+                const selected = mine?.optionId === row.id;
+                return (
+                  <button
+                    key={row.id}
+                    type="button"
+                    className={selected ? "poll-option on" : "poll-option"}
+                    aria-pressed={selected}
+                    disabled={busy}
+                    onClick={() => vote(poll.id, row.id)}
+                  >
+                    <span>
+                      <strong>{row.label}</strong>
+                      <em>
+                        {row.count} {row.count === 1 ? "vote" : "votes"}
+                      </em>
+                    </span>
+                    <span className="meter" aria-hidden>
+                      <i style={{ width: `${pct}%` }} />
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            {result.tied && <p>Tied. Someone still has to pick.</p>}
+            {result.leader && (
+              <div className="links">
+                <p>
+                  <strong>{result.leader.label}</strong> is ahead.
+                </p>
+                <button className="btn primary" type="button" onClick={() => onSchedule(result.leader!.label, place ? "place" : "note")}>
+                  Add {result.leader.label} to the plan
+                </button>
+              </div>
+            )}
+          </section>
+        );
+      })}
+      <section className="card">
+        <h2>New poll</h2>
+        <form className="form-grid" onSubmit={create}>
+          <label>
+            Question
+            <input value={question} onChange={(e) => setQuestion(e.target.value)} required placeholder="Milos or Paros?" aria-label="Poll question" />
+          </label>
+          <label>
+            Deadline
+            <input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} aria-label="Poll deadline" />
+          </label>
+          <label>
+            Choice A
+            <input value={a} onChange={(e) => setA(e.target.value)} required aria-label="First choice" />
+          </label>
+          <label>
+            Choice B
+            <input value={b} onChange={(e) => setB(e.target.value)} required aria-label="Second choice" />
+          </label>
+          <button className="btn primary" type="submit" disabled={busy}>
+            Create poll
+          </button>
+        </form>
+      </section>
+    </div>
+  );
+}

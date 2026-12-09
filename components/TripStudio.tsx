@@ -27,12 +27,14 @@ type Tab = (typeof TABS)[number][0];
 export function TripStudio({
   bundle: initial,
   initialTab,
+  initialView,
   feePercent = 0,
   paymentsLive = false,
   payReturn,
 }: {
   bundle: Bundle;
   initialTab?: string;
+  initialView?: string;
   feePercent?: number;
   paymentsLive?: boolean;
   payReturn?: { demo?: boolean; pool?: string; member?: string };
@@ -49,6 +51,7 @@ export function TripStudio({
   const [tripName, setTripName] = useState("June 2027");
   const [inviteOpen, setInviteOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [stage, setStage] = useState<{ title: string; kind: string } | null>(null);
   const code = bundle.trip.code;
   const tabsRef = useRef<HTMLElement>(null);
   const [mark, setMark] = useState({ x: 0, w: 0 });
@@ -267,16 +270,53 @@ export function TripStudio({
       {error && !showOnboard && <p className="err">{error}</p>}
 
       <div className="panel-in" key={tab}>
-        {tab === "group" && <GroupPanel bundle={bundle} onHeart={onHeart} onCheck={onCheck} me={me} />}
+        {tab === "group" && (
+          <GroupPanel
+            bundle={bundle}
+            onHeart={onHeart}
+            onCheck={onCheck}
+            me={me}
+            onChange={setBundle}
+            initialView={initialView}
+            onSchedule={(title, kind) => {
+              setStage({ title, kind });
+              setTab("plan");
+              setToast(`${title} goes on the first morning. Drag it if that is the wrong slot.`);
+              window.setTimeout(() => setToast(null), 2200);
+            }}
+          />
+        )}
         {tab === "survey" && <SurveyPanel me={me} saving={saving} onSave={onSave} />}
         {tab === "compare" && <ComparePanel bundle={bundle} me={me} onHeart={onHeart} />}
         {tab === "route" && <RoutePanel bundle={bundle} me={me} onHeart={onHeart} />}
-        {tab === "plan" && <PlanPanel bundle={bundle} />}
+        {tab === "plan" && <PlanPanel bundle={bundle} stage={stage} onStaged={() => setStage(null)} onChange={setBundle} />}
         {tab === "wallet" && (
           <WalletPanel bundle={bundle} me={me} feePercent={feePercent} paymentsLive={paymentsLive} onChange={setBundle} />
         )}
-        {tab === "book" && <BookPanel bundle={bundle} onAdded={setBundle} />}
-        {tab === "discover" && <DiscoverPanel bundle={bundle} onHeart={onHeart} />}
+        {tab === "book" && (
+          <BookPanel
+            bundle={bundle}
+            onAdded={setBundle}
+            onSchedule={(title, kind) => {
+              setStage({ title, kind });
+              setTab("plan");
+              setToast(`${title} goes on the first morning.`);
+              window.setTimeout(() => setToast(null), 2200);
+            }}
+          />
+        )}
+        {tab === "discover" && (
+          <DiscoverPanel
+            bundle={bundle}
+            onHeart={onHeart}
+            onSchedule={(title, kind) => {
+              setStage({ title, kind });
+              setTab("plan");
+              setToast(`${title} goes on the first morning.`);
+              window.setTimeout(() => setToast(null), 2200);
+            }}
+          />
+        )}
       </div>
       <footer className="app-foot">
         <p>Affiliate links help fund Andiamo. Airbnb searches are not commissioned. Pooled payments collect to the organizer’s Stripe account. The organizer books and pays hosts.</p>

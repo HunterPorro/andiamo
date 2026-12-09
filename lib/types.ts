@@ -81,6 +81,54 @@ export type Expense = {
   createdAt: string;
 };
 
+export type SlotName = "morning" | "afternoon" | "evening";
+
+export type PlanItem = {
+  id: string;
+  tripId: string;
+  date: string;
+  slot: SlotName;
+  title: string;
+  kind: string;
+  createdAt: string;
+};
+
+export type PollOption = { id: string; label: string };
+
+export type Poll = {
+  id: string;
+  tripId: string;
+  question: string;
+  options: PollOption[];
+  deadline: string;
+  createdAt: string;
+};
+
+export type Vote = {
+  id: string;
+  tripId: string;
+  pollId: string;
+  memberId: string;
+  optionId: string;
+};
+
+export type PackScope = "shared" | "personal";
+
+export type PackItem = {
+  id: string;
+  tripId: string;
+  title: string;
+  detail: string;
+  scope: PackScope;
+};
+
+export type PackCheck = {
+  id: string;
+  tripId: string;
+  itemId: string;
+  memberId: string;
+};
+
 export type Bundle = {
   trip: Trip;
   members: Member[];
@@ -88,6 +136,11 @@ export type Bundle = {
   checks: Check[];
   pools: PoolItem[];
   expenses: Expense[];
+  planItems: PlanItem[];
+  polls: Poll[];
+  votes: Vote[];
+  packItems: PackItem[];
+  packChecks: PackCheck[];
 };
 
 export type MemberInput = {

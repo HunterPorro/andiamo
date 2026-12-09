@@ -25,7 +25,7 @@ export default async function TripPage({
   searchParams,
 }: {
   params: { code: string };
-  searchParams: { tab?: string; demoPay?: string; pool?: string; member?: string };
+  searchParams: { tab?: string; view?: string; demoPay?: string; pool?: string; member?: string };
 }) {
   const bundle = await getBundle(params.code);
   if (!bundle) notFound();
@@ -33,6 +33,7 @@ export default async function TripPage({
     <TripStudio
       bundle={bundle}
       initialTab={searchParams.tab || "group"}
+      initialView={searchParams.view}
       feePercent={feePercent()}
       paymentsLive={Boolean(process.env.STRIPE_SECRET_KEY?.trim())}
       payReturn={{

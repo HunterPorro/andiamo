@@ -32,7 +32,15 @@ const FERRIES = [
   { name: "Athens to Mykonos", q: "Piraeus Mykonos ferry" },
 ];
 
-export function BookPanel({ bundle, onAdded }: { bundle: Bundle; onAdded: (bundle: Bundle) => void }) {
+export function BookPanel({
+  bundle,
+  onAdded,
+  onSchedule,
+}: {
+  bundle: Bundle;
+  onAdded: (bundle: Bundle) => void;
+  onSchedule?: (title: string, kind: string) => void;
+}) {
   const [lane, setLane] = useState<Lane>("flights");
   const people = Math.max(1, bundle.members.length || 5);
   const [from, setFrom] = useState("PHL");
@@ -51,9 +59,11 @@ export function BookPanel({ bundle, onAdded }: { bundle: Bundle; onAdded: (bundl
   const [tier, setTier] = useState("mid");
   const [nights, setNights] = useState(3);
   const [note, setNote] = useState<string | null>(null);
+  const [fareError, setFareError] = useState<string | null>(null);
 
   async function search(nextDepart = depart) {
     setLoading(true);
+    setFareError(null);
     const params = new URLSearchParams({
       from,
       depart: nextDepart,
@@ -62,13 +72,20 @@ export function BookPanel({ bundle, onAdded }: { bundle: Bundle; onAdded: (bundl
       adults,
       openJaw: openJaw ? "1" : "0",
     });
-    const res = await fetch(`/api/flights?${params}`, { cache: "no-store" });
-    const json = await res.json();
-    setFares(json.fares || []);
-    setSample(Boolean(json.sample));
-    setCalendar(json.calendar || []);
-    setLinks(json.links || null);
-    setLoading(false);
+    try {
+      const res = await fetch(`/api/flights?${params}`, { cache: "no-store" });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Flight search failed.");
+      setFares(json.fares || []);
+      setSample(Boolean(json.sample));
+      setCalendar(json.calendar || []);
+      setLinks(json.links || null);
+    } catch (err) {
+      setFares([]);
+      setFareError(err instanceof Error ? err.message : "Flight search failed.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   useEffect(() => {
@@ -152,7 +169,7 @@ export function BookPanel({ bundle, onAdded }: { bundle: Bundle; onAdded: (bundl
             <label className="checkline">
               <input type="checkbox" checked={openJaw} onChange={(e) => setOpenJaw(e.target.checked)} /> Fly home from Athens
             </label>
-            <button className="btn primary" type="submit">Search</button>
+            <button className="btn primary" type="submit" aria-label="Search flights">Search</button>
           </form>
           <div className="calstrip" aria-label="Price calendar">
             {calendar.map((day) => (
@@ -180,7 +197,20 @@ export function BookPanel({ bundle, onAdded }: { bundle: Bundle; onAdded: (bundl
             <button className={stops === "0" ? "chip on" : "chip"} type="button" onClick={() => setStops("0")}>Nonstop</button>
             <button className={stops === "1" ? "chip on" : "chip"} type="button" onClick={() => setStops("1")}>Up to 1 stop</button>
           </div>
-          {loading && <p>Looking up fares…</p>}
+          {loading && (
+            <div className="skel-list" role="status" aria-label="Loading fares">
+              <div className="skel skel-row" />
+              <div className="skel skel-row" />
+              <div className="skel skel-row" />
+            </div>
+          )}
+          {fareError && <p className="err" role="alert">{fareError}</p>}
+          {!loading && !fareError && shown.length === 0 && (
+            <div className="empty">
+              <strong>No fares for that filter.</strong>
+              <p>Try any number of stops, or a different airport.</p>
+            </div>
+          )}
           <ul className="fares">
             {shown.map((fare) => (
               <li key={fare.id}>
@@ -193,9 +223,14 @@ export function BookPanel({ bundle, onAdded }: { bundle: Bundle; onAdded: (bundl
                   {fare.sample && <span className="badge">Sample fare</span>}
                 </div>
                 <b>{money(fare.price)}</b>
-                <button className="btn" type="button" onClick={() => addPool(`${fare.airline} ${fare.from} to Rome`, "flight", fare.price * Number(adults || 1), links?.skyscanner)}>
+                <button className="btn" type="button" aria-label={`Add ${fare.airline} to the wallet`} onClick={() => addPool(`${fare.airline} ${fare.from} to Rome`, "flight", fare.price * Number(adults || 1), links?.skyscanner)}>
                   Add to wallet
                 </button>
+                {onSchedule && (
+                  <button className="btn" type="button" aria-label={`Add ${fare.airline} to a day`} onClick={() => onSchedule(`${fare.airline} ${fare.from} to Rome`, "flight")}>
+                    Add to a day
+                  </button>
+                )}
               </li>
             ))}
           </ul>
@@ -240,6 +275,7 @@ export function BookPanel({ bundle, onAdded }: { bundle: Bundle; onAdded: (bundl
               href={outPath({ provider: "booking", city, checkin: depart, checkout, adults: String(people) })}
               tag="Affiliate link"
               onAdd={() => addPool(`${city} stay, ${nights} nights`, "stay", stayTotal)}
+              onDay={onSchedule ? () => onSchedule(`${city} stay, ${nights} nights`, "stay") : undefined}
             />
             <StayCard
               name="Airbnb"
@@ -317,7 +353,7 @@ export function BookPanel({ bundle, onAdded }: { bundle: Bundle; onAdded: (bundl
   );
 }
 
-function StayCard({ name, detail, href, tag, onAdd }: { name: string; detail: string; href: string; tag: string; onAdd: () => void }) {
+function StayCard({ name, detail, href, tag, onAdd, onDay }: { name: string; detail: string; href: string; tag: string; onAdd: () => void; onDay?: () => void }) {
   return (
     <article className="stay-card">
       <h3>{name}</h3>
@@ -326,6 +362,7 @@ function StayCard({ name, detail, href, tag, onAdd }: { name: string; detail: st
       <div className="links">
         <a href={href} target="_blank" rel="noreferrer">Open search</a>
         <button className="btn" type="button" onClick={onAdd}>Add to wallet</button>
+        {onDay && <button className="btn" type="button" onClick={onDay}>Add to a day</button>}
       </div>
     </article>
   );
