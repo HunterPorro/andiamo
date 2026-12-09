@@ -3,9 +3,10 @@ import { getBundle } from "@/lib/store";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export async function POST(_req: Request, { params }: { params: { code: string } }) {
-  const bundle = getBundle(params.code);
+  const bundle = await getBundle(params.code);
   if (!bundle) return Response.json({ error: "No trip with that link." }, { status: 404 });
   const plan = buildPlan(bundle.members, bundle.hearts);
   const key = process.env.XAI_API_KEY || process.env.GROK_API_KEY;

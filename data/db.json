@@ -1,0 +1,211 @@
+{
+  "trips": [
+    {
+      "id": "trip-demo",
+      "code": "nova27",
+      "name": "Villanova \u201927",
+      "createdAt": "2026-12-08T00:00:00.000Z",
+      "demo": true
+    }
+  ],
+  "members": [
+    {
+      "id": "maya",
+      "tripId": "trip-demo",
+      "name": "Maya Chen",
+      "budgetMin": 1600,
+      "budgetMax": 2800,
+      "freeFrom": "2027-06-01",
+      "freeTo": "2027-06-20",
+      "blackouts": [],
+      "length": "either",
+      "vibes": [
+        "food",
+        "history",
+        "beaches"
+      ],
+      "lodging": "mid",
+      "createdAt": "2026-12-08T00:00:00.000Z"
+    },
+    {
+      "id": "jordan",
+      "tripId": "trip-demo",
+      "name": "Jordan Hale",
+      "budgetMin": 1500,
+      "budgetMax": 3800,
+      "freeFrom": "2027-06-02",
+      "freeTo": "2027-06-22",
+      "blackouts": [],
+      "length": "2",
+      "vibes": [
+        "beaches",
+        "nightlife",
+        "islands"
+      ],
+      "lodging": "boutique",
+      "createdAt": "2026-12-08T00:00:00.000Z"
+    },
+    {
+      "id": "priya",
+      "tripId": "trip-demo",
+      "name": "Priya Shah",
+      "budgetMin": 1100,
+      "budgetMax": 2000,
+      "freeFrom": "2027-06-05",
+      "freeTo": "2027-06-14",
+      "blackouts": [],
+      "length": "1",
+      "vibes": [
+        "food",
+        "hiking",
+        "history"
+      ],
+      "lodging": "budget",
+      "createdAt": "2026-12-08T00:00:00.000Z"
+    },
+    {
+      "id": "alex",
+      "tripId": "trip-demo",
+      "name": "Alex Rivera",
+      "budgetMin": 1700,
+      "budgetMax": 3400,
+      "freeFrom": "2027-06-04",
+      "freeTo": "2027-06-21",
+      "blackouts": [
+        "2027-06-16"
+      ],
+      "length": "either",
+      "vibes": [
+        "islands",
+        "beaches",
+        "food"
+      ],
+      "lodging": "mid",
+      "createdAt": "2026-12-08T00:00:00.000Z"
+    },
+    {
+      "id": "sam",
+      "tripId": "trip-demo",
+      "name": "Sam Okonkwo",
+      "budgetMin": 900,
+      "budgetMax": 1800,
+      "freeFrom": "2027-06-05",
+      "freeTo": "2027-06-13",
+      "blackouts": [],
+      "length": "1",
+      "vibes": [
+        "history",
+        "food"
+      ],
+      "lodging": "hostel",
+      "createdAt": "2026-12-08T00:00:00.000Z"
+    }
+  ],
+  "hearts": [
+    {
+      "id": "h1",
+      "tripId": "trip-demo",
+      "memberId": "maya",
+      "targetType": "itinerary",
+      "targetId": "italy-greece"
+    },
+    {
+      "id": "h2",
+      "tripId": "trip-demo",
+      "memberId": "maya",
+      "targetType": "city",
+      "targetId": "rome"
+    },
+    {
+      "id": "h3",
+      "tripId": "trip-demo",
+      "memberId": "maya",
+      "targetType": "activity",
+      "targetId": "rome-trastevere"
+    },
+    {
+      "id": "h4",
+      "tripId": "trip-demo",
+      "memberId": "jordan",
+      "targetType": "itinerary",
+      "targetId": "italy-greece"
+    },
+    {
+      "id": "h5",
+      "tripId": "trip-demo",
+      "memberId": "jordan",
+      "targetType": "city",
+      "targetId": "santorini"
+    },
+    {
+      "id": "h6",
+      "tripId": "trip-demo",
+      "memberId": "jordan",
+      "targetType": "city",
+      "targetId": "mykonos"
+    },
+    {
+      "id": "h7",
+      "tripId": "trip-demo",
+      "memberId": "priya",
+      "targetType": "itinerary",
+      "targetId": "portugal-spain"
+    },
+    {
+      "id": "h8",
+      "tripId": "trip-demo",
+      "memberId": "priya",
+      "targetType": "city",
+      "targetId": "florence"
+    },
+    {
+      "id": "h9",
+      "tripId": "trip-demo",
+      "memberId": "priya",
+      "targetType": "activity",
+      "targetId": "florence-market"
+    },
+    {
+      "id": "h10",
+      "tripId": "trip-demo",
+      "memberId": "alex",
+      "targetType": "itinerary",
+      "targetId": "italy-greece"
+    },
+    {
+      "id": "h11",
+      "tripId": "trip-demo",
+      "memberId": "alex",
+      "targetType": "city",
+      "targetId": "naxos"
+    },
+    {
+      "id": "h12",
+      "tripId": "trip-demo",
+      "memberId": "alex",
+      "targetType": "city",
+      "targetId": "paros"
+    },
+    {
+      "id": "h13",
+      "tripId": "trip-demo",
+      "memberId": "sam",
+      "targetType": "itinerary",
+      "targetId": "puerto-rico"
+    },
+    {
+      "id": "h14",
+      "tripId": "trip-demo",
+      "memberId": "sam",
+      "targetType": "itinerary",
+      "targetId": "colombia"
+    },
+    {
+      "id": "h15",
+      "tripId": "trip-demo",
+      "memberId": "sam",
+      "targetType": "activity",
+      "targetId": "rome-colosseum"
+    }
+  ]
+}

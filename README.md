@@ -22,29 +22,44 @@ npm run dev
 
 Open http://localhost:3000.
 
-Data is stored in `data/db.json` on the server. Everyone using that server shares the same trips. Delete the file to restore the sample group.
+Without Supabase, data is stored in `data/db.json` on the server. Everyone using that server shares the same trips. Delete the file to restore the sample group.
 
 ## Environment
 
-Copy `.env.example` to `.env.local`. Both keys are optional.
+Copy `.env.example` to `.env.local`. Every value is optional.
 
 | Variable | Purpose |
 | --- | --- |
 | `XAI_API_KEY` or `GROK_API_KEY` | Enables **Ask Grok** on the plan tab. |
 | `XAI_MODEL` | Model name. Defaults to `grok-3`. |
-
-No database password is required. The app does not call a hosted database.
+| `SUPABASE_URL` | Project URL. Together with the anon key, stores trips in Supabase. |
+| `SUPABASE_ANON_KEY` | Publishable anon key. Leave both empty to use `data/db.json`. |
 
 ## Deploy
 
-This is a Node server, not a serverless function. `data/db.json` has to live on a disk that survives restarts, or the group’s answers disappear.
+### Vercel
+
+The app can run on Vercel with no disk. Set these environment variables on the project (the publishable anon key, not the secret key):
+
+| Variable | Purpose |
+| --- | --- |
+| `SUPABASE_URL` | Supabase project URL. |
+| `SUPABASE_ANON_KEY` | Publishable anon key. Reads and writes `public.andiamo_store`. |
+
+The table is `key text primary key`, `data jsonb not null`, `updated_at timestamptz`. The whole database is one row, `key = 'db'`. If that row is missing, the server seeds it from the committed `data/db.json` (the `nova27` demo) and does not write the file. API routes are dynamic, so trip data is not cached as a static page.
+
+`XAI_API_KEY` is still optional. Leave `SUPABASE_URL` and `SUPABASE_ANON_KEY` unset to keep the JSON file.
+
+### A Node host with a disk
+
+Without those two variables, answers live in `data/db.json`. That file has to survive restarts.
 
 ```bash
 npm run build
 npm start
 ```
 
-On Render, Railway, Fly.io, or a VPS: set the start command to `npm start`, keep the disk, and set `XAI_API_KEY` in the host’s environment if you want the AI note. Do not deploy it as a Vercel serverless app unless you replace `lib/store.ts` with a real database. The JSON file will not persist there.
+On Render, Railway, Fly.io, or a VPS: set the start command to `npm start` and keep the disk. Set `XAI_API_KEY` in the host’s environment if you want the AI note.
 
 The invite link is `/t/<code>`. Send that, not the home page, if the home page is only the sample.
 
