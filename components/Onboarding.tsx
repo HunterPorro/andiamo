@@ -261,6 +261,11 @@ export function Onboarding({
 
         {step === 7 && (
           <div className="q done">
+            <div className="confetti" aria-hidden>
+              {Array.from({ length: 18 }).map((_, i) => (
+                <i key={i} style={{ left: `${(i * 53) % 100}%`, animationDelay: `${(i % 6) * 0.08}s`, background: ["#006ce4", "#e8590c", "#0ca678", "#003580"][i % 4] }} />
+              ))}
+            </div>
             <p className="eyebrow">You’re in</p>
             <h1>{form.name.trim().split(" ")[0]}, the group can see you.</h1>
             <p className="sub">

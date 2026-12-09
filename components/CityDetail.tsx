@@ -1,6 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useEffect, useState } from "react";
+import { GUIDE, type Spot } from "@/lib/guide";
 import { PLACES, type Shot } from "@/lib/places";
 import type { City, Leg } from "@/lib/catalog";
 import { pretty, stayHref } from "@/lib/logic";
@@ -11,10 +13,11 @@ const CityMap = dynamic(() => import("./RouteMap").then((m) => m.CityMap), {
   loading: () => <div className="map-fallback">Loading the map…</div>,
 });
 
-function Frame({ shot, eager }: { shot: Shot; eager?: boolean }) {
+function ShotImg({ shot, eager }: { shot: Shot; eager?: boolean }) {
+  const [on, setOn] = useState(false);
   return (
-    <figure className="shot">
-      <img src={shot.src} alt={shot.alt} loading={eager ? "eager" : "lazy"} decoding="async" />
+    <figure className={on ? "shot loaded" : "shot skel"}>
+      <img src={shot.src} alt={shot.alt} loading={eager ? "eager" : "lazy"} decoding="async" onLoad={() => setOn(true)} />
       <figcaption>{shot.credit}</figcaption>
     </figure>
   );
@@ -42,116 +45,217 @@ export function CityDetail({
   onHeart: (type: "city" | "activity", id: string) => void;
 }) {
   const place = PLACES[city.id];
-  if (!place) return null;
-  const names = (type: string, id: string) =>
-    members
-      .filter((m) => hearts.some((h) => h.memberId === m.id && h.targetType === type && h.targetId === id))
-      .map((m) => m.name.split(" ")[0]);
-  const mine = (type: string, id: string) =>
-    !!me && hearts.some((h) => h.memberId === me.id && h.targetType === type && h.targetId === id);
+  const guide = GUIDE[city.id];
+  const [light, setLight] = useState<number | null>(null);
+  const [poi, setPoi] = useState<string | undefined>();
+  const [pop, setPop] = useState(false);
+  if (!place || !guide) return null;
+
+  const names = (id: string) =>
+    members.filter((m) => hearts.some((h) => h.memberId === m.id && h.targetType === "activity" && h.targetId === id)).map((m) => m.name.split(" ")[0]);
+  const mine = (id: string) => !!me && hearts.some((h) => h.memberId === me.id && h.targetType === "activity" && h.targetId === id);
+  const cityNames = members
+    .filter((m) => hearts.some((h) => h.memberId === m.id && h.targetType === "city" && h.targetId === city.id))
+    .map((m) => m.name.split(" ")[0]);
+  const cityMine = !!me && hearts.some((h) => h.memberId === me.id && h.targetType === "city" && h.targetId === city.id);
+  const pois = [...guide.spots, ...guide.food].map((s) => ({ id: s.id || s.name, name: s.name, lat: s.lat, lng: s.lng }));
+
+  function heartCity() {
+    setPop(true);
+    window.setTimeout(() => setPop(false), 420);
+    onHeart("city", city.id);
+  }
 
   return (
     <article className="place" id={`city-${city.id}`}>
       <div className="gallery">
         {place.gallery.slice(0, 3).map((shot, i) => (
-          <Frame key={shot.src + i} shot={shot} eager={i === 0} />
+          <button key={shot.src + i} type="button" className="shotbtn" onClick={() => setLight(i)}>
+            <ShotImg shot={shot} eager={i === 0} />
+          </button>
         ))}
       </div>
+      {light !== null && (
+        <Lightbox shots={place.gallery} index={light} onClose={() => setLight(null)} onIndex={setLight} />
+      )}
+
       <header className="place-head">
         <p className="kicker">
           {city.country} · {nights} {nights === 1 ? "night" : "nights"} · {pretty(checkin)}–{pretty(checkout)}
         </p>
         <h2>{city.name}</h2>
         <p className="lede">{place.why}</p>
-        <p>
-          <strong>Best for. </strong>
-          {place.bestFor}
-        </p>
-        <p>
-          <strong>Early June. </strong>
-          {place.june}
-        </p>
-        <button className={mine("city", city.id) ? "heart on" : "heart"} type="button" onClick={() => onHeart("city", city.id)}>
-          {mine("city", city.id) ? "♥" : "♡"} {names("city", city.id).length || ""} {names("city", city.id).join(", ")}
+        <button className={cityMine ? `heart on${pop ? " pop" : ""}` : `heart${pop ? " pop" : ""}`} type="button" onClick={heartCity}>
+          {cityMine ? "♥" : "♡"} {cityNames.length || ""} {cityNames.join(", ")}
         </button>
       </header>
-      <div className="mapwrap city">
-        <CityMap lat={city.lat} lng={city.lng} name={city.name} />
-      </div>
 
-      {arrive && (
-        <section className="leg-block">
-          <p className="kicker">Getting there</p>
-          <h3>
-            {arrive.mode} · {arrive.time}
-          </h3>
-          <p>
-            About {arrive.cost} per person. {arrive.tip}
-          </p>
-          <a href={arrive.href} target="_blank" rel="noreferrer">
-            {arrive.link}
-          </a>
-        </section>
-      )}
+      <nav className="subnav" aria-label={`${city.name} sections`}>
+        <a href="#facts">Facts</a>
+        <a href="#map">Map</a>
+        <a href="#stay">Stay</a>
+        <a href="#do">Do</a>
+        <a href="#eat">Eat</a>
+        <a href="#days">Days</a>
+      </nav>
 
-      <section>
+      <section id="facts" className="facts">
+        <div><span>Best for</span><b>{place.bestFor}</b></div>
+        <div><span>Stay</span><b>{guide.days}</b></div>
+        <div><span>A day, mid-range</span><b className="price-line">{guide.daily.mid}</b></div>
+        <div><span>Getting there</span><b>{guide.arrive}</b></div>
+        <div><span>Getting out</span><b>{arrive ? `${arrive.mode}. ${arrive.time}. About ${arrive.cost}.` : guide.leave}</b></div>
+        <div><span>Early June</span><b>{place.june}</b></div>
+      </section>
+
+      <section id="map">
+        <p className="kicker">On the map</p>
+        <div className="mapwrap city">
+          <CityMap key={city.id} lat={city.lat} lng={city.lng} name={city.name} pois={pois} activeId={poi} />
+        </div>
+      </section>
+
+      <section id="stay">
         <p className="kicker">Where to sleep</p>
         <div className="stays">
-          {place.stays.map((stay) => (
-            <div key={stay.tier}>
-              <h3>{stay.tier}</h3>
-              <p>{stay.tip}</p>
+          {guide.neighborhoods.map((n) => (
+            <div key={n.name}>
+              <p className="kicker">{n.tier}</p>
+              <h3>{n.name}</h3>
+              <p className="price-line">{n.price} / person</p>
+              <p>{n.tip}</p>
             </div>
           ))}
         </div>
         <div className="links">
-          <a href={stayHref("booking", city.name, checkin, checkout)} target="_blank" rel="noreferrer">
-            Booking.com
-          </a>
-          <a href={stayHref("airbnb", city.name, checkin, checkout)} target="_blank" rel="noreferrer">
-            Airbnb
-          </a>
-          <a href={stayHref("hostel", city.name, checkin, checkout)} target="_blank" rel="noreferrer">
-            Hostelworld
-          </a>
+          <a href={stayHref("booking", city.name, checkin, checkout)} target="_blank" rel="noreferrer">Booking.com</a>
+          <a href={stayHref("airbnb", city.name, checkin, checkout)} target="_blank" rel="noreferrer">Airbnb</a>
+          <a href={stayHref("hostel", city.name, checkin, checkout)} target="_blank" rel="noreferrer">Hostelworld</a>
         </div>
       </section>
 
-      <section>
-        <p className="kicker">See, eat, do</p>
+      <section id="do">
+        <p className="kicker">Top things</p>
         <div className="things">
-          {city.activities.map((act) => {
-            const shot = place.shots[act.id] || place.gallery[0];
-            return (
-              <article key={act.id} className="thing">
-                <Frame shot={{ ...shot, alt: act.name }} />
-                <p className="kicker">{act.kind}</p>
-                <h3>{act.name}</h3>
-                <p>{act.note}</p>
-                <div className="links">
-                  <a href={act.href} target="_blank" rel="noreferrer">
-                    {act.link}
-                  </a>
-                  <button className={mine("activity", act.id) ? "heart on" : "heart"} type="button" onClick={() => onHeart("activity", act.id)}>
-                    {mine("activity", act.id) ? "♥" : "♡"} {names("activity", act.id).length || 0}
-                  </button>
-                </div>
-              </article>
-            );
-          })}
-          {place.more.map((item) => (
-            <article key={item.name} className="thing">
-              <Frame shot={item.shot} />
-              <p className="kicker">{item.kind}</p>
-              <h3>{item.name}</h3>
-              <p>{item.note}</p>
-              <a href={item.href} target="_blank" rel="noreferrer">
-                {item.link}
-              </a>
-            </article>
+          {guide.spots.map((spot) => (
+            <SpotCard key={spot.name} spot={spot} mine={!!spot.id && mine(spot.id)} count={spot.id ? names(spot.id).length : 0} onEnter={() => setPoi(spot.id || spot.name)} onLeave={() => setPoi(undefined)} onHeart={spot.id ? () => onHeart("activity", spot.id!) : undefined} />
           ))}
         </div>
       </section>
+
+      <section id="eat">
+        <p className="kicker">Food and drink</p>
+        <div className="things">
+          {guide.food.map((spot) => (
+            <SpotCard key={spot.name} spot={spot} mine={!!spot.id && mine(spot.id)} count={spot.id ? names(spot.id).length : 0} onEnter={() => setPoi(spot.id || spot.name)} onLeave={() => setPoi(undefined)} onHeart={spot.id ? () => onHeart("activity", spot.id!) : undefined} />
+          ))}
+        </div>
+      </section>
+
+      <section id="days" className="card">
+        <p className="kicker">A sample, not a script</p>
+        <h2>If you have {guide.days.toLowerCase()}</h2>
+        <div className="days rail">
+          {guide.plan.map((d) => (
+            <div className="daycard" key={d.title}>
+              <strong>{d.title}</strong>
+              <div>{d.detail}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="card">
+        <h2>Before you go</h2>
+        <ul className="tips">
+          {guide.tips.map((t) => (
+            <li key={t}>{t}</li>
+          ))}
+        </ul>
+      </section>
     </article>
+  );
+}
+
+function SpotCard({
+  spot,
+  mine,
+  count,
+  onEnter,
+  onLeave,
+  onHeart,
+}: {
+  spot: Spot;
+  mine: boolean;
+  count: number;
+  onEnter: () => void;
+  onLeave: () => void;
+  onHeart?: () => void;
+}) {
+  const [pop, setPop] = useState(false);
+  const [on, setOn] = useState(false);
+  return (
+    <article className="thing" onMouseEnter={onEnter} onMouseLeave={onLeave} onFocus={onEnter} onBlur={onLeave}>
+      <figure className={on ? "shot loaded" : "shot skel"}>
+        <img src={spot.img} alt={spot.alt} loading="lazy" decoding="async" onLoad={() => setOn(true)} />
+      </figure>
+      <div className="spot-meta">
+        <span className="badge">{spot.rating}</span>
+        <span>{spot.duration}</span>
+        <span className="price-line">{spot.price}</span>
+      </div>
+      <p className="kicker">{spot.kind}</p>
+      <h3>{spot.name}</h3>
+      <p>{spot.note}</p>
+      <div className="links">
+        <a href={spot.href} target="_blank" rel="noreferrer">{spot.link}</a>
+        {onHeart && (
+          <button
+            className={mine ? `heart on${pop ? " pop" : ""}` : `heart${pop ? " pop" : ""}`}
+            type="button"
+            onClick={() => {
+              setPop(true);
+              window.setTimeout(() => setPop(false), 420);
+              onHeart();
+            }}
+          >
+            {mine ? "♥" : "♡"} {count}
+          </button>
+        )}
+      </div>
+    </article>
+  );
+}
+
+function Lightbox({
+  shots,
+  index,
+  onClose,
+  onIndex,
+}: {
+  shots: Shot[];
+  index: number;
+  onClose: () => void;
+  onIndex: (n: number) => void;
+}) {
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") onClose();
+      if (e.key === "ArrowRight") onIndex((index + 1) % shots.length);
+      if (e.key === "ArrowLeft") onIndex((index - 1 + shots.length) % shots.length);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [index, onClose, onIndex, shots.length]);
+
+  const shot = shots[index];
+  return (
+    <div className="lightbox" role="dialog" aria-modal="true" aria-label={shot.alt} onClick={onClose}>
+      <button type="button" className="btn lightbox-x" onClick={onClose}>Close</button>
+      <button type="button" className="btn" onClick={(e) => { e.stopPropagation(); onIndex((index - 1 + shots.length) % shots.length); }}>Prev</button>
+      <img src={shot.src} alt={shot.alt} onClick={(e) => e.stopPropagation()} />
+      <button type="button" className="btn" onClick={(e) => { e.stopPropagation(); onIndex((index + 1) % shots.length); }}>Next</button>
+      <p>{shot.credit}</p>
+    </div>
   );
 }

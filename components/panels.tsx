@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
 import { CityDetail } from "./CityDetail";
+import { CountRange } from "./CountUp";
 import { DEST_SHOTS } from "@/lib/places";
 import {
   DESTINATIONS,
@@ -64,6 +65,16 @@ function Photo({ src, label }: { src: string; label?: string }) {
   );
 }
 
+function Avatar({ name }: { name: string }) {
+  const colors = ["#006ce4", "#e8590c", "#0ca678", "#9c36b5", "#003580"];
+  const i = name.split("").reduce((sum, c) => sum + c.charCodeAt(0), 0) % colors.length;
+  return (
+    <span className="avatar" style={{ background: colors[i] }} title={name}>
+      {name.slice(0, 1)}
+    </span>
+  );
+}
+
 function HeartButton({
   on,
   count,
@@ -77,8 +88,17 @@ function HeartButton({
   label?: string;
   onClick: () => void;
 }) {
+  const [pop, setPop] = useState(false);
   return (
-    <button className={on ? "heart on" : "heart"} type="button" onClick={onClick}>
+    <button
+      className={`${on ? "heart on" : "heart"}${pop ? " pop" : ""}`}
+      type="button"
+      onClick={() => {
+        setPop(true);
+        window.setTimeout(() => setPop(false), 420);
+        onClick();
+      }}
+    >
       {on ? "♥" : "♡"} {count}
       {label ? ` ${label}` : ""}
       {names.length > 0 && <span className="who">{names.join(", ")}</span>}
@@ -137,7 +157,7 @@ export function GroupPanel({
         </div>
       ) : (
         <>
-          <section className="stats">
+          <section className="stats rise">
             <div className="stat">
               <span>Shared dates</span>
               <b>
@@ -210,9 +230,32 @@ export function GroupPanel({
           </section>
 
           <section className="card">
+            <h2>Where you already agree</h2>
+            <div className="avatars">
+              {members.map((m) => (
+                <Avatar key={m.id} name={m.name} />
+              ))}
+            </div>
+            <p>
+              {overlap.best.length
+                ? `${overlap.best.length} days in a row work for everyone, ${pretty(overlap.best[0])} to ${pretty(overlap.best[overlap.best.length - 1])}.`
+                : "The calendars still don’t share a run of days."}
+            </p>
+            <div className="meter" aria-hidden>
+              <i style={{ width: `${Math.min(100, (overlap.best.length / 14) * 100)}%` }} />
+            </div>
+            <p className="muted">{budget?.ok ? `The shared budget is ${money(budget.floor)}–${money(budget.ceiling)}.` : "Budgets don’t overlap yet."}</p>
+          </section>
+
+          <section className="card">
             <h2>Hearts</h2>
-            {hearts.length === 0 && <p className="muted">No hearts yet. They show up on Compare and on the Italy map.</p>}
-            <div className="chips">
+            {hearts.length === 0 && (
+              <div className="empty">
+                <strong>Nothing saved yet.</strong>
+                <p>Open Rome and heart the Colosseum, or heart Naxos if the budget week is the one you want.</p>
+              </div>
+            )}
+            <div className="tallies">
               {Array.from(new Set(hearts.map((h) => `${h.targetType}:${h.targetId}`))).map((key) => {
                 const cut = key.indexOf(":");
                 const type = key.slice(0, cut);
@@ -220,14 +263,15 @@ export function GroupPanel({
                 const names = heartNames(hearts, members, type, id);
                 const mine = !!me && hearts.some((h) => h.memberId === me.id && h.targetType === type && h.targetId === id);
                 return (
-                  <HeartButton
-                    key={key}
-                    label={heartLabel(type, id)}
-                    on={mine}
-                    count={names.length}
-                    names={names}
-                    onClick={() => onHeart(type as HeartType, id)}
-                  />
+                  <div className="tally" key={key}>
+                    <span className="avatars">
+                      {names.map((n) => (
+                        <Avatar key={n} name={n} />
+                      ))}
+                    </span>
+                    <strong>{heartLabel(type, id)}</strong>
+                    <HeartButton on={mine} count={names.length} names={[]} onClick={() => onHeart(type as HeartType, id)} />
+                  </div>
                 );
               })}
             </div>
@@ -525,7 +569,7 @@ export function ComparePanel({
           labels={Object.fromEntries(rows.map((row) => [row.d.id, `${row.d.name} · ${moneyRange(row.cost.total)}`]))}
         />
       </div>
-      <div className="destgrid">
+      <div className="destgrid rise">
         {rows.map((row) => {
           const shot = DEST_SHOTS[row.d.id];
           return (
@@ -548,7 +592,9 @@ export function ComparePanel({
           <Photo src={DEST_SHOTS[current.d.id]?.src || current.d.image} label={current.d.badge} />
           <div className="kicker">Estimate · {weeks === 1 ? "1 week" : "2 weeks"} · {TIER_LABEL[lodging]}</div>
           <h2>{current.d.name}</h2>
-          <div className="price">{moneyRange(current.cost.total)}</div>
+          <div className="price">
+            <CountRange lo={current.cost.total.lo} hi={current.cost.total.hi} />
+          </div>
           <p>{current.d.blurb}</p>
           <div className="mix" aria-hidden>
             {parts.map((p, i) => (
@@ -649,6 +695,7 @@ export function RoutePanel({
 }) {
   const [routeId, setRouteId] = useState("week-value");
   const [focus, setFocus] = useState("rome");
+  const [tierIndex, setTierIndex] = useState(2);
   const route = routeById(routeId)!;
   const overlap = overlapInfo(bundle.members);
   const start = overlap.best.length >= 7 ? overlap.best[0] : "2027-06-05";
@@ -688,9 +735,15 @@ export function RoutePanel({
         </div>
       </div>
       <section className="card">
+        <p className="kicker">{route.weeks === 1 ? "One week" : "Two weeks"} · {route.stops.length} stops · {route.stops.reduce((n, s) => n + s.nights, 0)} nights</p>
         <h2>{route.name}</h2>
         <p>{route.summary}</p>
         <p>{route.openJaw}</p>
+        <label className="field">
+          Comfort · {TIER_LABEL[TIERS[tierIndex]]}
+          <input className="slider" type="range" min={0} max={4} value={tierIndex} onChange={(e) => setTierIndex(Number(e.target.value))} />
+        </label>
+        <RouteCost weeks={route.weeks} lodging={TIERS[tierIndex]} />
         <div className="links">
           <a href={jaw} target="_blank" rel="noreferrer">
             Open-jaw search, JFK → Rome, home from Athens
@@ -743,26 +796,31 @@ export function RoutePanel({
       <section className="card">
         <p className="kicker">The legs</p>
         <h2>Moving between cities</h2>
-        {stays.map((stay, index) => {
-          if (index === 0) return null;
-          const leg = legBetween(route.stops[index - 1].cityId, stay.cityId);
-          const from = cityById(route.stops[index - 1].cityId)!;
-          const to = cityById(stay.cityId)!;
-          if (!leg) return null;
-          return (
-            <div className="leg" key={from.id + to.id}>
-              <strong>
-                {from.name} to {to.name}
-              </strong>
-              <div>
-                {leg.mode} · {leg.time} · about {leg.cost}. {leg.tip}{" "}
-                <a href={leg.href} target="_blank" rel="noreferrer">
-                  {leg.link}
-                </a>
+        <div className="timeline">
+          {stays.map((stay, index) => {
+            if (index === 0) return null;
+            const leg = legBetween(route.stops[index - 1].cityId, stay.cityId);
+            const from = cityById(route.stops[index - 1].cityId)!;
+            const to = cityById(stay.cityId)!;
+            if (!leg) return null;
+            return (
+              <div className="leg" key={from.id + to.id}>
+                <span className="mode">{leg.mode}</span>
+                <div>
+                  <strong>
+                    {from.name} to {to.name}
+                  </strong>
+                  <div>
+                    {leg.time} · about {leg.cost}. {leg.tip}{" "}
+                    <a href={leg.href} target="_blank" rel="noreferrer">
+                      {leg.link}
+                    </a>
+                  </div>
+                </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </section>
       <section className="card">
         <h3>Islands you can swap in</h3>
@@ -781,6 +839,62 @@ export function RoutePanel({
         </div>
         <p className="muted">{cityById("milos")?.blurb} {cityById("mykonos")?.blurb}</p>
       </section>
+    </div>
+  );
+}
+
+function RouteCost({ weeks, lodging }: { weeks: 1 | 2; lodging: Lodging }) {
+  const cost = quote("italy-greece", weeks, lodging, "none");
+  const tickets = weeks === 1 ? { lo: 70, hi: 180 } : { lo: 120, hi: 280 };
+  const parts: [string, { lo: number; hi: number }, string][] = [
+    ["Flights", cost.flights, "#1b1612"],
+    ["Lodging", cost.lodging, "#9c3b24"],
+    ["Food", cost.food, "#c4843a"],
+    ["Getting around", cost.transport, "#163e48"],
+    ["Tickets", tickets, "#0ca678"],
+  ];
+  const mids = parts.map((p) => (p[1].lo + p[1].hi) / 2);
+  const sum = mids.reduce((a, b) => a + b, 0) || 1;
+  return (
+    <div>
+      <div className="price">
+        <CountRange lo={cost.total.lo} hi={cost.total.hi} />
+      </div>
+      <p className="muted">
+        {cost.official ? "Researched mid-range total for Italy + Greece." : "Lodging and food scaled off that mid-range baseline."} Tickets sit on top, about {moneyRange(tickets)}.
+      </p>
+      <div className="mix" aria-hidden>
+        {parts.map((p, i) => (
+          <i key={p[0]} style={{ width: `${(mids[i] / sum) * 100}%`, background: p[2] }} />
+        ))}
+      </div>
+      <div className="legend">
+        {parts.map((p) => (
+          <span key={p[0]}>
+            <b style={{ background: p[2] }} />
+            {p[0]} {moneyRange(p[1])}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function BudgetMeter({ planLo, planHi, members }: { planLo: number; planHi: number; members: Member[] }) {
+  const budget = budgetOverlap(members);
+  if (!budget?.ok) return <p className="muted">The surveys don’t share a budget yet, so this estimate has no band to sit in.</p>;
+  const max = Math.max(planHi, budget.ceiling, 1);
+  const mid = (planLo + planHi) / 2;
+  const overlaps = planLo <= budget.ceiling && planHi >= budget.floor;
+  return (
+    <div>
+      <div className="rangebar" aria-hidden>
+        <i className="band" style={{ left: `${(budget.floor / max) * 100}%`, width: `${((budget.ceiling - budget.floor) / max) * 100}%` }} />
+        <i className="mark" style={{ left: `${Math.min(98, (mid / max) * 100)}%` }} />
+      </div>
+      <p className="muted">
+        The group can live with {money(budget.floor)}–{money(budget.ceiling)}. This estimate {overlaps ? "reaches that band" : "clears the top of that band"}.
+      </p>
     </div>
   );
 }
@@ -823,7 +937,10 @@ export function PlanPanel({ bundle }: { bundle: Bundle }) {
         <p className="caption">{DEST_SHOTS[winner.id]?.credit}</p>
         <div className="kicker">Built from the surveys and hearts · estimate</div>
         <h2>{winner.name}</h2>
-        <div className="price">{moneyRange(plan.cost.total)}</div>
+        <div className="price">
+          <CountRange lo={plan.cost.total.lo} hi={plan.cost.total.hi} />
+        </div>
+        <BudgetMeter planLo={plan.cost.total.lo} planHi={plan.cost.total.hi} members={bundle.members} />
         <p className="muted">
           {plan.weeks === 1 ? "One week" : "Two weeks"}, {TIER_LABEL[plan.lodging].toLowerCase()} lodging, {pretty(plan.start)} to {pretty(plan.end)}. Per person. Not a quote.
         </p>
@@ -844,7 +961,7 @@ export function PlanPanel({ bundle }: { bundle: Bundle }) {
       )}
       <section className="card">
         <h2>Day by day</h2>
-        <div className="days rail">
+        <div className="days rail timeline">
           {plan.days.map((d) => (
             <div className="daycard" key={d.day + d.title}>
               <div className="kicker">{d.day}</div>

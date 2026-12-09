@@ -28,6 +28,7 @@ export function TripStudio({ bundle: initial, initialTab }: { bundle: Bundle; in
   const [saving, setSaving] = useState(false);
   const [tripName, setTripName] = useState("June 2027");
   const [copied, setCopied] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
   const code = bundle.trip.code;
 
   useEffect(() => {
@@ -84,6 +85,8 @@ export function TripStudio({ bundle: initial, initialTab }: { bundle: Bundle; in
       return;
     }
     setBundle(json);
+    setToast("Saved for the group");
+    window.setTimeout(() => setToast(null), 1600);
   }
 
   async function createTrip(e: React.FormEvent) {
@@ -101,7 +104,11 @@ export function TripStudio({ bundle: initial, initialTab }: { bundle: Bundle; in
     const url = `${window.location.origin}/t/${code}`;
     await navigator.clipboard.writeText(url);
     setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
+    setToast("Invite link copied");
+    setTimeout(() => {
+      setCopied(false);
+      setToast(null);
+    }, 1500);
   }
 
   const overlap = overlapInfo(bundle.members);
@@ -155,11 +162,14 @@ export function TripStudio({ bundle: initial, initialTab }: { bundle: Bundle; in
       </nav>
       {error && !showOnboard && <p className="err">{error}</p>}
 
-      {tab === "group" && <GroupPanel bundle={bundle} onHeart={onHeart} me={me} />}
-      {tab === "survey" && <SurveyPanel me={me} saving={saving} onSave={onSave} />}
-      {tab === "compare" && <ComparePanel bundle={bundle} me={me} onHeart={onHeart} />}
-      {tab === "route" && <RoutePanel bundle={bundle} me={me} onHeart={onHeart} />}
-      {tab === "plan" && <PlanPanel bundle={bundle} />}
+      <div className="panel-in" key={tab}>
+        {tab === "group" && <GroupPanel bundle={bundle} onHeart={onHeart} me={me} />}
+        {tab === "survey" && <SurveyPanel me={me} saving={saving} onSave={onSave} />}
+        {tab === "compare" && <ComparePanel bundle={bundle} me={me} onHeart={onHeart} />}
+        {tab === "route" && <RoutePanel bundle={bundle} me={me} onHeart={onHeart} />}
+        {tab === "plan" && <PlanPanel bundle={bundle} />}
+      </div>
+      {toast && <div className="toast">{toast}</div>}
 
       <nav className="dock" aria-label="Sections">
         {TABS.map(([id, label]) => (

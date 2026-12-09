@@ -73,3 +73,5 @@ The sample group, the cost comparison, and the Italy + Greece map:
 ![Italy and Greece route](docs/screenshots/route.png)
 
 ![Rome](docs/screenshots/city.png)
+
+Later passes: `docs/screenshots/group-v3.png`, `survey-v3.png`, `route-v3.png`, `city-v3.png`, `city-lower-v3.png`, `plan-v3.png`.

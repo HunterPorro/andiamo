@@ -62,6 +62,15 @@ function legIcon(label: string, color: string) {
   });
 }
 
+function FocusPoi({ activeId, pois }: { activeId?: string; pois: { id: string; lat: number; lng: number }[] }) {
+  const map = useMap();
+  useEffect(() => {
+    const hit = pois.find((p) => p.id === activeId);
+    if (hit) map.panTo([hit.lat, hit.lng], { animate: true });
+  }, [activeId, map]);
+  return null;
+}
+
 function FitRoute({ activeId }: { activeId: string }) {
   const map = useMap();
   useEffect(() => {
@@ -99,9 +108,9 @@ export function RoutesMap({ activeId, onSelect }: { activeId: string; onSelect: 
         });
         return (
           <Polyline
-            key={route.id}
+            key={active ? `${route.id}-draw` : route.id}
             positions={positions}
-            pathOptions={{ color, weight: active ? 5 : 3, opacity: active ? 0.95 : 0.45 }}
+            pathOptions={{ color, weight: active ? 5 : 3, opacity: active ? 0.95 : 0.45, className: active ? "route-draw" : "" }}
             eventHandlers={{ click: () => onSelect(route.id) }}
           />
         );
@@ -110,7 +119,7 @@ export function RoutesMap({ activeId, onSelect }: { activeId: string; onSelect: 
         const city = cityById(stop.cityId)!;
         const color = ROUTE_COLORS[activeId] || "#006ce4";
         return (
-          <Marker key={stop.cityId} position={[city.lat, city.lng]} icon={pin(index + 1, color)} zIndexOffset={500}>
+          <Marker key={`${activeId}-${stop.cityId}`} position={[city.lat, city.lng]} icon={pin(index + 1, color)} zIndexOffset={500}>
             <Tooltip>{city.name}</Tooltip>
           </Marker>
         );
@@ -140,15 +149,31 @@ export function RoutesMap({ activeId, onSelect }: { activeId: string; onSelect: 
   );
 }
 
-export function CityMap({ lat, lng, name }: { lat: number; lng: number; name: string }) {
+export function CityMap({
+  lat,
+  lng,
+  name,
+  pois = [],
+  activeId,
+}: {
+  lat: number;
+  lng: number;
+  name: string;
+  pois?: { id: string; name: string; lat: number; lng: number }[];
+  activeId?: string;
+}) {
   return (
-    <MapContainer center={[lat, lng]} zoom={13} scrollWheelZoom={false} style={{ height: "100%", width: "100%" }}>
+    <MapContainer center={[lat, lng]} zoom={12} scrollWheelZoom={false} style={{ height: "100%", width: "100%" }}>
       <TileLayer attribution={ATTR} url={TILES} />
-      <Marker position={[lat, lng]} icon={pin("●", "#006ce4")}>
-        <Tooltip permanent direction="top" offset={[0, -16]}>
-          {name}
-        </Tooltip>
+      <FocusPoi activeId={activeId} pois={pois} />
+      <Marker position={[lat, lng]} icon={pin("●", "#003580")}>
+        <Tooltip>{name}</Tooltip>
       </Marker>
+      {pois.map((p) => (
+        <Marker key={p.id} position={[p.lat, p.lng]} icon={pin("", p.id === activeId ? "#e8590c" : "#006ce4")} zIndexOffset={p.id === activeId ? 800 : 200}>
+          <Tooltip permanent={p.id === activeId}>{p.name}</Tooltip>
+        </Marker>
+      ))}
     </MapContainer>
   );
 }
