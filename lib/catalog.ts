@@ -297,7 +297,7 @@ export const DESTINATIONS: Dest[] = [
     w2: { lodging: R(650, 1100), food: R(550, 900), transport: R(350, 550) },
     total1: R(1800, 3000),
     total2: R(2550, 4150),
-    fareNote: "Sampled June fares: NYC–Rome often about $730–$960, PHL–Rome about $1,150–$1,650. Fly into Rome and home from Athens. An open jaw is the whole trick.",
+    fareNote: "Sampled June fares: New York to Rome often about $730–$960, Philadelphia to Rome about $1,150–$1,650. Fly into Rome and home from Athens. That return city is the whole trick.",
     blocks1: [
       { title: "Rome, then Florence", detail: "Two nights each. The train is about 1h 35m and $30–$60 if you book it early." },
       { title: "Athens, then one island", detail: "Fly toward Athens and ferry to Naxos (kinder on the budget) or Santorini (the heart-eyes choice). Home from Athens is simpler than home from the island." },
@@ -555,7 +555,7 @@ export const ROUTES: TripRoute[] = [
   },
   {
     id: "two-openjaw",
-    name: "Two weeks open-jaw: Rome, Florence, Amalfi, Athens, Paros, Naxos",
+    name: "Two weeks: Rome, Florence, Amalfi, Athens, Paros, Naxos",
     weeks: 2,
     summary: "Skips Santorini and Mykonos. Keeps the coast and two cheaper islands.",
     openJaw: "Fly into Rome (FCO) and home from Athens (ATH).",

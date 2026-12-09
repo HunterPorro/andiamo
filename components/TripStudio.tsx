@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { ComparePanel, GroupPanel, PlanPanel, RoutePanel, SurveyPanel } from "./panels";
 import { Onboarding } from "./Onboarding";
 import { InviteSheet } from "./InviteSheet";
-import { budgetOverlap, money, overlapInfo, pretty } from "@/lib/logic";
+import { budgetOverlap, buildPlan, fitAgainst, midpoint, moneyEur, overlapInfo, pretty } from "@/lib/logic";
 import type { Bundle, DepositItem, HeartType, Member, MemberInput } from "@/lib/types";
 
 const TABS = [
@@ -24,7 +24,8 @@ export function TripStudio({ bundle: initial, initialTab }: { bundle: Bundle; in
   const [tab, setTab] = useState<Tab>(TABS.some((t) => t[0] === initialTab) ? (initialTab as Tab) : "group");
   const [me, setMe] = useState<Member | null>(null);
   const [ready, setReady] = useState(false);
-  const [showOnboard, setShowOnboard] = useState(false);
+  const [showOnboard, setShowOnboard] = useState(true);
+  const [heartTip, setHeartTip] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [tripName, setTripName] = useState("June 2027");
@@ -47,6 +48,10 @@ export function TripStudio({ bundle: initial, initialTab }: { bundle: Bundle; in
     if (!bar || !active) return;
     setMark({ x: active.offsetLeft, w: active.offsetWidth });
   }, [tab, ready]);
+
+  useEffect(() => {
+    setHeartTip(localStorage.getItem("andiamo:heart-tip") !== "1");
+  }, []);
 
   useEffect(() => {
     const id = localStorage.getItem(`andiamo:${code}`);
@@ -153,7 +158,9 @@ export function TripStudio({ bundle: initial, initialTab }: { bundle: Bundle; in
   const dateLabel = overlap.best.length
     ? `${pretty(overlap.best[0])} – ${pretty(overlap.best[overlap.best.length - 1])}`
     : "Early June 2027";
-  const budgetLabel = budget?.ok ? `${money(budget.floor)}–${money(budget.ceiling)}` : "Set a budget";
+  const plan = buildPlan(bundle.members, bundle.hearts);
+  const estimate = plan.cost ? moneyEur(midpoint(plan.cost.total)) : "Add answers";
+  const fit = plan.cost && budget?.ok ? fitAgainst(midpoint(plan.cost.total), budget.ceiling) : null;
 
   return (
     <main className="shell">
@@ -176,8 +183,9 @@ export function TripStudio({ bundle: initial, initialTab }: { bundle: Bundle; in
             </b>
           </span>
           <span>
-            <em>Shared budget</em>
-            <b>{budgetLabel}</b>
+            <em>Estimate, per person</em>
+            <b>{estimate}</b>
+            {fit && <em className="fitline">{fit}</em>}
           </span>
         </div>
         <div className="top-actions">
@@ -201,6 +209,23 @@ export function TripStudio({ bundle: initial, initialTab }: { bundle: Bundle; in
           </button>
         ))}
       </nav>
+      {heartTip && !showOnboard && (tab === "group" || tab === "route") && (
+        <div className="callout heart-tip">
+          <p>
+            <strong>A heart is a vote.</strong> Tap it on a city or a thing to do, and the group can see you want it. It does not book anything.
+          </p>
+          <button
+            type="button"
+            className="textbtn"
+            onClick={() => {
+              localStorage.setItem("andiamo:heart-tip", "1");
+              setHeartTip(false);
+            }}
+          >
+            Got it
+          </button>
+        </div>
+      )}
       {error && !showOnboard && <p className="err">{error}</p>}
 
       <div className="panel-in" key={tab}>

@@ -10,12 +10,12 @@ const TIERS: Lodging[] = ["hostel", "budget", "mid", "boutique", "luxury"];
 
 const VIBE_PHOTO: Record<Vibe, { src: string; alt: string }> = {
   beaches: {
-    src: "https://images.unsplash.com/photo-1576485290814-1c72aa4bbb8e?auto=format&fit=crop&w=800&q=70",
-    alt: "Camps Bay and Table Mountain",
+    src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Agios_Prokopios_Beach_at_sunset%2C_Naxos%2C_Greece_julesvernex2.jpg/1280px-Agios_Prokopios_Beach_at_sunset%2C_Naxos%2C_Greece_julesvernex2.jpg",
+    alt: "Agios Prokopios beach on Naxos",
   },
   nightlife: {
-    src: "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=800&q=70",
-    alt: "A lit street in Tokyo at night",
+    src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Windmills_in_Mykonos_02.jpg/1280px-Windmills_in_Mykonos_02.jpg",
+    alt: "Windmills above Mykonos town",
   },
   history: {
     src: "https://images.unsplash.com/photo-1552832230-c0197dd311b5?auto=format&fit=crop&w=800&q=70",
@@ -36,7 +36,7 @@ const VIBE_PHOTO: Record<Vibe, { src: string; alt: string }> = {
 };
 
 const VIBE_HINT: Record<Vibe, string> = {
-  beaches: "Agios Prokopios, Flamenco, a swim day",
+  beaches: "Agios Prokopios, Plaka, a swim day",
   nightlife: "Mykonos once, not the whole budget",
   history: "Colosseum, Acropolis, Uffizi",
   food: "Trastevere, Mercato Centrale, a tavern",
@@ -115,9 +115,6 @@ export function Onboarding({
     <div className="sheet-scrim onboard-scrim">
     <div className="onboard" role="dialog" aria-modal="true" aria-label="Trip survey">
       <header className="onboard-top">
-        <button type="button" className="textbtn" onClick={() => (step === 0 ? onLater() : go(step - 1))} disabled={saving}>
-          {step === 0 ? "Not now" : "Back"}
-        </button>
         <div className="progress" aria-hidden>
           <i style={{ width: `${((step + 1) / STEPS) * 100}%` }} />
         </div>
@@ -151,14 +148,15 @@ export function Onboarding({
             <div className="choices">
               {(
                 [
-                  ["1", "1 week", "About Jun 5–13. Four stops, one open jaw."],
+                  ["1", "1 week", "About Jun 5–13. Four stops. Fly into Rome, home from Athens."],
                   ["2", "2 weeks", "Coast plus two islands. More trains and one ferry day."],
                   ["either", "Either", "Use me wherever the overlap lands."],
                 ] as const
               ).map(([id, title, detail]) => (
-                <button key={id} type="button" className={form.length === id ? "choice on" : "choice"} onClick={() => setForm({ ...form, length: id })}>
+                <button key={id} type="button" className={form.length === id ? "choice on" : "choice"} aria-pressed={form.length === id} onClick={() => setForm({ ...form, length: id })}>
                   <strong>{title}</strong>
                   <span>{detail}</span>
+                  {form.length === id && <em className="tick">Selected</em>}
                 </button>
               ))}
             </div>
@@ -229,14 +227,15 @@ export function Onboarding({
           <div className="q">
             <p className="eyebrow">Pick a few</p>
             <h1>What do you want the days to feel like?</h1>
-            <p className="sub">The plan uses this when the hearts are tied. Tap as many as you mean.</p>
+            <p className="sub">Choose every one that sounds like your trip. The plan uses these when people want different things.</p>
             <div className="vibes">
               {VIBES.map((v) => (
-                <button key={v} type="button" className={form.vibes.includes(v) ? "vibe on" : "vibe"} onClick={() => toggleVibe(v)}>
-                  <img src={VIBE_PHOTO[v].src} alt={VIBE_PHOTO[v].alt} />
+                <button key={v} type="button" className={form.vibes.includes(v) ? "vibe on" : "vibe"} aria-pressed={form.vibes.includes(v)} onClick={() => toggleVibe(v)}>
+                  <img src={VIBE_PHOTO[v].src} alt="" />
                   <span>
                     <strong>{VIBE_LABEL[v]}</strong>
                     {VIBE_HINT[v]}
+                    {form.vibes.includes(v) && <em className="tick">Selected</em>}
                   </span>
                 </button>
               ))}
@@ -251,9 +250,10 @@ export function Onboarding({
             <p className="sub">Mid-range is a shared apartment. Santorini and Mykonos jump a tier even when you don’t mean to.</p>
             <div className="choices">
               {TIERS.map((tier) => (
-                <button key={tier} type="button" className={form.lodging === tier ? "choice on" : "choice"} onClick={() => setForm({ ...form, lodging: tier })}>
+                <button key={tier} type="button" className={form.lodging === tier ? "choice on" : "choice"} aria-pressed={form.lodging === tier} onClick={() => setForm({ ...form, lodging: tier })}>
                   <strong>{TIER_LABEL[tier]}</strong>
                   <span>{BED[tier]}</span>
+                  {form.lodging === tier && <em className="tick">Selected</em>}
                 </button>
               ))}
             </div>
@@ -279,12 +279,15 @@ export function Onboarding({
 
       <footer className="onboard-bar">
         {error && <p className="err">{error}</p>}
+        <button type="button" className="textbtn" onClick={() => (step === 0 ? onLater() : go(step - 1))} disabled={saving}>
+          {step === 0 ? "Not now" : "Back"}
+        </button>
         {step === 3 || step === 5 ? (
           <button type="button" className="textbtn" onClick={() => go(step + 1)}>
             Skip
           </button>
         ) : (
-          <span />
+          <span className="skip-slot" />
         )}
         {step < 7 ? (
           <button type="button" className="btn primary" disabled={!canNext} onClick={() => go(step + 1)}>

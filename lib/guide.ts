@@ -232,7 +232,7 @@ export const GUIDE: Record<string, Guide> = {
     arrive: "Ferry from Piraeus, often 3–5 hours, or the tiny hop from Naxos.",
     leave: "To Naxos in 30–60 minutes, often about €5.50.",
     neighborhoods: [
-      { name: "Naoussa", tier: "Mid-range", price: "$70–$110", tip: "Harbor in the evening, beach in the afternoon. The two-week open-jaw likes it here." },
+      { name: "Naoussa", tier: "Mid-range", price: "$70–$110", tip: "Harbor in the evening, beach in the afternoon. The two-week route, flying home from Athens, likes it here." },
       { name: "Parikia", tier: "Hostel", price: "$28–$45", tip: "Where the ferry actually docks. Practical, less pretty." },
       { name: "Naoussa lanes", tier: "Boutique", price: "$140–$220", tip: "A small room off the water. June wind is real. Ask about air conditioning." },
     ],
@@ -278,7 +278,7 @@ export const GUIDE: Record<string, Guide> = {
     days: "1 night, on purpose",
     daily: { hostel: "$40–$70", mid: "$130–$220", boutique: "$250–$450" },
     arrive: "Ferry from Athens or a short flight. June prices behave like Santorini.",
-    leave: "A ferry back to Athens is the clean exit. Do not build the open jaw around the party.",
+    leave: "A ferry back to Athens is the clean exit. Fly home from Athens, not from the party island.",
     neighborhoods: [
       { name: "Mykonos town", tier: "Mid-range", price: "$140–$220", tip: "Windmills and the lanes. You are paying for the address." },
       { name: "Ornos", tier: "Hostel", price: "$40–$70", tip: "A beach bus away. Sleep here if the night out is the only reason." },

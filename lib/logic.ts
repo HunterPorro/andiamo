@@ -48,6 +48,9 @@ export function pretty(iso: string) {
   });
 }
 
+export const USD_PER_EUR = 1.08;
+export const PRICE_NOTE = "Prices researched Dec 2026. They change.";
+
 export function money(n: number) {
   return n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 }
@@ -55,6 +58,39 @@ export function money(n: number) {
 export function moneyRange(r: Range) {
   if (r.lo === 0 && r.hi === 0) return "$0";
   return `${money(r.lo)}–${money(r.hi)}`;
+}
+
+export function euros(usd: number) {
+  return Math.round(usd / USD_PER_EUR);
+}
+
+export function moneyEur(n: number) {
+  return `${money(n)} (€${euros(n).toLocaleString("en-US")})`;
+}
+
+export function moneyRangeEur(r: Range) {
+  return `${moneyRange(r)} (€${euros(r.lo).toLocaleString("en-US")}–€${euros(r.hi).toLocaleString("en-US")})`;
+}
+
+export function midpoint(r: Range) {
+  return Math.round((r.lo + r.hi) / 20) * 10;
+}
+
+export function fitAgainst(estimate: number, ceiling: number) {
+  const gap = estimate - ceiling;
+  if (gap <= 0) return `Fits your ${money(ceiling)} max`;
+  return `${money(gap)} over`;
+}
+
+export function nightsWord(n: number) {
+  return `${n} ${n === 1 ? "night" : "nights"}`;
+}
+
+export function costImpact(before: number, after: number) {
+  const delta = after - before;
+  if (delta === 0) return "Same cost, less rushing.";
+  if (delta < 0) return `${money(Math.abs(delta))} less per person.`;
+  return `${money(delta)} more per person.`;
 }
 
 function r10(n: number) {
@@ -314,13 +350,16 @@ export function buildPlan(members: Member[], hearts: Heart[]) {
   }
   conflicts.push(winner.d.june);
 
+  const tripMid = midpoint(winner.cost.total);
+  const saved = italyHearts && winner.d.id === "italy-greece" ? italyHearts : heartCount[winner.d.id] || 0;
   const why = [
-    `${winner.d.name} collected ${italyHearts && winner.d.id === "italy-greece" ? italyHearts : heartCount[winner.d.id] || 0} hearts and matches the vibes people actually picked.`,
-    `At ${TIER_LABEL[lodging].toLowerCase()} for ${weeks === 1 ? "one week" : "two weeks"}, the researched estimate is ${moneyRange(winner.cost.total)} per person.`,
+    `${winner.d.name} is the trip people saved (${saved} ${saved === 1 ? "heart" : "hearts"}) and it matches the days they asked for.`,
+    `About ${moneyEur(tripMid)} per person. The range is ${moneyRangeEur(winner.cost.total)}. ${PRICE_NOTE}`,
   ];
   if (winner.d.id === "italy-greece") {
+    const altMid = midpoint(quote("portugal-spain", weeks, lodging, "none").total);
     why.push(
-      `That only sits inside the shared budget at the low end (${money(winner.cost.total.lo)} vs a ceiling of ${money(ceiling)}). Flying from JFK or EWR instead of PHL is the realistic way to land there. Portugal + Spain is the similar trip for less, at ${moneyRange(quote("portugal-spain", weeks, lodging, "none").total)}.`,
+      `${fitAgainst(tripMid, ceiling)}. A New York flight, instead of Philadelphia, is the realistic way to get closer to that max. Portugal and Spain is the similar trip for less, about ${moneyEur(altMid)} per person.`,
     );
   }
 
@@ -336,7 +375,7 @@ export function buildPlan(members: Member[], hearts: Heart[]) {
 
   const alt = safe;
   const alternativeWhy = alt
-    ? `${alt.d.name} stays inside everyone’s written maximum. The estimate is ${moneyRange(alt.cost.total)}, and the top of that range is still under the ${money(ceiling)} ceiling.`
+    ? `${alt.d.name} stays inside everyone’s maximum. About ${moneyEur(midpoint(alt.cost.total))} per person, and the top of the range is still under ${money(ceiling)}.`
     : "Nothing in the set has a high estimate under everyone’s maximum. The group has to raise a ceiling or shorten the trip.";
 
   return {
@@ -386,7 +425,7 @@ function italyDays(routeId: string, start: string, hearts: Heart[], members: Mem
   days.push({
     day: `Day ${n} · ${pretty(date)}`,
     title: "Fly home",
-    detail: route.openJaw + " Search JFK, EWR, and PHL. NYC has been the cheaper sample.",
+    detail: "Fly into Rome and home from Athens. Search New York and Philadelphia. New York has been the cheaper sample.",
   });
   return days;
 }
@@ -447,6 +486,7 @@ export function initialStops(plan: BuiltPlan): PlanStop[] {
 export function adjustCost(base: Cost, nightRatio: number, cityRatio: number): Cost {
   const stay = Number.isFinite(nightRatio) && nightRatio > 0 ? nightRatio : 1;
   const move = Number.isFinite(cityRatio) && cityRatio > 0 ? cityRatio : 1;
+  if (stay === 1 && move === 1) return base;
   const lodging = scaleRange(base.lodging, stay);
   const food = scaleRange(base.food, stay);
   const transport = scaleRange(base.transport, move);
@@ -456,12 +496,31 @@ export function adjustCost(base: Cost, nightRatio: number, cityRatio: number): C
     lodging,
     food,
     transport,
-    official: stay === 1 && move === 1 && base.official,
+    official: false,
     total: {
       lo: r10(base.flights.lo + lodging.lo + food.lo + transport.lo + (extra?.lo || 0)),
       hi: r10(base.flights.hi + lodging.hi + food.hi + transport.hi + (extra?.hi || 0)),
     },
   };
+}
+
+export function stopsFromQuery(raw: string | undefined, fallback: PlanStop[]): PlanStop[] {
+  if (!raw) return fallback;
+  const stops: PlanStop[] = [];
+  for (const part of raw.split(",")) {
+    const [id, nightsRaw] = part.trim().split(":");
+    const nights = Math.round(Number(nightsRaw));
+    const city = id ? cityById(id) : null;
+    if (!city || !Number.isFinite(nights)) return fallback;
+    stops.push({
+      key: city.id,
+      cityId: city.id,
+      name: city.name,
+      nights: Math.max(1, Math.min(6, nights)),
+      detail: city.blurb,
+    });
+  }
+  return stops.length ? stops : fallback;
 }
 
 export function daysFromStops(

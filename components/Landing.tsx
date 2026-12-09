@@ -5,12 +5,12 @@ import Image from "next/image";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ROUTES, cityById } from "@/lib/catalog";
-import { money, quote } from "@/lib/logic";
+import { midpoint, moneyEur, nightsWord, quote } from "@/lib/logic";
 
 const HERO = {
-  src: "https://upload.wikimedia.org/wikipedia/commons/7/7a/Oia_Santorini_sunset.jpg",
-  alt: "Sunset over the white buildings of Oia, Santorini",
-  credit: "Nemomagister, CC BY-SA 4.0, via Wikimedia Commons",
+  src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Manarola_NW_Cinque_Terre_Sep23_A7C_07233.jpg/1280px-Manarola_NW_Cinque_Terre_Sep23_A7C_07233.jpg",
+  alt: "Manarola in bright daylight above the Ligurian Sea",
+  credit: "Timothy A. Gonsalves, CC BY-SA 4.0, via Wikimedia Commons",
 };
 
 const RoutesMap = dynamic(() => import("./RouteMap").then((m) => m.RoutesMap), {
@@ -62,7 +62,10 @@ export function Landing() {
   function join(e?: { preventDefault?: () => void }) {
     e?.preventDefault?.();
     const next = code.trim().toLowerCase();
-    if (!next) return;
+    if (!next) {
+      setError("Enter the code from your invite.");
+      return;
+    }
     router.push(`/t/${next}`);
   }
 
@@ -73,7 +76,7 @@ export function Landing() {
           Andiamo
         </a>
         <a className="btn" href="/t/nova27">
-          Villanova demo
+          Sample trip
         </a>
       </header>
 
@@ -90,36 +93,42 @@ export function Landing() {
             <circle cx="280" cy="30" r="4" />
             <circle cx="352" cy="22" r="4" />
           </svg>
-          <form className="land-search" onSubmit={start}>
-            <label>
-              <em>Trip name</em>
-              <input aria-label="Trip name" value={name} onChange={(e) => setName(e.target.value)} />
-            </label>
-            <button className="btn primary" type="submit" disabled={busy}>
-              {busy ? "Starting…" : "Start a group trip"}
-            </button>
-            <label>
-              <em>Have a code</em>
-              <input
-                aria-label="Invite code"
-                placeholder="nova27"
-                value={code}
-                onChange={(e) => setCode(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    join(e);
-                  }
-                }}
-              />
-            </label>
-            <button className="btn" type="button" onClick={join}>
-              Join with a code
-            </button>
-          </form>
+          <div className="land-actions">
+            <form className="land-search" onSubmit={start}>
+              <p className="kicker">Organizer</p>
+              <strong>Start a trip</strong>
+              <label>
+                <em>Trip name</em>
+                <input aria-label="Trip name" value={name} onChange={(e) => setName(e.target.value)} />
+              </label>
+              <button className="btn primary" type="submit" disabled={busy}>
+                {busy ? "Starting…" : "Start a trip"}
+              </button>
+            </form>
+            <form className="land-search" onSubmit={join}>
+              <p className="kicker">Invited</p>
+              <strong>Have an invite?</strong>
+              <label>
+                <em>Enter code</em>
+                <input
+                  aria-label="Invite code"
+                  placeholder="Trip code"
+                  value={code}
+                  onChange={(e) => setCode(e.target.value)}
+                />
+              </label>
+              <button className="btn" type="submit">
+                Enter code
+              </button>
+            </form>
+          </div>
           {error && <p className="err">{error}</p>}
-          <p className="caption">{HERO.credit}</p>
         </div>
+        <span className="credit corner">
+          <button type="button" className="credit-btn light" aria-label={`Photo credit: ${HERO.credit}`} title={HERO.credit}>
+            i
+          </button>
+        </span>
       </section>
 
       <section className="land-section">
@@ -149,15 +158,15 @@ export function Landing() {
         <div className="route-cards">
           {ROUTES.map((route) => {
             const city = cityById(route.stops[0].cityId)!;
-            const from = quote("italy-greece", route.weeks, "mid", "none").total.lo;
+            const from = midpoint(quote("italy-greece", route.weeks, "mid", "none").total);
             const on = route.id === routeId;
             return (
               <button key={route.id} type="button" className={on ? "route-card on" : "route-card"} onClick={() => setRouteId(route.id)}>
                 <Image src={city.image} alt={`${city.name}, the first stop on ${route.name}`} width={640} height={420} sizes="(max-width: 860px) 100vw, 280px" />
-                <span className="price-line">From {money(from)}</span>
+                <span className="price-line">{moneyEur(from)} per person</span>
                 <strong>{route.name}</strong>
                 <em>
-                  {route.weeks === 1 ? "One week" : "Two weeks"} · {route.stops.reduce((sum, stop) => sum + stop.nights, 0)} nights
+                  {route.weeks === 1 ? "One week" : "Two weeks"} · {nightsWord(route.stops.reduce((sum, stop) => sum + stop.nights, 0))}
                 </em>
               </button>
             );
@@ -167,7 +176,7 @@ export function Landing() {
 
       <section className="land-section">
         <h2>A look at the map</h2>
-        <p className="muted">Tap a route above. Trains, ferries, and the open-jaw flight sit on the real line.</p>
+        <p className="muted">Tap a route above. Trains, ferries, and the flight home from Athens sit on the real line.</p>
         <div className="mapwrap teaser">
           <RoutesMap activeId={routeId} onSelect={setRouteId} />
         </div>
@@ -192,7 +201,7 @@ export function Landing() {
 
       <footer className="land-foot">
         <strong>Andiamo</strong>
-        <p>Estimates, not bookings. The sample group is at nova27.</p>
+        <p>Estimates, not bookings. Prices researched Dec 2026. They change. The sample group is at nova27.</p>
         <a href="/t/nova27">Open the demo</a>
       </footer>
     </div>

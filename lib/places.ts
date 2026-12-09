@@ -236,7 +236,7 @@ const amalfiDuomo: Shot = {
 
 export const PLACES: Record<string, Place> = {
   rome: {
-    why: "You start here because the open jaw does. Two nights is enough for the ancient center and one long dinner, not enough for a Vatican morning and the Appian Way.",
+    why: "You start here because the flight lands in Rome. Two nights is enough for the ancient center and one long dinner, not enough for a Vatican morning and the Appian Way.",
     bestFor: "History, walking, and a late table. Not a beach.",
     june: "Warm, high 70s to mid 80s°F, and the center is crowded by 10 a.m. Book the Colosseum for opening. Eat after 8.",
     gallery: [colosseum, vatican, tiber],

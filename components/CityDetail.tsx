@@ -31,7 +31,11 @@ function ShotImg({ shot, eager }: { shot: Shot; eager?: boolean }) {
   return (
     <figure className={on ? "shot loaded" : "shot skel"}>
       <img src={shot.src} alt={shot.alt} loading={eager ? "eager" : "lazy"} decoding="async" onLoad={() => setOn(true)} />
-      <figcaption>{shot.credit}</figcaption>
+      <figcaption>
+        <span className="credit-btn" role="img" aria-label={`Photo credit: ${shot.credit}`} title={shot.credit}>
+          i
+        </span>
+      </figcaption>
     </figure>
   );
 }
@@ -121,12 +125,23 @@ export function CityDetail({
         <div><span>Getting out</span><b>{arrive ? `${arrive.mode}. ${arrive.time}. About ${arrive.cost}.` : guide.leave}</b></div>
         <div><span>Early June</span><b>{place.june}</b></div>
       </section>
-      <p className="eur-hint">You’ll pay euros on the ground. These ranges are dollar estimates, close enough that you should not convert them a second time.</p>
+      <p className="eur-hint">Prices researched Dec 2026. They change. You pay euros on the ground. The big totals also show the euro amount, at about $1.08.</p>
 
       <section id="map">
         <p className="kicker">On the map</p>
         <div className="mapwrap city">
-          <CityMap key={city.id} lat={city.lat} lng={city.lng} name={city.name} pois={pois} activeId={poi} />
+          <CityMap
+            key={city.id}
+            lat={city.lat}
+            lng={city.lng}
+            name={city.name}
+            pois={pois}
+            activeId={poi}
+            onPick={(id) => {
+              setPoi(id);
+              document.getElementById(`spot-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+            }}
+          />
         </div>
       </section>
 
@@ -210,7 +225,7 @@ function SpotCard({
   const [pop, setPop] = useState(false);
   const [on, setOn] = useState(false);
   return (
-    <article className="thing" onMouseEnter={onEnter} onMouseLeave={onLeave} onFocus={onEnter} onBlur={onLeave}>
+    <article id={`spot-${spot.id || spot.name}`} className="thing" onMouseEnter={onEnter} onMouseLeave={onLeave} onFocus={onEnter} onBlur={onLeave}>
       <figure className={on ? "shot loaded" : "shot skel"}>
         <img src={spot.img} alt={spot.alt} loading="lazy" decoding="async" onLoad={() => setOn(true)} />
       </figure>
