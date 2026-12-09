@@ -1,7 +1,7 @@
 node_modules
 .next
 data/db.json
-.env
-.env.local
+.env*
+!.env.example
 *.log
 *.tsbuildinfo
