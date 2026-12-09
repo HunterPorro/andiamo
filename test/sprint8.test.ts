@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { buildDayCards } from "../lib/days";
+import { calendarStrip, sampleFares } from "../lib/fares";
 import { PACK_DEFAULTS, isPacked, packedCount } from "../lib/packing";
-import { demoPolls, demoVotes, nudgeLine, tally } from "../lib/polls";
+import { demoPolls, demoVotes, majority, nudgeLine, resultOpen, tally } from "../lib/polls";
+import { budgetLine, rankRecs } from "../lib/recs";
 import type { Member } from "../lib/types";
 
 const stops = [
@@ -35,6 +37,9 @@ test("day cards have slots and the train, flight, and ferry between cities", () 
   );
   assert.doesNotMatch(longer[1].slots.morning, /Travel in the morning/);
   assert.notEqual(longer[1].slots.morning, longer[1].slots.afternoon);
+  const rome = buildDayCards([{ key: "rome", cityId: "rome", name: "Rome", nights: 2, detail: "Arrive" }], "2027-06-05");
+  assert.notEqual(rome[0].slots.afternoon, rome[1].slots.afternoon);
+  assert.notEqual(rome[0].slots.evening, rome[1].slots.evening);
 });
 
 test("a tied poll nudges the person who has not voted", () => {
@@ -49,6 +54,21 @@ test("a tied poll nudges the person who has not voted", () => {
   })) as Member[];
   assert.match(nudgeLine(island, votes, members), /Sam hasn't voted/);
   assert.match(nudgeLine(island, votes, members), /Apr 24/);
+  assert.equal(majority(5), 3);
+  assert.equal(resultOpen(2, 5, "2027-04-24", "2026-12-09"), false);
+  assert.equal(resultOpen(3, 5, "2027-04-24", "2026-12-09"), true);
+  const picks = rankRecs([], [], 1800, 600);
+  assert.equal(picks.some((pick) => pick.id === "como"), false);
+  assert.match(budgetLine(35, 600), /adds ~\$35; group is already \$600 over/);
+  assert.doesNotMatch(picks.map((pick) => pick.reasons.join(" ")).join(" "), /tight week|tightest/);
+});
+
+test("the searched day on the fare strip matches the cheapest result", () => {
+  const fares = sampleFares("PHL", "2027-06-05", "2027-06-13", "ATH");
+  const cheapest = Math.min(...fares.map((fare) => fare.price));
+  const day = calendarStrip("2027-06-05", cheapest).find((row) => row.date === "2027-06-05");
+  assert.equal(cheapest, 860);
+  assert.equal(day?.price, cheapest);
 });
 
 test("packing list covers the passport rule and ETIAS", () => {

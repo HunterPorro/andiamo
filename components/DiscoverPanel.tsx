@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { budgetOverlap, money } from "@/lib/logic";
+import { budgetOverlap, buildPlan, midpoint, money } from "@/lib/logic";
 import { rankRecs, type Rec } from "@/lib/recs";
 import type { Bundle, HeartType } from "@/lib/types";
 
@@ -17,8 +17,10 @@ export function DiscoverPanel({
   onSchedule?: (title: string, kind: string) => void;
 }) {
   const ceiling = budgetOverlap(bundle.members)?.ceiling || 0;
-  const ranked = rankRecs(bundle.members, bundle.hearts, ceiling);
-  const [prompt, setPrompt] = useState("somewhere quieter than Mykonos");
+  const plan = buildPlan(bundle.members, bundle.hearts);
+  const overage = plan.cost && ceiling ? Math.max(0, midpoint(plan.cost.total) - ceiling) : 0;
+  const ranked = rankRecs(bundle.members, bundle.hearts, ceiling, overage);
+  const [prompt, setPrompt] = useState("");
   const [picks, setPicks] = useState<Pick[] | null>(null);
   const [asking, setAsking] = useState(false);
   const [askError, setAskError] = useState<string | null>(null);
@@ -45,21 +47,18 @@ export function DiscoverPanel({
     }
   }
 
-  const list = picks || ranked;
+  const list = (picks || ranked).filter((rec) => rec.id !== "como");
 
   return (
     <div className="stack">
       <section className="card">
         <p className="kicker">Discover</p>
         <h2>Places that fit this group</h2>
-        <p>
-          Ranked from the survey, the budget{ceiling ? ` (the tightest max is ${money(ceiling)})` : ""}, and what people already saved.
-          Add to plan saves it for the group. Add to a day puts it on the first morning of the itinerary. You can drag it to another slot.
-        </p>
+        <p>Places near this route, ranked from the survey. The budget line uses the group limit.</p>
         <form className="ask" onSubmit={ask}>
           <label>
             Ask for a place
-            <input value={prompt} onChange={(e) => setPrompt(e.target.value)} />
+            <input value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder="Somewhere quieter" />
           </label>
           <button className="btn primary" type="submit" disabled={asking} aria-label="Ask for a place">{asking ? "Looking…" : "Ask"}</button>
         </form>
@@ -74,7 +73,7 @@ export function DiscoverPanel({
       <div className="rec-grid">
         {list.map((rec) => (
           <article className="rec" key={rec.id}>
-            <img src={rec.image} alt={rec.alt} />
+            {rec.image ? <img src={rec.image} alt={rec.alt} /> : <div className="rec-ph" role="img" aria-label={rec.name}>{rec.name}</div>}
             <div>
               <p className="kicker">{rec.kind} · {rec.country}</p>
               <h3>{rec.name}</h3>

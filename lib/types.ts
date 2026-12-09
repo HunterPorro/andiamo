@@ -129,6 +129,14 @@ export type PackCheck = {
   memberId: string;
 };
 
+export type TripSetting = {
+  tripId: string;
+  policy: string;
+  passStripeFee: boolean;
+  venmo: string;
+  zelle: string;
+};
+
 export type Bundle = {
   trip: Trip;
   members: Member[];
@@ -141,6 +149,7 @@ export type Bundle = {
   votes: Vote[];
   packItems: PackItem[];
   packChecks: PackCheck[];
+  settings: TripSetting | null;
 };
 
 export type MemberInput = {

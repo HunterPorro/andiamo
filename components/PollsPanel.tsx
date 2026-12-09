@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { cityById } from "@/lib/catalog";
 import { pretty } from "@/lib/logic";
-import { displayPolls, displayVotes, nudgeLine, tally } from "@/lib/polls";
+import { displayPolls, displayVotes, missingVoters, nudgeLine, resultOpen, tally } from "@/lib/polls";
 import { recById } from "@/lib/recs";
 import type { Bundle, Member } from "@/lib/types";
 
@@ -23,7 +23,8 @@ export function PollsPanel({
   const [question, setQuestion] = useState("");
   const [a, setA] = useState("");
   const [b, setB] = useState("");
-  const [deadline, setDeadline] = useState("2027-04-24");
+  const [deadline, setDeadline] = useState("");
+  const [nudged, setNudged] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -84,10 +85,13 @@ export function PollsPanel({
           <p>Ask the group a short question. The result can go on the itinerary.</p>
         </div>
       )}
-      {polls.map((poll) => {
+      {[...polls].sort((a, b) => a.deadline.localeCompare(b.deadline)).map((poll) => {
         const result = tally(poll, votes);
         const mine = me ? votes.find((vote) => vote.pollId === poll.id && vote.memberId === me.id) : null;
         const place = result.leader && (cityById(result.leader.id) || recById(result.leader.id));
+        const open = result.leader ? resultOpen(result.leader.count, bundle.members.length, poll.deadline) : false;
+        const missing = missingVoters(poll, votes, bundle.members);
+        const breaker = missing[0]?.name.split(" ")[0];
         return (
           <section className="card" key={poll.id} aria-labelledby={`poll-${poll.id}`}>
             <p className="kicker">Deadline {pretty(poll.deadline)}</p>
@@ -95,8 +99,12 @@ export function PollsPanel({
             <p className="fine">{nudgeLine(poll, votes, bundle.members)}</p>
             <div className="poll-options" role="group" aria-label={poll.question}>
               {result.rows.map((row) => {
-                const pct = result.cast ? Math.round((row.count / result.cast) * 100) : 0;
+                const pct = bundle.members.length ? Math.round((row.count / bundle.members.length) * 100) : 0;
                 const selected = mine?.optionId === row.id;
+                const who = votes
+                  .filter((vote) => vote.pollId === poll.id && vote.optionId === row.id)
+                  .map((vote) => bundle.members.find((member) => member.id === vote.memberId)?.name.split(" ")[0])
+                  .filter(Boolean);
                 return (
                   <button
                     key={row.id}
@@ -109,7 +117,8 @@ export function PollsPanel({
                     <span>
                       <strong>{row.label}</strong>
                       <em>
-                        {row.count} {row.count === 1 ? "vote" : "votes"}
+                        {row.count} of {bundle.members.length}
+                        {who.length ? ` · ${who.join(", ")}` : ""}
                       </em>
                     </span>
                     <span className="meter" aria-hidden>
@@ -119,8 +128,19 @@ export function PollsPanel({
                 );
               })}
             </div>
-            {result.tied && <p>Tied. Someone still has to pick.</p>}
-            {result.leader && (
+            {result.tied && breaker && (
+              <div className="links">
+                <p>{breaker}&apos;s vote breaks the tie.</p>
+                <button
+                  className="btn"
+                  type="button"
+                  onClick={() => setNudged(poll.id)}
+                >
+                  {nudged === poll.id ? `Nudged ${breaker}` : "Nudge"}
+                </button>
+              </div>
+            )}
+            {result.leader && open && (
               <div className="links">
                 <p>
                   <strong>{result.leader.label}</strong> is ahead.
@@ -138,19 +158,19 @@ export function PollsPanel({
         <form className="form-grid" onSubmit={create}>
           <label>
             Question
-            <input value={question} onChange={(e) => setQuestion(e.target.value)} required placeholder="Milos or Paros?" aria-label="Poll question" />
+            <input value={question} onChange={(e) => setQuestion(e.target.value)} required placeholder="Ask the group a question" aria-label="Poll question" />
           </label>
           <label>
             Deadline
-            <input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} aria-label="Poll deadline" />
+            <input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} required aria-label="Poll deadline" />
           </label>
           <label>
             Choice A
-            <input value={a} onChange={(e) => setA(e.target.value)} required aria-label="First choice" />
+            <input value={a} onChange={(e) => setA(e.target.value)} required placeholder="First choice" aria-label="First choice" />
           </label>
           <label>
             Choice B
-            <input value={b} onChange={(e) => setB(e.target.value)} required aria-label="Second choice" />
+            <input value={b} onChange={(e) => setB(e.target.value)} required placeholder="Second choice" aria-label="Second choice" />
           </label>
           <button className="btn primary" type="submit" disabled={busy}>
             Create poll

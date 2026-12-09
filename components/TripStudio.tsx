@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ComparePanel, GroupPanel, PlanPanel, RoutePanel, SurveyPanel } from "./panels";
+import { ComparePanel, GroupPanel, PlanPanel, RoutePanel } from "./panels";
 import { BookPanel } from "./BookPanel";
 import { DiscoverPanel } from "./DiscoverPanel";
 import { WalletPanel } from "./WalletPanel";
@@ -13,16 +13,26 @@ import type { Bundle, DepositItem, HeartType, Member, MemberInput } from "@/lib/
 
 const TABS = [
   ["group", "Group"],
-  ["survey", "Survey"],
-  ["compare", "Compare"],
-  ["route", "Routes"],
+  ["explore", "Explore"],
   ["plan", "Plan"],
-  ["wallet", "Wallet"],
   ["book", "Book"],
-  ["discover", "Discover"],
+  ["money", "Money"],
 ] as const;
 
 type Tab = (typeof TABS)[number][0];
+type ExplorePart = "compare" | "routes" | "discover";
+
+function openTab(initial?: string): { tab: Tab; explore: ExplorePart } {
+  if (initial === "money" || initial === "wallet") return { tab: "money", explore: "compare" };
+  if (initial === "compare") return { tab: "explore", explore: "compare" };
+  if (initial === "route" || initial === "routes") return { tab: "explore", explore: "routes" };
+  if (initial === "discover") return { tab: "explore", explore: "discover" };
+  if (initial === "survey") return { tab: "group", explore: "compare" };
+  if (initial === "plan" || initial === "book" || initial === "explore" || initial === "group") {
+    return { tab: initial, explore: "compare" };
+  }
+  return { tab: "group", explore: "compare" };
+}
 
 export function TripStudio({
   bundle: initial,
@@ -40,8 +50,10 @@ export function TripStudio({
   payReturn?: { demo?: boolean; pool?: string; member?: string };
 }) {
   const router = useRouter();
+  const opened = openTab(initialTab);
   const [bundle, setBundle] = useState(initial);
-  const [tab, setTab] = useState<Tab>(TABS.some((t) => t[0] === initialTab) ? (initialTab as Tab) : "group");
+  const [tab, setTab] = useState<Tab>(opened.tab);
+  const [explore, setExplore] = useState<ExplorePart>(opened.explore);
   const [me, setMe] = useState<Member | null>(null);
   const [ready, setReady] = useState(false);
   const [showOnboard, setShowOnboard] = useState(true);
@@ -85,7 +97,7 @@ export function TripStudio({
       });
       if (cancel || !res.ok) return;
       setBundle(await res.json());
-      setTab("wallet");
+      setTab("money");
       setToast("Payment recorded");
       window.setTimeout(() => setToast(null), 1600);
     })();
@@ -194,6 +206,13 @@ export function TripStudio({
     setBundle(await res.json());
   }
 
+  function claim(id: string) {
+    localStorage.setItem(`andiamo:${code}`, id);
+    localStorage.setItem(`andiamo:${code}:onboarded`, "1");
+    setMe(bundle.members.find((member) => member.id === id) || null);
+    setShowOnboard(false);
+  }
+
   const overlap = overlapInfo(bundle.members);
   const budget = budgetOverlap(bundle.members);
   const dateLabel = overlap.best.length
@@ -233,12 +252,15 @@ export function TripStudio({
           <button className="btn" type="button" onClick={() => setInviteOpen(true)}>
             Invite
           </button>
-          <form onSubmit={createTrip} className="inline">
-            <input aria-label="New trip name" value={tripName} onChange={(e) => setTripName(e.target.value)} />
-            <button className="btn primary" type="submit">
-              New trip
-            </button>
-          </form>
+          <details className="switcher">
+            <summary>{bundle.trip.name}</summary>
+            <form onSubmit={createTrip}>
+              <input aria-label="New trip name" placeholder="New trip name" value={tripName} onChange={(e) => setTripName(e.target.value)} />
+              <button className="btn primary" type="submit">
+                New trip
+              </button>
+            </form>
+          </details>
         </div>
       </header>
 
@@ -250,7 +272,7 @@ export function TripStudio({
           </button>
         ))}
       </nav>
-      {heartTip && !showOnboard && (tab === "group" || tab === "route") && (
+      {heartTip && !showOnboard && (tab === "group" || (tab === "explore" && explore === "routes")) && (
         <div className="callout heart-tip">
           <p>
             <strong>A heart is a vote.</strong> Tap it on a city or a thing to do, and the group can see you want it. It does not book anything.
@@ -277,7 +299,14 @@ export function TripStudio({
             onCheck={onCheck}
             me={me}
             onChange={setBundle}
-            initialView={initialView}
+            onSeeFits={() => {
+              setExplore("compare");
+              setTab("explore");
+            }}
+            onClaim={claim}
+            onSave={onSave}
+            saving={saving}
+            initialView={initialTab === "survey" ? "survey" : initialView}
             onSchedule={(title, kind) => {
               setStage({ title, kind });
               setTab("plan");
@@ -286,29 +315,43 @@ export function TripStudio({
             }}
           />
         )}
-        {tab === "survey" && <SurveyPanel me={me} saving={saving} onSave={onSave} />}
-        {tab === "compare" && <ComparePanel bundle={bundle} me={me} onHeart={onHeart} />}
-        {tab === "route" && <RoutePanel bundle={bundle} me={me} onHeart={onHeart} />}
+        {tab === "explore" && (
+          <div className="stack">
+            <div className="chips" role="tablist" aria-label="Explore">
+              {([
+                ["compare", "Compare"],
+                ["routes", "Routes"],
+                ["discover", "Discover"],
+              ] as const).map(([id, label]) => (
+                <button key={id} type="button" role="tab" aria-selected={explore === id} className={explore === id ? "chip on" : "chip"} onClick={() => setExplore(id)}>
+                  {label}
+                </button>
+              ))}
+            </div>
+            {explore === "compare" && <ComparePanel bundle={bundle} me={me} onHeart={onHeart} />}
+            {explore === "routes" && <RoutePanel bundle={bundle} me={me} onHeart={onHeart} />}
+            {explore === "discover" && (
+              <DiscoverPanel
+                bundle={bundle}
+                onHeart={onHeart}
+                onSchedule={(title, kind) => {
+                  setStage({ title, kind });
+                  setTab("plan");
+                  setToast(`${title} goes on the first morning.`);
+                  window.setTimeout(() => setToast(null), 2200);
+                }}
+              />
+            )}
+          </div>
+        )}
         {tab === "plan" && <PlanPanel bundle={bundle} stage={stage} onStaged={() => setStage(null)} onChange={setBundle} />}
-        {tab === "wallet" && (
-          <WalletPanel bundle={bundle} me={me} feePercent={feePercent} paymentsLive={paymentsLive} onChange={setBundle} />
+        {tab === "money" && (
+          <WalletPanel bundle={bundle} me={me} feePercent={feePercent} paymentsLive={paymentsLive} onChange={setBundle} onClaim={claim} />
         )}
         {tab === "book" && (
           <BookPanel
             bundle={bundle}
             onAdded={setBundle}
-            onSchedule={(title, kind) => {
-              setStage({ title, kind });
-              setTab("plan");
-              setToast(`${title} goes on the first morning.`);
-              window.setTimeout(() => setToast(null), 2200);
-            }}
-          />
-        )}
-        {tab === "discover" && (
-          <DiscoverPanel
-            bundle={bundle}
-            onHeart={onHeart}
             onSchedule={(title, kind) => {
               setStage({ title, kind });
               setTab("plan");
@@ -362,31 +405,15 @@ function DockIcon({ id }: { id: Tab }) {
       </svg>
     );
   }
-  if (id === "survey") {
+  if (id === "explore") {
     return (
       <svg {...props}>
-        <rect x="5" y="3.5" width="14" height="17" rx="2" />
-        <path d="M8 8h8M8 12h8M8 16h5" />
+        <circle cx="11" cy="11" r="6" />
+        <path d="M20 20l-3.5-3.5" />
       </svg>
     );
   }
-  if (id === "compare") {
-    return (
-      <svg {...props}>
-        <rect x="3.5" y="4" width="7" height="16" rx="1.5" />
-        <rect x="13.5" y="8" width="7" height="12" rx="1.5" />
-      </svg>
-    );
-  }
-  if (id === "route") {
-    return (
-      <svg {...props}>
-        <path d="M12 21s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10z" />
-        <circle cx="12" cy="11" r="2" />
-      </svg>
-    );
-  }
-  if (id === "wallet") {
+  if (id === "money") {
     return (
       <svg {...props}>
         <rect x="3" y="6" width="18" height="13" rx="2" />
@@ -398,14 +425,6 @@ function DockIcon({ id }: { id: Tab }) {
     return (
       <svg {...props}>
         <path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4" />
-      </svg>
-    );
-  }
-  if (id === "discover") {
-    return (
-      <svg {...props}>
-        <circle cx="11" cy="11" r="6" />
-        <path d="M20 20l-3.5-3.5" />
       </svg>
     );
   }

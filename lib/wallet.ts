@@ -18,7 +18,7 @@ export function demoPools(tripId: string): PoolItem[] {
       kind: "flight",
       total: 650 * IDS.length,
       due: "2027-03-15",
-      note: "$650 per person toward the ticket home from Athens. The rest is due when the fare is booked.",
+      note: "$650 per person is a deposit on the flight home from Athens, not the full fare. The organizer books the ticket and collects the rest then.",
       shares: IDS.map((id) => share(id, 650, id === "maya" || id === "jordan" ? "stripe" : undefined)),
       createdAt: "2026-12-08T00:00:00.000Z",
     },
@@ -110,6 +110,22 @@ export function settle(expenses: Expense[]): Transfer[] {
     if (creditors[j].left === 0) j += 1;
   }
   return transfers;
+}
+
+export const DEFAULT_POLICY =
+  "If someone drops out after paying, the organizer refunds them from the pool before booking. Andiamo does not hold the money.";
+
+export function processingCents(amountDollars: number) {
+  return Math.round(amountDollars * 100 * 0.029) + 30;
+}
+
+export function venmoRequest(amount: number, note: string, handle?: string) {
+  const url = new URL("https://venmo.com/");
+  url.searchParams.set("txn", "charge");
+  url.searchParams.set("amount", String(amount));
+  url.searchParams.set("note", note);
+  if (handle) url.searchParams.set("recipients", handle.replace(/^@/, ""));
+  return url.toString();
 }
 
 export function feeCents(amountDollars: number, percent: number) {

@@ -74,6 +74,14 @@ export function missingVoters(poll: Poll, votes: Vote[], members: Member[]) {
   return members.filter((member) => !voted.has(member.id));
 }
 
+export function majority(memberCount: number) {
+  return Math.floor(Math.max(0, memberCount) / 2) + 1;
+}
+
+export function resultOpen(leaderCount: number, memberCount: number, deadline: string, today = new Date().toISOString().slice(0, 10)) {
+  return leaderCount >= majority(memberCount) || Boolean(deadline && deadline < today);
+}
+
 export function nudgeLine(poll: Poll, votes: Vote[], members: Member[]) {
   const missing = missingVoters(poll, votes, members);
   if (!missing.length) return "Everyone has voted.";

@@ -47,7 +47,7 @@ export function calendarStrip(anchor: string, base: number) {
     const day = new Date(start);
     day.setUTCDate(start.getUTCDate() + index - 3);
     const iso = day.toISOString().slice(0, 10);
-    const wobble = [90, 40, 0, 20, 70, 110, 50][index];
+    const wobble = [90, 40, 20, 0, 70, 110, 50][index];
     return { date: iso, price: base + wobble };
   });
 }

@@ -1,5 +1,5 @@
 import { feePercent } from "@/lib/affiliate";
-import { feeCents } from "@/lib/wallet";
+import { feeCents, processingCents } from "@/lib/wallet";
 import { ensureWallet } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
@@ -24,7 +24,7 @@ export async function POST(req: Request, { params }: { params: { code: string } 
   if (share.status === "paid") return Response.json({ error: "That share is already paid." }, { status: 400 });
 
   const origin = originOf(req);
-  const back = `${origin}/t/${params.code}?tab=wallet`;
+  const back = `${origin}/t/${params.code}?tab=money`;
   const key = process.env.STRIPE_SECRET_KEY?.trim();
   if (!key) {
     return Response.json({
@@ -48,11 +48,20 @@ export async function POST(req: Request, { params }: { params: { code: string } 
   form.set("line_items[0][price_data][currency]", "usd");
   form.set("line_items[0][price_data][unit_amount]", String(amount));
   form.set("line_items[0][price_data][product_data][name]", pool.title);
+  let nextLine = 1;
   if (fee > 0) {
     form.set("line_items[1][quantity]", "1");
     form.set("line_items[1][price_data][currency]", "usd");
     form.set("line_items[1][price_data][unit_amount]", String(fee));
     form.set("line_items[1][price_data][product_data][name]", `Andiamo platform fee (${percent}%)`);
+    nextLine = 2;
+  }
+  if (bundle.settings?.passStripeFee) {
+    const processing = processingCents(share.amount);
+    form.set(`line_items[${nextLine}][quantity]`, "1");
+    form.set(`line_items[${nextLine}][price_data][currency]`, "usd");
+    form.set(`line_items[${nextLine}][price_data][unit_amount]`, String(processing));
+    form.set(`line_items[${nextLine}][price_data][product_data][name]`, "Stripe processing, paid by the payer");
   }
   const res = await fetch("https://api.stripe.com/v1/checkout/sessions", {
     method: "POST",

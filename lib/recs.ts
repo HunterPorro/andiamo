@@ -27,8 +27,8 @@ export const RECS: Rec[] = [
     near: "amalfi",
     hours: "20 minutes by ferry from Amalfi",
     vibes: ["beaches"],
-    image: "https://images.unsplash.com/photo-1534113414509-0eec2bfb493f?auto=format&fit=crop&w=1200&q=70",
-    alt: "Stacked houses above the beach in Positano",
+    image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Positano_-_Fornillo_Beach.jpg/1280px-Positano_-_Fornillo_Beach.jpg",
+    alt: "Fornillo beach at Positano",
   },
   {
     id: "siena",
@@ -41,8 +41,8 @@ export const RECS: Rec[] = [
     near: "florence",
     hours: "1.5 hours by bus from Florence",
     vibes: ["history", "food"],
-    image: "https://images.unsplash.com/photo-1543429257-3eb0b65d9c58?auto=format&fit=crop&w=1200&q=70",
-    alt: "Siena’s main square",
+    image: "",
+    alt: "Siena",
   },
   {
     id: "bologna",
@@ -55,8 +55,8 @@ export const RECS: Rec[] = [
     near: "florence",
     hours: "35 minutes by train from Florence",
     vibes: ["food", "history"],
-    image: "https://images.unsplash.com/photo-1515542622106-78bda8ba0e5b?auto=format&fit=crop&w=1200&q=70",
-    alt: "An Italian town street",
+    image: "",
+    alt: "Bologna",
   },
   {
     id: "matera",
@@ -69,22 +69,22 @@ export const RECS: Rec[] = [
     near: "amalfi",
     hours: "About 4 hours by train and bus from Naples",
     vibes: ["history", "hiking"],
-    image: "https://images.unsplash.com/photo-1613395877344-13d4a8e0d49e?auto=format&fit=crop&w=1200&q=70",
-    alt: "Stone houses of the Sassi in Matera",
+    image: "",
+    alt: "Matera",
   },
   {
     id: "como",
     name: "Lake Como",
     kind: "day",
     country: "Italy",
-    blurb: "A ferry day if the group is already north. Do not add it to a Rome-and-islands week.",
+    blurb: "Too far north for this week. Not shown as a pick.",
     priceFrom: 35,
     bestFor: "A lake day, if you are already in the north",
     near: "florence",
     hours: "About 4 hours by train from Florence, via Milan",
     vibes: ["hiking", "food"],
-    image: "https://images.unsplash.com/photo-1529260830199-42c24126f198?auto=format&fit=crop&w=1200&q=70",
-    alt: "A lakeside town",
+    image: "",
+    alt: "Lake Como",
   },
   {
     id: "milos",
@@ -111,8 +111,8 @@ export const RECS: Rec[] = [
     near: "athens",
     hours: "1.5–2 hours by hydrofoil from Piraeus",
     vibes: ["islands", "hiking"],
-    image: "https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=1200&q=70",
-    alt: "A Greek island harbor",
+    image: "",
+    alt: "Hydra",
   },
   {
     id: "meteora",
@@ -125,8 +125,8 @@ export const RECS: Rec[] = [
     near: "athens",
     hours: "About 4.5 hours by train and bus from Athens",
     vibes: ["history", "hiking"],
-    image: "https://images.unsplash.com/photo-1603565816030-6b389eeb23cb?auto=format&fit=crop&w=1200&q=70",
-    alt: "Rock pillars and a monastery",
+    image: "",
+    alt: "Meteora",
   },
 ];
 
@@ -136,7 +136,7 @@ export function recById(id: string) {
 
 const NEAR: Record<string, string[]> = {
   rome: ["siena", "matera"],
-  florence: ["siena", "bologna", "como"],
+  florence: ["siena", "bologna"],
   amalfi: ["positano", "matera"],
   athens: ["hydra", "meteora"],
   naxos: ["milos", "hydra"],
@@ -152,11 +152,16 @@ export function gemsNear(cityId: string) {
   return ids.map((id) => recById(id)).filter((rec): rec is Rec => Boolean(rec)).slice(0, 3);
 }
 
-export function rankRecs(members: Member[], hearts: Heart[], ceiling: number) {
+export function budgetLine(priceFrom: number, overage: number) {
+  const add = `adds ~$${priceFrom}`;
+  return overage > 0 ? `${add}; group is already $${overage} over` : add;
+}
+
+export function rankRecs(members: Member[], hearts: Heart[], ceiling: number, overage = 0) {
   const vibes = {} as Record<Vibe, number>;
   members.forEach((member) => member.vibes.forEach((vibe) => (vibes[vibe] = (vibes[vibe] || 0) + 1)));
   const saved = new Set(hearts.map((heart) => heart.targetId));
-  return RECS.map((rec) => {
+  return RECS.filter((rec) => rec.id !== "como").map((rec) => {
     const matched = rec.vibes.filter((vibe) => vibes[vibe]);
     let score = matched.reduce((sum, vibe) => sum + vibes[vibe], 0);
     if (saved.has(rec.id)) score += 4;
@@ -167,7 +172,7 @@ export function rankRecs(members: Member[], hearts: Heart[], ceiling: number) {
         ? `Fits ${matched.join(" and ")} from the survey.`
         : "A change of pace from the places already on the route.",
       saved.has(rec.id) ? "Someone already saved it." : "",
-      ceiling && rec.priceFrom <= 80 ? `About $${rec.priceFrom} extra, which still fits a tight week.` : "",
+      budgetLine(rec.priceFrom, overage),
     ].filter(Boolean);
     return { ...rec, score, reasons };
   }).sort((a, b) => b.score - a.score || a.priceFrom - b.priceFrom);
@@ -178,7 +183,7 @@ export function cannedDiscover(prompt: string) {
   const quieter = /quiet|calmer|less party|not mykonos|smaller/.test(text);
   const food = /food|eat|dinner/.test(text);
   const beach = /beach|swim|island/.test(text);
-  let ids = RECS.map((rec) => rec.id);
+  let ids = RECS.filter((rec) => rec.id !== "como").map((rec) => rec.id);
   if (quieter) ids = ["hydra", "matera", "siena", "meteora"];
   else if (food) ids = ["bologna", "siena", "positano"];
   else if (beach) ids = ["milos", "hydra", "positano"];

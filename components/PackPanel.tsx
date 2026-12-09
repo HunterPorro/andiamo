@@ -3,15 +3,18 @@
 import { useState } from "react";
 import { displayPackChecks, isPacked, packList, packedCount } from "@/lib/packing";
 import type { Bundle, Member } from "@/lib/types";
+import { WhoPicker } from "./WhoPicker";
 
 export function PackPanel({
   bundle,
   me,
   onChange,
+  onClaim,
 }: {
   bundle: Bundle;
   me: Member | null;
   onChange: (bundle: Bundle) => void;
+  onClaim?: (id: string) => void;
 }) {
   const items = packList(bundle.trip.id, bundle.packItems);
   const checks = displayPackChecks(bundle.trip.demo, bundle.trip.id, bundle.packChecks);
@@ -64,7 +67,8 @@ export function PackPanel({
         <p className="kicker">Before you fly</p>
         <h2>Packing and documents</h2>
         <p>Personal items are yours. Shared items are one check for the whole group. Passport and ETIAS are the ones that actually stop a June 2027 trip.</p>
-        {!me && <p className="callout">Add your name on the survey to check off your own items. Shared items stay visible either way.</p>}
+        {!me && onClaim && <WhoPicker members={bundle.members} onClaim={onClaim} />}
+        {!me && !onClaim && <p className="callout">Add your name on the survey to check off your own items. Shared items stay visible either way.</p>}
         {note && (
           <p className="callout" role="status">
             {note}
@@ -82,22 +86,21 @@ export function PackPanel({
                 const count = packedCount(checks, item.id, bundle.members.map((member) => member.id));
                 return (
                   <li key={item.id}>
-                    <button
-                      type="button"
-                      className={done ? "check on" : "check"}
-                      aria-pressed={done}
-                      disabled={busy || (item.scope === "personal" && !me)}
-                      aria-label={`${done ? "Packed" : "Not packed"}: ${item.title}`}
-                      onClick={() => toggle(item.id, item.scope === "shared" ? "group" : me?.id || "")}
-                    >
-                      {done ? "Done" : "Open"}
-                    </button>
+                    <label className="pack-check">
+                      <input
+                        type="checkbox"
+                        checked={done}
+                        disabled={busy || (item.scope === "personal" && !me)}
+                        aria-label={`${done ? "Done" : "Not done"}: ${item.title}`}
+                        onChange={() => toggle(item.id, item.scope === "shared" ? "group" : me?.id || "")}
+                      />
+                    </label>
                     <div>
                       <strong>{item.title}</strong>
                       <p className="fine">{item.detail}</p>
                       {item.scope === "personal" && people > 0 && (
                         <p className="fine">
-                          {count} of {people} packed
+                          {count} of {people} done
                         </p>
                       )}
                     </div>

@@ -7,6 +7,7 @@ import { CityDetail } from "./CityDetail";
 import { DayBoard } from "./DayBoard";
 import { PackPanel } from "./PackPanel";
 import { PollsPanel } from "./PollsPanel";
+import { WhoPicker } from "./WhoPicker";
 import { DEST_SHOTS } from "@/lib/places";
 import {
   DESTINATIONS,
@@ -151,6 +152,10 @@ export function GroupPanel({
   onCheck,
   onChange,
   onSchedule,
+  onSeeFits,
+  onClaim,
+  onSave,
+  saving = false,
   initialView,
 }: {
   bundle: Bundle;
@@ -159,6 +164,10 @@ export function GroupPanel({
   onCheck: (memberId: string, item: DepositItem) => void;
   onChange: (bundle: Bundle) => void;
   onSchedule: (title: string, kind: string) => void;
+  onSeeFits?: () => void;
+  onClaim?: (id: string) => void;
+  onSave?: (input: MemberInput, opts?: { stay?: boolean }) => Promise<boolean>;
+  saving?: boolean;
   initialView?: string;
 }) {
   const { members, hearts } = bundle;
@@ -170,6 +179,7 @@ export function GroupPanel({
   const june = eachDate("2027-06-01", "2027-06-30");
   const lane = initialView === "polls" || initialView === "packing" ? initialView : "overview";
   const [section, setSection] = useState<"overview" | "polls" | "packing">(lane);
+  const [redo, setRedo] = useState(initialView === "survey");
   const depart = overlap.best[0] || plan.start;
   const [daysOut, setDaysOut] = useState<number | null>(null);
   useEffect(() => {
@@ -227,7 +237,7 @@ export function GroupPanel({
             ))}
           </div>
           {section === "polls" && <PollsPanel bundle={bundle} me={me} onChange={onChange} onSchedule={onSchedule} />}
-          {section === "packing" && <PackPanel bundle={bundle} me={me} onChange={onChange} />}
+          {section === "packing" && <PackPanel bundle={bundle} me={me} onChange={onChange} onClaim={onClaim} />}
           {section === "overview" && (
         <>
           <section className="card next-decision">
@@ -240,10 +250,21 @@ export function GroupPanel({
                 ? `${destById(plan.winnerId)?.name}: ${fitAgainst(midpoint(plan.cost.total), budget.ceiling)}`
                 : "Agree a budget everyone can live with"}
             </h2>
+            {plan.cost && budget?.ok && midpoint(plan.cost.total) > budget.ceiling && onSeeFits && (
+              <button className="btn primary" type="button" onClick={onSeeFits}>
+                See versions that fit the group limit
+              </button>
+            )}
             <p>
-              Answers in by {pretty(addDays(plan.start, -42))}. {members.length}{" "}
-              {members.length === 1 ? "person has" : "people have"} answered. Pending: anyone with the link who hasn’t saved answers. None yet.
+              Answers in by {pretty(addDays(plan.start, -42))}. All {members.length} answered.
             </p>
+            {onSave && (
+              <button className="textbtn" type="button" onClick={() => setRedo((open) => !open)}>
+                {redo ? "Hide the survey" : "Redo my answers"}
+              </button>
+            )}
+            {redo && onSave && <SurveyPanel me={me} saving={saving} onSave={(input) => onSave(input, { stay: true })} />}
+            {!me && onClaim && <WhoPicker members={members} onClaim={onClaim} />}
             <ul className="answered">
               {members.map((m) => (
                 <li key={m.id}>

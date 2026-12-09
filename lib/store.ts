@@ -1,6 +1,6 @@
 import fs from "fs";
 import path from "path";
-import type { Bundle, Check, DepositItem, Expense, Heart, HeartType, Member, MemberInput, PackCheck, PackItem, PayMethod, PlanItem, Poll, PoolItem, SlotName, Trip, Vote } from "./types";
+import type { Bundle, Check, DepositItem, Expense, Heart, HeartType, Member, MemberInput, PackCheck, PackItem, PayMethod, PlanItem, Poll, PoolItem, SlotName, Trip, TripSetting, Vote } from "./types";
 import { demoPackChecks } from "./packing";
 import { demoPolls, demoVotes } from "./polls";
 import { demoExpenses, demoPools } from "./wallet";
@@ -17,6 +17,7 @@ type DB = {
   votes?: Vote[];
   packItems?: PackItem[];
   packChecks?: PackCheck[];
+  settings?: TripSetting[];
 };
 
 const DEPOSITS: DepositItem[] = ["flights", "first-night", "ferries"];
@@ -144,6 +145,7 @@ function withDemo(db: DB): DB {
     votes: [...(s.votes || []), ...(db.votes || [])],
     packItems: [...(s.packItems || []), ...(db.packItems || [])],
     packChecks: [...(s.packChecks || []), ...(db.packChecks || [])],
+    settings: [...(s.settings || []), ...(db.settings || [])],
   };
 }
 
@@ -243,6 +245,7 @@ function bundleOf(db: DB, code: string): Bundle | null {
     votes: (db.votes || []).filter((vote) => vote.tripId === trip.id),
     packItems: (db.packItems || []).filter((item) => item.tripId === trip.id),
     packChecks: (db.packChecks || []).filter((check) => check.tripId === trip.id),
+    settings: (db.settings || []).find((row) => row.tripId === trip.id) || null,
   };
 }
 
@@ -600,6 +603,30 @@ export function addPackItem(code: string, input: { title: string; detail?: strin
       detail: String(input.detail || "").slice(0, 180),
       scope: input.scope === "shared" ? "shared" : "personal",
     });
+    await writeDb(db);
+    return bundleOf(db, code);
+  });
+}
+
+export function saveSetting(
+  code: string,
+  input: { policy?: string; passStripeFee?: boolean; venmo?: string; zelle?: string },
+): Promise<Bundle | null> {
+  return locked(async () => {
+    const db = await readDb();
+    const trip = db.trips.find((t) => t.code === code);
+    if (!trip) return null;
+    db.settings = db.settings || [];
+    const current = db.settings.find((row) => row.tripId === trip.id);
+    const next = {
+      tripId: trip.id,
+      policy: String(input.policy ?? current?.policy ?? "").slice(0, 280),
+      passStripeFee: Boolean(input.passStripeFee ?? current?.passStripeFee ?? false),
+      venmo: String(input.venmo ?? current?.venmo ?? "").slice(0, 40),
+      zelle: String(input.zelle ?? current?.zelle ?? "").slice(0, 80),
+    };
+    if (current) Object.assign(current, next);
+    else db.settings.push(next);
     await writeDb(db);
     return bundleOf(db, code);
   });

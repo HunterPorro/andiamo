@@ -8,7 +8,7 @@ export async function GET(req: Request) {
   const url = new URL(req.url);
   const origin = (url.searchParams.get("from") || "PHL").toUpperCase();
   const depart = url.searchParams.get("depart") || "2027-06-05";
-  const ret = url.searchParams.get("ret") || "2027-06-12";
+  const ret = url.searchParams.get("ret") || "2027-06-13";
   const returnFrom = (url.searchParams.get("returnFrom") || "ATH").toUpperCase();
   const adults = url.searchParams.get("adults") || "5";
   const openJaw = url.searchParams.get("openJaw") !== "0";
@@ -38,7 +38,7 @@ export async function GET(req: Request) {
   }
   const sample = fares.length === 0;
   if (sample) fares = sampleFares(origin, depart, ret, back);
-  const cheapest = fares[0]?.price || 1000;
+  const cheapest = fares.reduce((min, fare) => Math.min(min, fare.price), fares[0]?.price || 1000);
   const links = {
     skyscanner: outbound({
       provider: "skyscanner",

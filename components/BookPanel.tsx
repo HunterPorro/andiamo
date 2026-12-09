@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { CITIES } from "@/lib/catalog";
 import { durationLabel, type Fare } from "@/lib/fares";
-import { money } from "@/lib/logic";
+import { money, overlapInfo, pretty } from "@/lib/logic";
 import { outPath } from "@/lib/links";
 import type { Bundle, PoolKind } from "@/lib/types";
 
@@ -43,9 +43,10 @@ export function BookPanel({
 }) {
   const [lane, setLane] = useState<Lane>("flights");
   const people = Math.max(1, bundle.members.length || 5);
+  const tripEnd = overlapInfo(bundle.members).best.at(-1) || "2027-06-13";
   const [from, setFrom] = useState("PHL");
   const [depart, setDepart] = useState("2027-06-05");
-  const [ret, setRet] = useState("2027-06-12");
+  const [ret, setRet] = useState(tripEnd);
   const [openJaw, setOpenJaw] = useState(true);
   const [adults, setAdults] = useState(String(people));
   const [sort, setSort] = useState<Sort>("cheapest");
@@ -116,7 +117,7 @@ export function BookPanel({
       return;
     }
     onAdded(json);
-    setNote(`${title} is in the wallet.`);
+    setNote(`${title} is proposed to the group.`);
   }
 
   const stay = TIERS.find((row) => row.id === tier) || TIERS[2];
@@ -138,7 +139,7 @@ export function BookPanel({
         <section className="card">
           <p className="kicker">{sample ? "Sample fares" : "Live fares"}</p>
           <h2>Fly into Rome, home from Athens</h2>
-          <p>{sample ? "These are sample fares for early June 2027, labeled so they are not mistaken for a quote. A Travelpayouts token replaces them with live prices." : "Prices come from the Travelpayouts data API. They still change before you book."}</p>
+          <p>{sample ? "Sample fares for early June 2027. They are not a quote." : "Live prices. They still change before you book."}</p>
           <form
             className="form-grid"
             onSubmit={(e) => {
@@ -182,15 +183,16 @@ export function BookPanel({
                   search(day.date);
                 }}
               >
-                <em>{day.date.slice(5)}</em>
+                <em>{pretty(day.date)}</em>
                 <b>{money(day.price)}</b>
+                <span>per person</span>
               </button>
             ))}
           </div>
           <div className="chips">
             {(["cheapest", "fastest", "best"] as Sort[]).map((id) => (
               <button key={id} className={sort === id ? "chip on" : "chip"} type="button" onClick={() => setSort(id)}>
-                {id}
+                {id === "cheapest" ? "Cheapest" : id === "fastest" ? "Fastest" : "Best"}
               </button>
             ))}
             <button className={stops === "any" ? "chip on" : "chip"} type="button" onClick={() => setStops("any")}>Any stops</button>
@@ -221,10 +223,11 @@ export function BookPanel({
                     {fare.returnFrom !== fare.to ? `, home from ${fare.returnFrom}` : ""} · {fare.stops === 0 ? "Nonstop" : `${fare.stops} stop`} · {durationLabel(fare.minutes)}
                   </em>
                   {fare.sample && <span className="badge">Sample fare</span>}
+                  {from === "PHL" && (fare.from === "JFK" || fare.from === "EWR") && <span className="badge">Nearby airport</span>}
                 </div>
-                <b>{money(fare.price)}</b>
-                <button className="btn" type="button" aria-label={`Add ${fare.airline} to the wallet`} onClick={() => addPool(`${fare.airline} ${fare.from} to Rome`, "flight", fare.price * Number(adults || 1), links?.skyscanner)}>
-                  Add to wallet
+                <b>{money(fare.price)} per person</b>
+                <button className="btn" type="button" aria-label={`Propose ${fare.airline} to the group`} onClick={() => addPool(`${fare.airline} ${fare.from} to Rome`, "flight", fare.price * Number(adults || 1), links?.skyscanner)}>
+                  Propose to group
                 </button>
                 {onSchedule && (
                   <button className="btn" type="button" aria-label={`Add ${fare.airline} to a day`} onClick={() => onSchedule(`${fare.airline} ${fare.from} to Rome`, "flight")}>
@@ -323,7 +326,7 @@ export function BookPanel({
                 <a href={outPath({ provider: "gyg", q: `${ticket.name} ${ticket.city}` })} target="_blank" rel="noreferrer">GetYourGuide</a>
                 <a href={outPath({ provider: "viator", q: `${ticket.name} ${ticket.city}` })} target="_blank" rel="noreferrer">Viator</a>
                 <button className="btn" type="button" onClick={() => addPool(ticket.name, "ticket", ticket.price * people)}>
-                  Add to wallet
+                  Propose to group
                 </button>
               </li>
             ))}
@@ -334,7 +337,7 @@ export function BookPanel({
                   <em>Ferryhopper search</em>
                 </div>
                 <a href={outPath({ provider: "ferryhopper" })} target="_blank" rel="noreferrer">Ferryhopper</a>
-                <button className="btn" type="button" onClick={() => addPool(ferry.name, "ferry", 45 * people)}>Add to wallet</button>
+                <button className="btn" type="button" onClick={() => addPool(ferry.name, "ferry", 45 * people)}>Propose to group</button>
               </li>
             ))}
             <li>
@@ -344,7 +347,7 @@ export function BookPanel({
               </div>
               <a href={outPath({ provider: "trainline" })} target="_blank" rel="noreferrer">Trainline</a>
               <a href={outPath({ provider: "italo" })} target="_blank" rel="noreferrer">Italo</a>
-              <button className="btn" type="button" onClick={() => addPool("Rome to Florence train", "ticket", 40 * people)}>Add to wallet</button>
+              <button className="btn" type="button" onClick={() => addPool("Rome to Florence train", "ticket", 40 * people)}>Propose to group</button>
             </li>
           </ul>
         </section>
@@ -361,7 +364,7 @@ function StayCard({ name, detail, href, tag, onAdd, onDay }: { name: string; det
       <span className="badge">{tag}</span>
       <div className="links">
         <a href={href} target="_blank" rel="noreferrer">Open search</a>
-        <button className="btn" type="button" onClick={onAdd}>Add to wallet</button>
+        <button className="btn" type="button" onClick={onAdd}>Propose to group</button>
         {onDay && <button className="btn" type="button" onClick={onDay}>Add to a day</button>}
       </div>
     </article>

@@ -171,7 +171,7 @@ export function CityDetail({
         <div className="gem-row">
           {gemsNear(city.id).map((gem) => (
             <article className="gem" key={gem.id}>
-              <img src={gem.image} alt={gem.alt} />
+              {gem.image ? <img src={gem.image} alt={gem.alt} /> : <div className="rec-ph" role="img" aria-label={gem.name}>{gem.name}</div>}
               <div>
                 <h3>{gem.name}</h3>
                 <p>{gem.hours}</p>

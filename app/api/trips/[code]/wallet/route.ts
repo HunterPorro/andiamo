@@ -1,4 +1,4 @@
-import { addExpense, addPool, markShare } from "@/lib/store";
+import { addExpense, addPool, markShare, saveSetting } from "@/lib/store";
 import type { PoolKind } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -31,6 +31,16 @@ export async function POST(req: Request, { params }: { params: { code: string } 
       memberIds: Array.isArray(body.memberIds) ? body.memberIds : undefined,
     });
     if (!bundle) return Response.json({ error: "Could not add that expense." }, { status: 400 });
+    return Response.json(bundle);
+  }
+  if (action === "settings") {
+    const bundle = await saveSetting(params.code, {
+      policy: body.policy,
+      passStripeFee: Boolean(body.passStripeFee),
+      venmo: body.venmo,
+      zelle: body.zelle,
+    });
+    if (!bundle) return Response.json({ error: "Could not save that." }, { status: 400 });
     return Response.json(bundle);
   }
   if (action === "paid") {

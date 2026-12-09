@@ -87,17 +87,22 @@ function slotsFor(
 ) {
   const see = activities.filter((act) => act.kind !== "eat");
   const eat = activities.find((act) => act.kind === "eat");
-  const first = see.length ? see[night % see.length] : null;
-  const second = see.length > 1 ? see[(night + 1) % see.length] : null;
+  if (night > 0) {
+    const later = see[night];
+    const morning = later && later.name !== see[0]?.name
+      ? `${later.name}. ${later.note}`
+      : `A different morning in ${name}. Yesterday's ticket stays off today's plan.`;
+    return {
+      morning,
+      afternoon: `Free afternoon in ${name}. Leave yesterday's site off today's plan.`,
+      evening: `Dinner in another part of ${name}.`,
+    };
+  }
+  const first = see[0];
   const morning = travelMorning
     ? `Travel in the morning, then settle in ${name}.`
-    : night === 0
-      ? `Arrive in ${name}. ${blurb}`
-      : first
-        ? `${first.name}. ${first.note}`
-        : `A slow morning in ${name}.`;
-  const afternoonSource = night === 0 ? first : second || first;
-  const afternoon = afternoonSource ? `${afternoonSource.name}. ${afternoonSource.note}` : blurb;
+    : `Arrive in ${name}. ${blurb}`;
+  const afternoon = first ? `${first.name}. ${first.note}` : blurb;
   const evening = eat ? `${eat.name}. ${eat.note}` : "Dinner near where you are sleeping.";
   return { morning, afternoon, evening };
 }
