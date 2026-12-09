@@ -188,6 +188,51 @@ const blueDome: Shot = {
   alt: "Blue dome and the Santorini caldera",
   credit: U,
 };
+const naxosBeach: Shot = {
+  src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Agios_Prokopios_Beach_at_sunset%2C_Naxos%2C_Greece_julesvernex2.jpg/1280px-Agios_Prokopios_Beach_at_sunset%2C_Naxos%2C_Greece_julesvernex2.jpg",
+  alt: "Agios Prokopios beach at sunset, Naxos",
+  credit: "Jules Verne Times Two, CC BY-SA 4.0, via Wikimedia Commons",
+};
+const naxosStairs: Shot = {
+  src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Stairs%2C_Chora_of_Naxos%2C_119952.jpg/1280px-Stairs%2C_Chora_of_Naxos%2C_119952.jpg",
+  alt: "Stairs in the Chora of Naxos",
+  credit: "Zde, CC BY-SA 4.0, via Wikimedia Commons",
+};
+const parosChurch: Shot = {
+  src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Parikia%2C_Paros%2C_Ekatontapyliani%2C_085267.jpg/1280px-Parikia%2C_Paros%2C_Ekatontapyliani%2C_085267.jpg",
+  alt: "Ekatontapiliani church in Parikia, Paros",
+  credit: "Zde, CC BY-SA 4.0, via Wikimedia Commons",
+};
+const parosBeach: Shot = {
+  src: "https://upload.wikimedia.org/wikipedia/commons/9/90/Naousa_beach.jpg",
+  alt: "The beach at Naoussa, Paros",
+  credit: "Smtunli, CC BY-SA 3.0, via Wikimedia Commons",
+};
+const kleftiko: Shot = {
+  src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Sailing_yachts_near_the_caves_at_Kleftiko_on_Milos_Island%2C_Greece.jpg/1280px-Sailing_yachts_near_the_caves_at_Kleftiko_on_Milos_Island%2C_Greece.jpg",
+  alt: "Caves at Kleftiko, Milos",
+  credit: "dronepicr, CC BY 2.0, via Wikimedia Commons",
+};
+const milosVillage: Shot = {
+  src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Area_of_Tramythia%2C_Plaka%2C_Klima%2C_on_Milos%2C_152832.jpg/1280px-Area_of_Tramythia%2C_Plaka%2C_Klima%2C_on_Milos%2C_152832.jpg",
+  alt: "Plaka and Klima on Milos",
+  credit: "Zde, CC BY-SA 4.0, via Wikimedia Commons",
+};
+const riomaggiore: Shot = {
+  src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Riomaggiore_From_Ferry_Cinque_Terre_Italy_Sep23_A7C_07414.jpg/1280px-Riomaggiore_From_Ferry_Cinque_Terre_Italy_Sep23_A7C_07414.jpg",
+  alt: "Riomaggiore from the water",
+  credit: "Timothy A. Gonsalves, CC BY-SA 4.0, via Wikimedia Commons",
+};
+const godsPath: Shot = {
+  src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Sentiero_degli_Dei_28_Campania.jpg/1280px-Sentiero_degli_Dei_28_Campania.jpg",
+  alt: "The Path of the Gods above the Amalfi coast",
+  credit: "CC BY-SA 3.0, via Wikimedia Commons",
+};
+const amalfiDuomo: Shot = {
+  src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/Amalfi_BW_2013-05-15_10-09-21.jpg/1280px-Amalfi_BW_2013-05-15_10-09-21.jpg",
+  alt: "The cathedral steps in Amalfi town",
+  credit: "Berthold Werner, CC BY-SA 3.0, via Wikimedia Commons",
+};
 
 export const PLACES: Record<string, Place> = {
   rome: {
@@ -246,7 +291,7 @@ export const PLACES: Record<string, Place> = {
     why: "Five villages on one train line. Stay in one. The mistake is changing hotels to “see them all.”",
     bestFor: "A coast day and a swim. A poor base for the rest of Italy, because getting back out takes half a day.",
     june: "Trails close in sections after rockfall. Check the park site the morning you hike. The train still runs when the path does not. Swimming is the reliable activity.",
-    gallery: [manarola, vernazza, manarola],
+    gallery: [manarola, vernazza, riomaggiore],
     stays: [
       { tier: "Hostel", tip: "Beds in Riomaggiore and Levanto go first. Levanto is slightly outside the park and easier on the price." },
       { tier: "Mid-range", tip: "A room in Vernazza or Manarola with no view is the correct booking. The view rooms are the postcard tax." },
@@ -271,14 +316,14 @@ export const PLACES: Record<string, Place> = {
     why: "Base in Sorrento, not in a cliff hotel you cannot get a taxi out of. One boat day, one hike if the group wants it, and a long lunch.",
     bestFor: "The coast photograph, and a ferry instead of the road.",
     june: "The coast road is jammed and the boat to Capri sells out on clear mornings. Buy the ferry the day before. Heat sits in the harbors.",
-    gallery: [amalfiTown, positano, fornillo],
+    gallery: [amalfiTown, positano, amalfiDuomo],
     stays: [
       { tier: "Hostel", tip: "Sorrento has the hostels and the Circumvesuviana from Naples. The coast towns themselves do not do cheap beds in June." },
       { tier: "Mid-range", tip: "A flat in Sorrento split four ways, and day boats out. You will not have the Positano view from the pillow. You will be able to leave." },
       { tier: "Boutique", tip: "If the group has agreed to spend, one or two nights in Positano. Book the ferry back before you book the room." },
     ],
     shots: {
-      "amalfi-path": positano,
+      "amalfi-path": godsPath,
       "amalfi-boat": fornillo,
       "amalfi-lemon": amalfiTown,
     },
@@ -349,15 +394,15 @@ export const PLACES: Record<string, Place> = {
     why: "A town you can eat in, a bus to a long beach, and June prices that do not assume you are on a honeymoon.",
     bestFor: "The island week when the written budgets are tight. Beaches without the caldera tax.",
     june: "Meltemi wind picks up. Agios Prokopios and Plaka are the sandy days. The Portara at sunset is free and ten minutes from dinner.",
-    gallery: [portara],
+    gallery: [portara, naxosBeach, naxosStairs],
     stays: [
       { tier: "Hostel", tip: "Chora has a handful of dorms a short walk from the ferry. Book the night you arrive so you are not hunting with bags." },
       { tier: "Mid-range", tip: "An apartment in Chora, split four ways, for the restaurants. Or one in Agios Prokopios if the beach is the whole point." },
       { tier: "Boutique", tip: "A small hotel above Agios Prokopios. Still cheaper than a basic caldera room on Santorini, and you can swim before breakfast." },
     ],
     shots: {
-      "naxos-town": portara,
-      "naxos-beach": portara,
+      "naxos-town": naxosStairs,
+      "naxos-beach": naxosBeach,
       "naxos-food": portara,
     },
     more: [
@@ -375,7 +420,7 @@ export const PLACES: Record<string, Place> = {
     why: "Naoussa in the evening, a beach in the afternoon, and a cheap ferry onward to Naxos if you want both.",
     bestFor: "People who want an island town with a harbor, not a hike.",
     june: "Windy, bright, and busier than Naxos. Parikia is the ferry port. Naoussa is where you actually sit.",
-    gallery: [naoussa],
+    gallery: [naoussa, parosBeach, parosChurch],
     stays: [
       { tier: "Hostel", tip: "Parikia, near the port, so the morning boat is not a project." },
       { tier: "Mid-range", tip: "A room in Naoussa a few streets back from the harbor. The front rooms are the noise." },
@@ -383,7 +428,8 @@ export const PLACES: Record<string, Place> = {
     ],
     shots: {
       "paros-naoussa": naoussa,
-      "paros-ferry": naoussa,
+      "paros-ferry": parosBeach,
+      "paros-church": parosChurch,
     },
     more: [
       {
@@ -400,15 +446,16 @@ export const PLACES: Record<string, Place> = {
     why: "The strange beaches are the reason. They are a boat trip, not a walk from the hotel. More logistics than Naxos, fewer crowds than Santorini.",
     bestFor: "A group that will commit to one full boat day.",
     june: "Boats to Kleftiko run in the morning and cancel in high wind. Sarakiniko has no shade. Bring water or you will buy it from a van at a markup.",
-    gallery: [sarakiniko],
+    gallery: [sarakiniko, kleftiko, milosVillage],
     stays: [
       { tier: "Hostel", tip: "Adamas, the port, is where the cheap beds and the bus to Plaka actually are." },
       { tier: "Mid-range", tip: "Stay in Adamas or Pollonia. Plaka is pretty and a walk from dinner if you are up the hill without a car." },
       { tier: "Boutique", tip: "A room in Plaka or Pollonia. You still need the boat for the famous coast. The room does not include Kleftiko." },
     ],
     shots: {
-      "milos-boat": sarakiniko,
+      "milos-boat": kleftiko,
       "milos-sarakiniko": sarakiniko,
+      "milos-plaka": milosVillage,
     },
     more: [
       {

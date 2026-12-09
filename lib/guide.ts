@@ -37,6 +37,14 @@ const img = {
   mercato: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Mercato_centrale_di_san_lorenzo_02.jpg/1280px-Mercato_centrale_di_san_lorenzo_02.jpg",
   manarola: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Manarola_NW_Cinque_Terre_Sep23_A7C_07233.jpg/1280px-Manarola_NW_Cinque_Terre_Sep23_A7C_07233.jpg",
   vernazza: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Vernazza_dal_Sentiero_Azzurro.jpg/1280px-Vernazza_dal_Sentiero_Azzurro.jpg",
+  riomaggiore: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Riomaggiore_From_Ferry_Cinque_Terre_Italy_Sep23_A7C_07414.jpg/1280px-Riomaggiore_From_Ferry_Cinque_Terre_Italy_Sep23_A7C_07414.jpg",
+  gods: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Sentiero_degli_Dei_28_Campania.jpg/1280px-Sentiero_degli_Dei_28_Campania.jpg",
+  duomoAmalfi: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/Amalfi_BW_2013-05-15_10-09-21.jpg/1280px-Amalfi_BW_2013-05-15_10-09-21.jpg",
+  naxosBeach: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Agios_Prokopios_Beach_at_sunset%2C_Naxos%2C_Greece_julesvernex2.jpg/1280px-Agios_Prokopios_Beach_at_sunset%2C_Naxos%2C_Greece_julesvernex2.jpg",
+  naxosStairs: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Stairs%2C_Chora_of_Naxos%2C_119952.jpg/1280px-Stairs%2C_Chora_of_Naxos%2C_119952.jpg",
+  parosChurch: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Parikia%2C_Paros%2C_Ekatontapyliani%2C_085267.jpg/1280px-Parikia%2C_Paros%2C_Ekatontapyliani%2C_085267.jpg",
+  kleftiko: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Sailing_yachts_near_the_caves_at_Kleftiko_on_Milos_Island%2C_Greece.jpg/1280px-Sailing_yachts_near_the_caves_at_Kleftiko_on_Milos_Island%2C_Greece.jpg",
+  milosVillage: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Area_of_Tramythia%2C_Plaka%2C_Klima%2C_on_Milos%2C_152832.jpg/1280px-Area_of_Tramythia%2C_Plaka%2C_Klima%2C_on_Milos%2C_152832.jpg",
   amalfi: "https://images.unsplash.com/photo-1612698093158-e07ac200d44e?auto=format&fit=crop&w=1200&q=70",
   positano: "https://images.unsplash.com/photo-1534113414509-0eec2bfb493f?auto=format&fit=crop&w=1200&q=70",
   fornillo: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Positano_-_Fornillo_Beach.jpg/1280px-Positano_-_Fornillo_Beach.jpg",
@@ -113,14 +121,16 @@ export const GUIDE: Record<string, Guide> = {
     spots: [
       { id: "cinque-trail", name: "A village-to-village walk", kind: "Do", note: "Check which sections are open. The train still counts if the path is closed.", duration: "2–4 hours", price: "Park train card about €7.50–€18", rating: "4.6", href: "https://www.parconazionale5terre.it/Eindex.php", link: "Park site", img: img.vernazza, alt: "Vernazza from the path", lat: 44.1354, lng: 9.684 },
       { name: "Manarola harbor", kind: "See", note: "The postcard. Swim off the rocks if the sea is calm.", duration: "1 hour", price: "Free", rating: "4.8", href: "https://www.getyourguide.com/cinque-terre-l1504/", link: "Cinque Terre tours", img: img.manarola, alt: "Manarola above the sea", lat: 44.1068, lng: 9.728 },
+      { name: "Riomaggiore from the water", kind: "See", note: "The ferry view is the one the train window crops. Stay on the boat if the path is closed.", duration: "45 minutes", price: "Ferry a few euros", rating: "4.7", href: "https://www.parconazionale5terre.it/Eindex.php", link: "Park site", img: img.riomaggiore, alt: "Riomaggiore from the ferry", lat: 44.0996, lng: 9.7377 },
     ],
     food: [
       { id: "cinque-pesto", name: "Pesto and a harbor lunch", kind: "Eat", note: "Trofie al pesto and a glass of white. Monterosso if someone wants sand.", duration: "1.5 hours", price: "$18–$30", rating: "4.5", href: "https://www.getyourguide.com/cinque-terre-l1504/", link: "Tours", img: img.manarola, alt: "Manarola", lat: 44.1458, lng: 9.6464 },
     ],
     plan: [
       { title: "The one day", detail: "Train in, drop the bag, walk one open section or ride the villages, swim, one dinner, sleep. Leave in the morning." },
+      { title: "If you stay a second night", detail: "Monterosso for the sand, or Riomaggiore from the boat. Do not add a hotel change. The train out toward Naples is the long part." },
     ],
-    tips: ["Do not change hotels to see all five.", "June trails close after rockfall. Check the park site that morning."],
+    tips: ["Do not change hotels to see all five.", "June trails close after rockfall. Check the park site that morning.", "A Cinque Terre Card covers the village train. Buy it before you are standing at the machine with a ferry to catch."],
   },
   amalfi: {
     days: "2–3 nights",
@@ -133,7 +143,8 @@ export const GUIDE: Record<string, Guide> = {
       { name: "Amalfi town", tier: "Hostel", price: "$45–$70", tip: "Smaller beds, easier ferry. Fine if the group is happy to walk." },
     ],
     spots: [
-      { id: "amalfi-path", name: "Path of the Gods", kind: "Do", note: "Bomerano to Nocelle. Start early and know which bus gets you down.", duration: "3–4 hours", price: "Bus fare, or a tour $40–$70", rating: "4.8", href: "https://www.getyourguide.com/amalfi-coast-l831/path-of-the-gods-tc15/", link: "Hike tours", img: img.positano, alt: "Positano on the cliff", lat: 40.628, lng: 14.52 },
+      { id: "amalfi-path", name: "Path of the Gods", kind: "Do", note: "Bomerano to Nocelle. Start early and know which bus gets you down.", duration: "3–4 hours", price: "Bus fare, or a tour $40–$70", rating: "4.8", href: "https://www.getyourguide.com/amalfi-coast-l831/path-of-the-gods-tc15/", link: "Hike tours", img: img.gods, alt: "The Path of the Gods", lat: 40.628, lng: 14.52 },
+      { name: "Amalfi cathedral", kind: "See", note: "The steps on the main square. Go inside, then leave the town to the boats. The square itself is the crowd.", duration: "40 minutes", price: "About €3 for the cloister", rating: "4.6", href: "https://www.amalfitouristoffice.it/en/", link: "Amalfi tourism", img: img.duomoAmalfi, alt: "Amalfi cathedral steps", lat: 40.634, lng: 14.6028 },
       { id: "amalfi-boat", name: "Boat to Positano or Capri", kind: "Do", note: "Ferries from Sorrento beat driving the coast. Capri is a whole day.", duration: "Half day", price: "Ferry $20–$40", rating: "4.6", href: "https://www.ferryhopper.com/en", link: "Ferryhopper", img: img.amalfi, alt: "Amalfi harbor", lat: 40.634, lng: 14.6027 },
     ],
     food: [
@@ -202,10 +213,12 @@ export const GUIDE: Record<string, Guide> = {
     ],
     spots: [
       { id: "naxos-town", name: "Naxos town and the Portara", kind: "See", note: "The marble door at sunset, then the lanes of Kastro.", duration: "1.5 hours", price: "Free", rating: "4.7", href: "https://www.getyourguide.com/naxos-l1416/", link: "Naxos guide", img: img.portara, alt: "The Portara on Naxos", lat: 37.1084, lng: 25.3723 },
-      { id: "naxos-beach", name: "Agios Prokopios or Plaka", kind: "Do", note: "The long sandy beach. Bus from Chora. This is the swim day.", duration: "Half day", price: "Bus a few euros", rating: "4.8", href: "https://www.ferryhopper.com/en", link: "Ferries", img: img.portara, alt: "Naxos town", lat: 37.075, lng: 25.35 },
+      { id: "naxos-beach", name: "Agios Prokopios or Plaka", kind: "Do", note: "The long sandy beach. KTEL buses leave from the Chora waterfront. You do not need a car.", duration: "Half day", price: "Bus about €2", rating: "4.8", href: "https://www.naxos.gr/en/", link: "Naxos", img: img.naxosBeach, alt: "Agios Prokopios at sunset", lat: 37.075, lng: 25.35 },
+      { name: "Kastro", kind: "Do", note: "The Venetian lanes above Chora. Walk them before dinner, when the stone is still warm and the shops are quiet.", duration: "45 minutes", price: "Free", rating: "4.6", href: "https://www.naxos.gr/en/", link: "Naxos", img: img.naxosStairs, alt: "Stairs in Chora", lat: 37.1058, lng: 25.3765 },
     ],
     food: [
-      { id: "naxos-food", name: "Kitron and grilled fish", kind: "Eat", note: "The citrus liqueur is the one tourist thing worth ordering. Fish at the harbor, not the first menu.", duration: "2 hours", price: "$18–$32", rating: "4.6", href: "https://www.getyourguide.com/naxos-l1416/food-tours-tc107/", link: "Food tours", img: img.portara, alt: "Portara above the town", lat: 37.1036, lng: 25.3761 },
+      { id: "naxos-food", name: "Kitron and grilled fish", kind: "Eat", note: "The citrus liqueur is the one tourist thing worth ordering. Fish in the old market, not the first harbor menu.", duration: "2 hours", price: "$18–$32", rating: "4.6", href: "https://www.getyourguide.com/naxos-l1416/food-tours-tc107/", link: "Food tours", img: img.naxosStairs, alt: "Chora lanes", lat: 37.1036, lng: 25.3761 },
+      { name: "A grill off the Portara", kind: "Eat", note: "Souvlaki and a horiatiki a few streets inland. About €10–€14. The view tables charge for the marble door.", duration: "1 hour", price: "$12–$18", rating: "4.5", href: "https://www.naxos.gr/en/", link: "Naxos", img: img.portara, alt: "The Portara", lat: 37.1068, lng: 25.3728 },
     ],
     plan: [
       { title: "Day 1", detail: "Portara at sunset, dinner in the old market, sleep in Chora." },
@@ -225,15 +238,17 @@ export const GUIDE: Record<string, Guide> = {
     ],
     spots: [
       { id: "paros-naoussa", name: "Naoussa harbor", kind: "See", note: "Evening here. The fishing boats and the lanes behind them.", duration: "Evening", price: "Free", rating: "4.6", href: "https://www.getyourguide.com/paros-l1415/", link: "Paros guide", img: img.naoussa, alt: "Naoussa harbor", lat: 37.1236, lng: 25.238 },
-      { id: "paros-ferry", name: "Ferry to Naxos", kind: "Do", note: "The cheap island pairing. Often under an hour.", duration: "30–60 minutes", price: "$6–$15", rating: "4.5", href: "https://www.ferryhopper.com/en", link: "Ferryhopper", img: img.naoussa, alt: "Paros", lat: 37.0853, lng: 25.1482 },
+      { id: "paros-ferry", name: "Ferry to Naxos", kind: "Do", note: "The cheap island pairing. Often under an hour and about €5.50–€15.", duration: "30–60 minutes", price: "$6–$15", rating: "4.5", href: "https://www.ferryhopper.com/en", link: "Ferryhopper", img: img.naoussa, alt: "Naoussa harbor", lat: 37.0853, lng: 25.1482 },
+      { id: "paros-church", name: "Ekatontapiliani", kind: "See", note: "The old church in Parikia, a short walk from the ferry. Cooler than the harbor at noon.", duration: "40 minutes", price: "Free to enter", rating: "4.6", href: "https://www.paros.gr/", link: "Paros", img: img.parosChurch, alt: "Ekatontapiliani in Parikia", lat: 37.085, lng: 25.1504 },
     ],
     food: [
       { name: "Harbor dinner", kind: "Eat", note: "Grilled octopus and a tomato salad. Sit one street back from the yacht quay.", duration: "2 hours", price: "$20–$35", rating: "4.5", href: "https://www.getyourguide.com/paros-l1415/", link: "Paros guide", img: img.naoussa, alt: "Naoussa", lat: 37.122, lng: 25.236 },
     ],
     plan: [
-      { title: "Two easy days", detail: "Beach, Naoussa at night, ferry to Naxos when you are done. Paros is the softer arrival of the two." },
+      { title: "Day 1", detail: "Off the ferry in Parikia, a look at Ekatontapiliani, then the bus or a short ride to Naoussa for the evening." },
+      { title: "Day 2", detail: "One beach. Kolymbithres if the wind allows, otherwise Golden Beach. Ferry to Naxos when you are done." },
     ],
-    tips: ["The meltemi wind in June can cancel a beach afternoon. Have a town plan."],
+    tips: ["The meltemi wind in June can cancel a beach afternoon. Have a town plan.", "Naoussa’s front tables are the noise. Eat one street back and the bill drops."],
   },
   milos: {
     days: "2 nights, off the sample routes",
@@ -247,15 +262,17 @@ export const GUIDE: Record<string, Guide> = {
     ],
     spots: [
       { id: "milos-sarakiniko", name: "Sarakiniko", kind: "See", note: "White rock inlet. Go early and bring water. There is no shade.", duration: "1.5 hours", price: "Free, bus or car to get there", rating: "4.8", href: "https://www.getyourguide.com/milos-l1418/", link: "Milos guide", img: img.sarakiniko, alt: "Sarakiniko", lat: 36.7436, lng: 24.456 },
-      { id: "milos-boat", name: "Boat around the island", kind: "Do", note: "Kleftiko and the caves are a boat, not a bus.", duration: "Full day", price: "$40–$90", rating: "4.7", href: "https://www.getyourguide.com/milos-l1418/", link: "Boat tours", img: img.sarakiniko, alt: "The lunar cove on Milos", lat: 36.726, lng: 24.446 },
+      { id: "milos-boat", name: "Boat around the island", kind: "Do", note: "Kleftiko and the caves are a boat, not a bus. Book it in Adamas the afternoon you arrive.", duration: "Full day", price: "$40–$90", rating: "4.7", href: "https://www.getyourguide.com/milos-l1418/", link: "Boat tours", img: img.kleftiko, alt: "Kleftiko caves", lat: 36.660, lng: 24.350 },
+      { id: "milos-plaka", name: "Plaka and Klima", kind: "See", note: "The hill village at the end of the day, then the boat garages at Klima if you still have light.", duration: "2 hours", price: "Bus a few euros", rating: "4.6", href: "https://www.getyourguide.com/milos-l1418/", link: "Milos guide", img: img.milosVillage, alt: "Plaka and Klima", lat: 36.744, lng: 24.423 },
     ],
     food: [
       { name: "Lunch in Plaka", kind: "Eat", note: "Eat after Sarakiniko, not at the inlet. There is nothing there.", duration: "1 hour", price: "$15–$25", rating: "4.4", href: "https://www.getyourguide.com/milos-l1418/", link: "Milos guide", img: img.sarakiniko, alt: "Milos coast", lat: 36.744, lng: 24.423 },
     ],
     plan: [
-      { title: "If you swap it in", detail: "One boat day, one Sarakiniko morning. Do not add it on top of Santorini unless the budget already moved." },
+      { title: "Day 1", detail: "Adamas, drop the bags, book the morning boat, sunset in Plaka." },
+      { title: "Day 2", detail: "Kleftiko if the wind allows. Sarakiniko early, with water. Do not stack this on Santorini unless the ceiling already moved." },
     ],
-    tips: ["Fewer crowds than Santorini, more logistics.", "Heart it if the group wants the rocks. Do not heart it and Santorini and Mykonos."],
+    tips: ["Fewer crowds than Santorini, more logistics.", "Heart it if the group wants the rocks. Do not heart it and Santorini and Mykonos.", "Sarakiniko has no shade and no café. The van at the parking lot is priced like an airport."],
   },
   mykonos: {
     days: "1 night, on purpose",

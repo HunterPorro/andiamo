@@ -10,8 +10,21 @@ import type { Heart, Member } from "@/lib/types";
 
 const CityMap = dynamic(() => import("./RouteMap").then((m) => m.CityMap), {
   ssr: false,
-  loading: () => <div className="map-fallback">Loading the map…</div>,
+  loading: () => <div className="map-fallback skel" role="status">Loading the map…</div>,
 });
+
+const JUNE: Record<string, string> = {
+  rome: "75–84°F · dry",
+  florence: "73–86°F · hot by noon",
+  cinque: "70–80°F · swim weather",
+  amalfi: "74–84°F · bright harbors",
+  athens: "77–90°F · hot afternoons",
+  santorini: "73–82°F · dry and windy",
+  naxos: "73–82°F · meltemi",
+  paros: "73–82°F · windy",
+  milos: "72–81°F · boats watch the wind",
+  mykonos: "73–82°F · already peak",
+};
 
 function ShotImg({ shot, eager }: { shot: Shot; eager?: boolean }) {
   const [on, setOn] = useState(false);
@@ -84,6 +97,7 @@ export function CityDetail({
           {city.country} · {nights} {nights === 1 ? "night" : "nights"} · {pretty(checkin)}–{pretty(checkout)}
         </p>
         <h2>{city.name}</h2>
+        {JUNE[city.id] && <p className="wx">Early June · {JUNE[city.id]}</p>}
         <p className="lede">{place.why}</p>
         <button className={cityMine ? `heart on${pop ? " pop" : ""}` : `heart${pop ? " pop" : ""}`} type="button" onClick={heartCity}>
           {cityMine ? "♥" : "♡"} {cityNames.length || ""} {cityNames.join(", ")}
@@ -107,6 +121,7 @@ export function CityDetail({
         <div><span>Getting out</span><b>{arrive ? `${arrive.mode}. ${arrive.time}. About ${arrive.cost}.` : guide.leave}</b></div>
         <div><span>Early June</span><b>{place.june}</b></div>
       </section>
+      <p className="eur-hint">You’ll pay euros on the ground. These ranges are dollar estimates, close enough that you should not convert them a second time.</p>
 
       <section id="map">
         <p className="kicker">On the map</p>

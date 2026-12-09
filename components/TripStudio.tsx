@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ComparePanel, GroupPanel, PlanPanel, RoutePanel, SurveyPanel } from "./panels";
 import { Onboarding } from "./Onboarding";
@@ -31,6 +31,22 @@ export function TripStudio({ bundle: initial, initialTab }: { bundle: Bundle; in
   const [inviteOpen, setInviteOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const code = bundle.trip.code;
+  const tabsRef = useRef<HTMLElement>(null);
+  const [mark, setMark] = useState({ x: 0, w: 0 });
+  const depart = overlapInfo(bundle.members).best[0] || "2027-06-05";
+  const [daysOut, setDaysOut] = useState<number | null>(null);
+
+  useEffect(() => {
+    const ms = Date.parse(`${depart}T00:00:00Z`) - Date.now();
+    setDaysOut(Math.max(0, Math.ceil(ms / 86400000)));
+  }, [depart]);
+
+  useEffect(() => {
+    const bar = tabsRef.current;
+    const active = bar?.querySelector<HTMLButtonElement>(".tab.on");
+    if (!bar || !active) return;
+    setMark({ x: active.offsetLeft, w: active.offsetWidth });
+  }, [tab, ready]);
 
   useEffect(() => {
     const id = localStorage.getItem(`andiamo:${code}`);
@@ -63,6 +79,8 @@ export function TripStudio({ bundle: initial, initialTab }: { bundle: Bundle; in
     localStorage.setItem(`andiamo:${code}:onboarded`, "1");
     setMe(json);
     setShowOnboard(false);
+    setToast("Survey saved");
+    window.setTimeout(() => setToast(null), 1600);
     await refresh();
     if (!opts?.stay) setTab("group");
     return true;
@@ -75,6 +93,14 @@ export function TripStudio({ bundle: initial, initialTab }: { bundle: Bundle; in
       return;
     }
     setError(null);
+    const prev = bundle;
+    const existing = bundle.hearts.find((heart) => heart.memberId === me.id && heart.targetType === targetType && heart.targetId === targetId);
+    const hearts = existing
+      ? bundle.hearts.filter((heart) => heart.id !== existing.id)
+      : [...bundle.hearts, { id: `opt-${Date.now()}`, tripId: bundle.trip.id, memberId: me.id, targetType, targetId }];
+    setBundle({ ...bundle, hearts });
+    setToast(existing ? "Heart removed" : "Saved for the group");
+    window.setTimeout(() => setToast(null), 1600);
     const res = await fetch(`/api/trips/${code}/hearts`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -82,12 +108,11 @@ export function TripStudio({ bundle: initial, initialTab }: { bundle: Bundle; in
     });
     const json = await res.json();
     if (!res.ok) {
+      setBundle(prev);
       setError(json.error || "Could not save that heart.");
       return;
     }
     setBundle(json);
-    setToast("Saved for the group");
-    window.setTimeout(() => setToast(null), 1600);
   }
 
   async function createTrip(e: React.FormEvent) {
@@ -102,12 +127,25 @@ export function TripStudio({ bundle: initial, initialTab }: { bundle: Bundle; in
   }
 
   async function onCheck(memberId: string, item: DepositItem) {
+    const prev = bundle;
+    const existing = bundle.checks.find((check) => check.memberId === memberId && check.item === item);
+    const checks = existing
+      ? bundle.checks.filter((check) => check.id !== existing.id)
+      : [...bundle.checks, { id: `opt-${Date.now()}`, tripId: bundle.trip.id, memberId, item }];
+    setBundle({ ...bundle, checks });
+    setToast("Checklist updated");
+    window.setTimeout(() => setToast(null), 1600);
     const res = await fetch(`/api/trips/${code}/checks`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ memberId, item }),
     });
-    if (res.ok) setBundle(await res.json());
+    if (!res.ok) {
+      setBundle(prev);
+      setError("Could not update that deposit.");
+      return;
+    }
+    setBundle(await res.json());
   }
 
   const overlap = overlapInfo(bundle.members);
@@ -120,9 +158,12 @@ export function TripStudio({ bundle: initial, initialTab }: { bundle: Bundle; in
   return (
     <main className="shell">
       <header className="masthead">
-        <button className="brand" type="button" onClick={() => setTab("group")}>
-          Andiamo
-        </button>
+        <div className="brand-lock">
+          <button className="brand" type="button" onClick={() => setTab("group")}>
+            Andiamo
+          </button>
+          {daysOut !== null && <span className="countdown">{daysOut} days out</span>}
+        </div>
         <div className="searchbar" role="group" aria-label="This trip">
           <span>
             <em>Dates</em>
@@ -152,7 +193,8 @@ export function TripStudio({ bundle: initial, initialTab }: { bundle: Bundle; in
         </div>
       </header>
 
-      <nav className="tabs" aria-label="Sections">
+      <nav className="tabs" aria-label="Sections" ref={tabsRef}>
+        <span className="tab-mark" style={{ width: mark.w, transform: `translateX(${mark.x}px)` }} />
         {TABS.map(([id, label]) => (
           <button key={id} className={tab === id ? "tab on" : "tab"} onClick={() => setTab(id)} type="button">
             {label}

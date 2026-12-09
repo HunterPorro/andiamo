@@ -46,11 +46,11 @@ import type { Bundle, DepositItem, HeartType, Member, MemberInput, Stopover, Vib
 
 const RoutesMap = dynamic(() => import("./RouteMap").then((m) => m.RoutesMap), {
   ssr: false,
-  loading: () => <div className="map-fallback">Loading the map…</div>,
+  loading: () => <div className="map-fallback skel" role="status">Loading the map…</div>,
 });
 const WorldMap = dynamic(() => import("./RouteMap").then((m) => m.WorldMap), {
   ssr: false,
-  loading: () => <div className="map-fallback">Loading the map…</div>,
+  loading: () => <div className="map-fallback skel" role="status">Loading the map…</div>,
 });
 
 const TIERS: Lodging[] = ["hostel", "budget", "mid", "boutique", "luxury"];

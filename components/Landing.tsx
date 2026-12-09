@@ -15,8 +15,16 @@ const HERO = {
 
 const RoutesMap = dynamic(() => import("./RouteMap").then((m) => m.RoutesMap), {
   ssr: false,
-  loading: () => <div className="map-fallback">Loading the map…</div>,
+  loading: () => <div className="map-fallback skel" role="status">Loading the map…</div>,
 });
+
+const FAQ = [
+  { q: "Is this a booking site?", a: "No. Links open the airline, the train, or the hotel search. Nothing here is a held seat." },
+  { q: "Who can see the answers?", a: "Anyone with the trip link. There is no account. Send it only to the group." },
+  { q: "What if the budgets don’t overlap?", a: "The plan says so, in plain language, and shows a cheaper trip that does fit." },
+  { q: "Where do the numbers come from?", a: "Researched June estimates for one person. Mid-range is the researched total. Other comfort levels scale lodging and food only." },
+  { q: "Can we skip Italy?", a: "Yes. Puerto Rico, the Yucatán, and Portugal are in the compare tab for that argument." },
+];
 
 const STEPS = [
   { n: "01", title: "Start a trip", body: "Name it and send one link. Nobody needs an account." },
@@ -31,6 +39,7 @@ export function Landing() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [routeId, setRouteId] = useState("two-openjaw");
+  const [openFaq, setOpenFaq] = useState(0);
 
   async function start(e: React.FormEvent) {
     e.preventDefault();
@@ -74,6 +83,13 @@ export function Landing() {
           <p className="kicker">Early June 2027 · PHL or NYC</p>
           <h1>The group trip, without the group chat.</h1>
           <p className="lede">Rome to the Amalfi coast, then a Greek island. Or a cheaper week, if the budget says so.</p>
+          <svg className="hero-route" viewBox="0 0 360 72" aria-hidden="true">
+            <path d="M8 52 C 70 52, 90 16, 150 24 S 230 64, 280 30 S 330 12, 352 22" />
+            <circle cx="8" cy="52" r="4" />
+            <circle cx="150" cy="24" r="4" />
+            <circle cx="280" cy="30" r="4" />
+            <circle cx="352" cy="22" r="4" />
+          </svg>
           <form className="land-search" onSubmit={start}>
             <label>
               <em>Trip name</em>
@@ -119,6 +135,14 @@ export function Landing() {
         </div>
       </section>
 
+      <section className="land-section proof">
+        <p className="kicker">Who it’s for</p>
+        <h2>Built for the Villanova class of 2027 trip.</h2>
+        <p>
+          One class, flying from Philadelphia or New York in early June, trying to agree before the group chat does it for them. The five people on the demo are fictional, so you can click around before you send a real link. Nobody has reviewed this, and nobody has been paid to say they love it.
+        </p>
+      </section>
+
       <section className="land-section">
         <h2>Routes people keep coming back to</h2>
         <p className="muted">Prices are researched June estimates for one person at mid-range lodging, before tickets. Not quotes.</p>
@@ -146,6 +170,23 @@ export function Landing() {
         <p className="muted">Tap a route above. Trains, ferries, and the open-jaw flight sit on the real line.</p>
         <div className="mapwrap teaser">
           <RoutesMap activeId={routeId} onSelect={setRouteId} />
+        </div>
+      </section>
+
+      <section className="land-section">
+        <h2>Questions worth asking first</h2>
+        <div className="faq">
+          {FAQ.map((item, index) => {
+            const open = openFaq === index;
+            return (
+              <div key={item.q} className={open ? "faq-item on" : "faq-item"}>
+                <button type="button" aria-expanded={open} onClick={() => setOpenFaq(open ? -1 : index)}>
+                  {item.q}
+                </button>
+                {open && <p>{item.a}</p>}
+              </div>
+            );
+          })}
         </div>
       </section>
 
