@@ -201,7 +201,7 @@ export function Landing() {
 
       <footer className="land-foot">
         <strong>Andiamo</strong>
-        <p>Estimates, not bookings. Prices researched Dec 2026. They change. The sample group is at nova27.</p>
+        <p>Estimates, not bookings. Prices researched Dec 2026. They change. The sample group is at nova27. Affiliate links help fund Andiamo. Airbnb searches are not commissioned.</p>
         <a href="/t/nova27">Open the demo</a>
       </footer>
     </div>

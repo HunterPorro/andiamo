@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { TripStudio } from "@/components/TripStudio";
+import { feePercent } from "@/lib/affiliate";
 import { getBundle } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
@@ -24,9 +25,21 @@ export default async function TripPage({
   searchParams,
 }: {
   params: { code: string };
-  searchParams: { tab?: string };
+  searchParams: { tab?: string; demoPay?: string; pool?: string; member?: string };
 }) {
   const bundle = await getBundle(params.code);
   if (!bundle) notFound();
-  return <TripStudio bundle={bundle} initialTab={searchParams.tab || "group"} />;
+  return (
+    <TripStudio
+      bundle={bundle}
+      initialTab={searchParams.tab || "group"}
+      feePercent={feePercent()}
+      paymentsLive={Boolean(process.env.STRIPE_SECRET_KEY?.trim())}
+      payReturn={{
+        demo: searchParams.demoPay === "1",
+        pool: searchParams.pool,
+        member: searchParams.member,
+      }}
+    />
+  );
 }

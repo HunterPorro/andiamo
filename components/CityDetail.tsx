@@ -5,7 +5,9 @@ import { useEffect, useState } from "react";
 import { GUIDE, type Spot } from "@/lib/guide";
 import { PLACES, type Shot } from "@/lib/places";
 import type { City, Leg } from "@/lib/catalog";
-import { pretty, stayHref } from "@/lib/logic";
+import { pretty } from "@/lib/logic";
+import { outPath } from "@/lib/links";
+import { gemsNear } from "@/lib/recs";
 import type { Heart, Member } from "@/lib/types";
 
 const CityMap = dynamic(() => import("./RouteMap").then((m) => m.CityMap), {
@@ -158,9 +160,25 @@ export function CityDetail({
           ))}
         </div>
         <div className="links">
-          <a href={stayHref("booking", city.name, checkin, checkout)} target="_blank" rel="noreferrer">Booking.com</a>
-          <a href={stayHref("airbnb", city.name, checkin, checkout)} target="_blank" rel="noreferrer">Airbnb</a>
-          <a href={stayHref("hostel", city.name, checkin, checkout)} target="_blank" rel="noreferrer">Hostelworld</a>
+          <a href={outPath({ provider: "booking", city: city.name, checkin, checkout, adults: "4" })} target="_blank" rel="noreferrer">Booking.com</a>
+          <a href={outPath({ provider: "airbnb", city: city.name, checkin, checkout, adults: "4" })} target="_blank" rel="noreferrer">Airbnb</a>
+          <a href={outPath({ provider: "hostel", city: city.name, checkin, checkout, adults: "1" })} target="_blank" rel="noreferrer">Hostelworld</a>
+        </div>
+      </section>
+
+      <section>
+        <p className="kicker">Hidden gems near {city.name}</p>
+        <div className="gem-row">
+          {gemsNear(city.id).map((gem) => (
+            <article className="gem" key={gem.id}>
+              <img src={gem.image} alt={gem.alt} />
+              <div>
+                <h3>{gem.name}</h3>
+                <p>{gem.hours}</p>
+                <p className="fine">{gem.blurb}</p>
+              </div>
+            </article>
+          ))}
         </div>
       </section>
 

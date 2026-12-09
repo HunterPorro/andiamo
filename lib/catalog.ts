@@ -1,4 +1,5 @@
 import type { Range, Vibe } from "./types";
+import { recById } from "./recs";
 
 export type Block = { title: string; detail: string };
 export type Parts = { lodging: Range; food: Range; transport: Range };
@@ -753,7 +754,7 @@ export function activityById(id: string) {
 
 export function heartLabel(type: string, id: string) {
   if (type === "itinerary") return destById(id)?.name || id;
-  if (type === "city") return cityById(id)?.name || id;
+  if (type === "city") return cityById(id)?.name || recById(id)?.name || id;
   const found = activityById(id);
   return found ? `${found.activity.name} · ${found.city.name}` : id;
 }

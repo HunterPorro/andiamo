@@ -46,11 +46,48 @@ export type Check = {
   item: DepositItem;
 };
 
+export type PayMethod = "stripe" | "outside";
+export type ShareStatus = "pending" | "paid";
+export type PoolKind = "flight" | "stay" | "ferry" | "ticket" | "other";
+
+export type PoolShare = {
+  memberId: string;
+  amount: number;
+  status: ShareStatus;
+  method?: PayMethod;
+  paidAt?: string;
+};
+
+export type PoolItem = {
+  id: string;
+  tripId: string;
+  title: string;
+  kind: PoolKind;
+  total: number;
+  due: string;
+  note?: string;
+  link?: string;
+  shares: PoolShare[];
+  createdAt: string;
+};
+
+export type Expense = {
+  id: string;
+  tripId: string;
+  payerId: string;
+  title: string;
+  amount: number;
+  memberIds: string[];
+  createdAt: string;
+};
+
 export type Bundle = {
   trip: Trip;
   members: Member[];
   hearts: Heart[];
   checks: Check[];
+  pools: PoolItem[];
+  expenses: Expense[];
 };
 
 export type MemberInput = {

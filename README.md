@@ -13,6 +13,9 @@ A small web app for planning a post-graduation trip with friends. It is aimed at
 - Italy + Greece has route options, an OpenStreetMap map, trains and ferries with rough times and costs, and things to see, do, and eat. Heart any of them.
 - The plan tab turns the surveys and hearts into one recommended itinerary. Reorder cities, change nights, and the estimate updates. **Ask Grok** proposes a diff you can accept. With no API key, that suggestion is built in. Export an `.ics` file or print the itinerary.
 - The group tab estimates the trip at each comfort tier and keeps a deposit checklist for flights, the first night, and ferries.
+- The wallet tab pools money for flights, stays, ferries, and tickets. Each person pays their share with Stripe Checkout, or the organizer marks a share paid outside the app. A settle-up view covers expenses someone already fronted.
+- Book searches sample or live fares, stay searches, and ticket links. Any result can be added to the wallet.
+- Discover ranks extra places from the survey and the hearts. Ask for something like “somewhere quieter than Mykonos.”
 
 ## Run it
 
@@ -35,6 +38,17 @@ Copy `.env.example` to `.env.local`. Every value is optional.
 | `XAI_MODEL` | Model name. Defaults to `grok-3`. |
 | `SUPABASE_URL` | Project URL. Together with the anon key, stores trips in Supabase. |
 | `SUPABASE_ANON_KEY` | Publishable anon key. Leave both empty to use `data/db.json`. |
+| `STRIPE_SECRET_KEY` | The organizer’s Stripe secret key. Test keys start with `sk_test_`. Checkout charges this account. Leave empty and “Pay my share” records a demo payment with no card. |
+| `STRIPE_WEBHOOK_SECRET` | Signing secret for `POST /api/stripe/webhook`. In test mode, `stripe listen --forward-to localhost:3000/api/stripe/webhook` prints it. The webhook marks a share paid after Checkout completes. |
+| `PLATFORM_FEE_PERCENT` | Optional percent added as its own line on a pooled payment, so the app can earn on money that still settles in the organizer’s account. Default `0`. Capped at 30. |
+| `TRAVELPAYOUTS_TOKEN` | [Aviasales Data API](https://www.travelpayouts.com/developers/api) token. Without it, flight search shows labeled sample fares. |
+| `TRAVELPAYOUTS_MARKER` | Travelpayouts affiliate marker on Skyscanner deep links. |
+| `BOOKING_AID` | Booking.com affiliate `aid` from the [Booking.com affiliate programme](https://www.booking.com/affiliate-program/v2/index.html). |
+| `EXPEDIA_AFFILIATE` | Expedia Group / Vrbo `camref` from their affiliate programme. Used on Expedia and Vrbo searches. |
+| `GYG_PARTNER_ID` | [GetYourGuide partner](https://partner.getyourguide.com/) id on ticket links. |
+| `VIATOR_PID` | [Viator affiliate](https://www.viator.com/affiliates) partner id on ticket links. |
+
+Pooled payments go to the organizer’s Stripe account. Andiamo does not hold a balance, pay hosts, or issue tickets. The organizer books and pays out. Airbnb has no public affiliate programme, so those searches are labeled as not commissioned. Affiliate links that do carry a partner id help fund Andiamo.
 
 ## Deploy
 
@@ -74,7 +88,7 @@ A one-week Italy + Greece estimate at mid-range is about $1,800–$3,000. Portug
 
 ## Photos and booking links
 
-Photos are from Unsplash under the Unsplash License. Booking buttons are real search links (Google Flights, Skyscanner, Booking.com, Hostelworld, Airbnb, Ferryhopper, Trenitalia, Italo, and official attraction sites). They open a search. They do not book anything.
+Photos are from Unsplash under the Unsplash License, plus a few Wikimedia Commons images. Booking buttons open a prefilled search (Google Flights, Skyscanner, Booking.com, Hostelworld, Airbnb, Expedia, Vrbo, GetYourGuide, Viator, Ferryhopper, Trainline, Italo). They do not book anything. Outbound links go through `/api/out`, which adds an affiliate id only when that env var is set.
 
 ## Screenshots
 

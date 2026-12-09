@@ -3,6 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ComparePanel, GroupPanel, PlanPanel, RoutePanel, SurveyPanel } from "./panels";
+import { BookPanel } from "./BookPanel";
+import { DiscoverPanel } from "./DiscoverPanel";
+import { WalletPanel } from "./WalletPanel";
 import { Onboarding } from "./Onboarding";
 import { InviteSheet } from "./InviteSheet";
 import { budgetOverlap, buildPlan, fitAgainst, midpoint, moneyEur, overlapInfo, pretty } from "@/lib/logic";
@@ -14,11 +17,26 @@ const TABS = [
   ["compare", "Compare"],
   ["route", "Routes"],
   ["plan", "Plan"],
+  ["wallet", "Wallet"],
+  ["book", "Book"],
+  ["discover", "Discover"],
 ] as const;
 
 type Tab = (typeof TABS)[number][0];
 
-export function TripStudio({ bundle: initial, initialTab }: { bundle: Bundle; initialTab?: string }) {
+export function TripStudio({
+  bundle: initial,
+  initialTab,
+  feePercent = 0,
+  paymentsLive = false,
+  payReturn,
+}: {
+  bundle: Bundle;
+  initialTab?: string;
+  feePercent?: number;
+  paymentsLive?: boolean;
+  payReturn?: { demo?: boolean; pool?: string; member?: string };
+}) {
   const router = useRouter();
   const [bundle, setBundle] = useState(initial);
   const [tab, setTab] = useState<Tab>(TABS.some((t) => t[0] === initialTab) ? (initialTab as Tab) : "group");
@@ -52,6 +70,26 @@ export function TripStudio({ bundle: initial, initialTab }: { bundle: Bundle; in
   useEffect(() => {
     setHeartTip(localStorage.getItem("andiamo:heart-tip") !== "1");
   }, []);
+
+  useEffect(() => {
+    if (!payReturn?.demo || !payReturn.pool || !payReturn.member) return;
+    let cancel = false;
+    (async () => {
+      const res = await fetch(`/api/trips/${code}/wallet`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "paid", poolId: payReturn.pool, memberId: payReturn.member, method: "stripe" }),
+      });
+      if (cancel || !res.ok) return;
+      setBundle(await res.json());
+      setTab("wallet");
+      setToast("Payment recorded");
+      window.setTimeout(() => setToast(null), 1600);
+    })();
+    return () => {
+      cancel = true;
+    };
+  }, [code, payReturn?.demo, payReturn?.member, payReturn?.pool]);
 
   useEffect(() => {
     const id = localStorage.getItem(`andiamo:${code}`);
@@ -234,7 +272,15 @@ export function TripStudio({ bundle: initial, initialTab }: { bundle: Bundle; in
         {tab === "compare" && <ComparePanel bundle={bundle} me={me} onHeart={onHeart} />}
         {tab === "route" && <RoutePanel bundle={bundle} me={me} onHeart={onHeart} />}
         {tab === "plan" && <PlanPanel bundle={bundle} />}
+        {tab === "wallet" && (
+          <WalletPanel bundle={bundle} me={me} feePercent={feePercent} paymentsLive={paymentsLive} onChange={setBundle} />
+        )}
+        {tab === "book" && <BookPanel bundle={bundle} onAdded={setBundle} />}
+        {tab === "discover" && <DiscoverPanel bundle={bundle} onHeart={onHeart} />}
       </div>
+      <footer className="app-foot">
+        <p>Affiliate links help fund Andiamo. Airbnb searches are not commissioned. Pooled payments collect to the organizer’s Stripe account. The organizer books and pays hosts.</p>
+      </footer>
       {toast && <div className="toast">{toast}</div>}
       {inviteOpen && (
         <InviteSheet url={`${window.location.origin}/t/${code}`} tripName={bundle.trip.name} onClose={() => setInviteOpen(false)} />
@@ -297,6 +343,29 @@ function DockIcon({ id }: { id: Tab }) {
       <svg {...props}>
         <path d="M12 21s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10z" />
         <circle cx="12" cy="11" r="2" />
+      </svg>
+    );
+  }
+  if (id === "wallet") {
+    return (
+      <svg {...props}>
+        <rect x="3" y="6" width="18" height="13" rx="2" />
+        <path d="M3 10h18M16 15h2" />
+      </svg>
+    );
+  }
+  if (id === "book") {
+    return (
+      <svg {...props}>
+        <path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4" />
+      </svg>
+    );
+  }
+  if (id === "discover") {
+    return (
+      <svg {...props}>
+        <circle cx="11" cy="11" r="6" />
+        <path d="M20 20l-3.5-3.5" />
       </svg>
     );
   }

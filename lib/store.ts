@@ -1,8 +1,9 @@
 import fs from "fs";
 import path from "path";
-import type { Bundle, Check, DepositItem, Heart, HeartType, Member, MemberInput, Trip } from "./types";
+import type { Bundle, Check, DepositItem, Expense, Heart, HeartType, Member, MemberInput, PayMethod, PoolItem, Trip } from "./types";
+import { demoExpenses, demoPools } from "./wallet";
 
-type DB = { trips: Trip[]; members: Member[]; hearts: Heart[]; checks?: Check[] };
+type DB = { trips: Trip[]; members: Member[]; hearts: Heart[]; checks?: Check[]; pools?: PoolItem[]; expenses?: Expense[] };
 
 const DEPOSITS: DepositItem[] = ["flights", "first-night", "ferries"];
 
@@ -122,6 +123,8 @@ function withDemo(db: DB): DB {
     members: [...s.members, ...db.members],
     hearts: [...s.hearts, ...db.hearts],
     checks: [...(s.checks || []), ...(db.checks || [])],
+    pools: [...(s.pools || []), ...(db.pools || [])],
+    expenses: [...(s.expenses || []), ...(db.expenses || [])],
   };
 }
 
@@ -214,11 +217,32 @@ function bundleOf(db: DB, code: string): Bundle | null {
     members: db.members.filter((mem) => mem.tripId === trip.id),
     hearts: db.hearts.filter((heart) => heart.tripId === trip.id),
     checks: (db.checks || []).filter((check) => check.tripId === trip.id),
+    pools: (db.pools || []).filter((pool) => pool.tripId === trip.id),
+    expenses: (db.expenses || []).filter((expense) => expense.tripId === trip.id),
   };
+}
+
+function ensureDemoWallet(db: DB, trip: Trip) {
+  if (!trip.demo) return;
+  db.pools = db.pools || [];
+  db.expenses = db.expenses || [];
+  if (!db.pools.some((pool) => pool.tripId === trip.id)) db.pools.push(...demoPools(trip.id));
+  if (!db.expenses.some((expense) => expense.tripId === trip.id)) db.expenses.push(...demoExpenses(trip.id));
 }
 
 export function getBundle(code: string): Promise<Bundle | null> {
   return readDb().then((db) => bundleOf(db, code));
+}
+
+export function ensureWallet(code: string): Promise<Bundle | null> {
+  return locked(async () => {
+    const db = await readDb();
+    const trip = db.trips.find((t) => t.code === code);
+    if (!trip) return null;
+    ensureDemoWallet(db, trip);
+    await writeDb(db);
+    return bundleOf(db, code);
+  });
 }
 
 export function createTrip(name: string): Promise<Trip> {
@@ -338,5 +362,94 @@ export function toggleCheck(code: string, memberId: string, item: string): Promi
     else db.checks.push({ id: crypto.randomUUID(), tripId: trip.id, memberId, item: deposit });
     await writeDb(db);
     return bundleOf(db, code);
+  });
+}
+
+export function addPool(code: string, input: Omit<PoolItem, "id" | "tripId" | "createdAt" | "shares"> & { shares?: PoolItem["shares"] }): Promise<Bundle | null> {
+  return locked(async () => {
+    const db = await readDb();
+    const trip = db.trips.find((t) => t.code === code);
+    if (!trip) return null;
+    const members = db.members.filter((mem) => mem.tripId === trip.id);
+    if (!members.length) return null;
+    ensureDemoWallet(db, trip);
+    db.pools = db.pools || [];
+    const total = Math.max(1, Math.round(Number(input.total) || 0));
+    const shares = input.shares?.length
+      ? input.shares.map((share) => ({
+          memberId: share.memberId,
+          amount: Math.max(0, Math.round(Number(share.amount) || 0)),
+          status: "pending" as const,
+        }))
+      : equalShares(members.map((mem) => mem.id), total);
+    db.pools.push({
+      id: crypto.randomUUID(),
+      tripId: trip.id,
+      title: String(input.title || "Pool item").slice(0, 80),
+      kind: input.kind || "other",
+      total,
+      due: String(input.due || "2027-04-01").slice(0, 10),
+      note: input.note ? String(input.note).slice(0, 180) : undefined,
+      link: input.link ? String(input.link).slice(0, 400) : undefined,
+      shares,
+      createdAt: new Date().toISOString(),
+    });
+    await writeDb(db);
+    return bundleOf(db, code);
+  });
+}
+
+export function addExpense(code: string, input: { payerId: string; title: string; amount: number; memberIds?: string[] }): Promise<Bundle | null> {
+  return locked(async () => {
+    const db = await readDb();
+    const trip = db.trips.find((t) => t.code === code);
+    if (!trip) return null;
+    const members = db.members.filter((mem) => mem.tripId === trip.id);
+    const payer = members.find((mem) => mem.id === input.payerId);
+    if (!payer) return null;
+    ensureDemoWallet(db, trip);
+    db.expenses = db.expenses || [];
+    const memberIds = (input.memberIds?.length ? input.memberIds : members.map((mem) => mem.id)).filter((id) =>
+      members.some((mem) => mem.id === id),
+    );
+    db.expenses.push({
+      id: crypto.randomUUID(),
+      tripId: trip.id,
+      payerId: payer.id,
+      title: String(input.title || "Expense").slice(0, 80),
+      amount: Math.max(1, Math.round(Number(input.amount) || 0)),
+      memberIds,
+      createdAt: new Date().toISOString(),
+    });
+    await writeDb(db);
+    return bundleOf(db, code);
+  });
+}
+
+export function markShare(code: string, poolId: string, memberId: string, method: PayMethod): Promise<Bundle | null> {
+  return locked(async () => {
+    const db = await readDb();
+    const trip = db.trips.find((t) => t.code === code);
+    if (!trip) return null;
+    ensureDemoWallet(db, trip);
+    const pool = (db.pools || []).find((item) => item.id === poolId && item.tripId === trip.id);
+    const share = pool?.shares.find((row) => row.memberId === memberId);
+    if (!pool || !share) return null;
+    share.status = "paid";
+    share.method = method;
+    share.paidAt = new Date().toISOString();
+    await writeDb(db);
+    return bundleOf(db, code);
+  });
+}
+
+function equalShares(memberIds: string[], total: number): PoolItem["shares"] {
+  const n = memberIds.length || 1;
+  const base = Math.floor(total / n);
+  let drift = total - base * n;
+  return memberIds.map((memberId) => {
+    const extra = drift > 0 ? 1 : 0;
+    drift -= extra;
+    return { memberId, amount: base + extra, status: "pending" as const };
   });
 }
