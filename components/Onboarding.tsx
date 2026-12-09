@@ -112,7 +112,8 @@ export function Onboarding({
   const canNext = step !== 0 || form.name.trim().length > 0;
 
   return (
-    <div className="onboard">
+    <div className="sheet-scrim onboard-scrim">
+    <div className="onboard" role="dialog" aria-modal="true" aria-label="Trip survey">
       <header className="onboard-top">
         <button type="button" className="textbtn" onClick={() => (step === 0 ? onLater() : go(step - 1))} disabled={saving}>
           {step === 0 ? "Not now" : "Back"}
@@ -300,6 +301,7 @@ export function Onboarding({
           </button>
         )}
       </footer>
+    </div>
     </div>
   );
 }

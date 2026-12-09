@@ -412,6 +412,157 @@ function emptyPlan() {
 
 export type BuiltPlan = ReturnType<typeof buildPlan>;
 
+export type PlanStop = {
+  key: string;
+  cityId: string | null;
+  name: string;
+  nights: number;
+  detail: string;
+};
+
+export type ItineraryDay = { date: string; day: string; title: string; detail: string };
+
+export function initialStops(plan: BuiltPlan): PlanStop[] {
+  if (plan.routeId) {
+    const route = routeById(plan.routeId);
+    if (!route) return [];
+    return route.stops.map((stop) => {
+      const city = cityById(stop.cityId)!;
+      return { key: stop.cityId, cityId: stop.cityId, name: city.name, nights: stop.nights, detail: city.blurb };
+    });
+  }
+  const dest = plan.winnerId ? destById(plan.winnerId) : null;
+  if (!dest) return [];
+  const blocks = plan.weeks === 2 ? dest.blocks2 : dest.blocks1;
+  const each = Math.max(1, Math.round((plan.weeks === 2 ? 14 : 7) / Math.max(1, blocks.length)));
+  return blocks.map((block, index) => ({
+    key: `block-${index}`,
+    cityId: null,
+    name: block.title,
+    nights: each,
+    detail: block.detail,
+  }));
+}
+
+export function adjustCost(base: Cost, nightRatio: number, cityRatio: number): Cost {
+  const stay = Number.isFinite(nightRatio) && nightRatio > 0 ? nightRatio : 1;
+  const move = Number.isFinite(cityRatio) && cityRatio > 0 ? cityRatio : 1;
+  const lodging = scaleRange(base.lodging, stay);
+  const food = scaleRange(base.food, stay);
+  const transport = scaleRange(base.transport, move);
+  const extra = base.stopover;
+  return {
+    ...base,
+    lodging,
+    food,
+    transport,
+    official: stay === 1 && move === 1 && base.official,
+    total: {
+      lo: r10(base.flights.lo + lodging.lo + food.lo + transport.lo + (extra?.lo || 0)),
+      hi: r10(base.flights.hi + lodging.hi + food.hi + transport.hi + (extra?.hi || 0)),
+    },
+  };
+}
+
+export function daysFromStops(
+  stops: PlanStop[],
+  start: string,
+  hearts: Heart[],
+  members: Member[],
+  homeNote: string,
+): ItineraryDay[] {
+  const days: ItineraryDay[] = [];
+  let date = start;
+  let n = 1;
+  stops.forEach((stop, index) => {
+    const city = stop.cityId ? cityById(stop.cityId) : null;
+    const prev = index > 0 ? stops[index - 1] : null;
+    const leg = city && prev?.cityId ? legBetween(prev.cityId, city.id) : null;
+    for (let night = 0; night < stop.nights; night += 1) {
+      const act = city ? city.activities[night % city.activities.length] : null;
+      const hearted = hearts.filter((h) => (act && h.targetId === act.id) || (night === 0 && h.targetId === stop.cityId));
+      const who = namesOf(members.filter((m) => hearted.some((h) => h.memberId === m.id)));
+      const bits: string[] = [];
+      if (night === 0 && leg) bits.push(`${leg.mode}: ${leg.time}. About ${leg.cost} per person. ${leg.tip}`);
+      else if (night === 0 && city) bits.push(`Arrive in ${city.name}. ${city.blurb}`);
+      else if (night === 0) bits.push(stop.detail);
+      if (act) bits.push(`${act.name}. ${act.note}`);
+      else if (night > 0) bits.push(stop.detail);
+      if (who) bits.push(`Hearted by ${who}.`);
+      days.push({
+        date,
+        day: `Day ${n} · ${pretty(date)}`,
+        title: night === 0 ? stop.name : `${stop.name}, continued`,
+        detail: bits.join(" "),
+      });
+      date = addDays(date, 1);
+      n += 1;
+    }
+  });
+  if (stops.length) {
+    days.push({
+      date,
+      day: `Day ${n} · ${pretty(date)}`,
+      title: "Fly home",
+      detail: homeNote,
+    });
+  }
+  return days;
+}
+
+export function suggestEdit(stops: PlanStop[]): { summary: string; stops: PlanStop[] } {
+  const next = stops.map((stop) => ({ ...stop }));
+  const pricey = next.find((stop) => stop.cityId === "santorini" || stop.cityId === "mykonos");
+  if (pricey && pricey.nights > 1) {
+    pricey.nights -= 1;
+    const cheaper = next.find((stop) => stop.cityId === "naxos" || stop.cityId === "paros" || stop.cityId === "athens");
+    if (cheaper) cheaper.nights += 1;
+    const landing = cheaper ? ` and give it to ${cheaper.name}` : "";
+    return {
+      summary: `Take one night off ${pricey.name}${landing}. June beds there are the line that pushes a shared ceiling.`,
+      stops: next,
+    };
+  }
+  const longest = [...next].sort((a, b) => b.nights - a.nights)[0];
+  const shortest = [...next].sort((a, b) => a.nights - b.nights)[0];
+  if (longest && shortest && longest.key !== shortest.key && longest.nights > shortest.nights) {
+    const long = next.find((stop) => stop.key === longest.key)!;
+    const short = next.find((stop) => stop.key === shortest.key)!;
+    long.nights -= 1;
+    short.nights += 1;
+    return {
+      summary: `Give ${short.name} a night from ${long.name}. Same trip, less rushing the short stop.`,
+      stops: next,
+    };
+  }
+  if (next.length > 2) {
+    const moved = next[next.length - 1];
+    const reordered = [next[0], moved, ...next.slice(1, -1)];
+    return {
+      summary: `Put ${moved.name} earlier so the long transfer is not on the last full day.`,
+      stops: reordered,
+    };
+  }
+  return { summary: "The shape already matches the surveys. Keep it.", stops: next };
+}
+
+export function buildIcs(title: string, events: { date: string; title: string; detail: string }[]) {
+  const esc = (value: string) => value.replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/,/g, "\\,").replace(/;/g, "\\;");
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Andiamo//EN", "CALSCALE:GREGORIAN", `X-WR-CALNAME:${esc(title)}`];
+  events.forEach((event, index) => {
+    const stamp = event.date.replace(/-/g, "");
+    lines.push("BEGIN:VEVENT");
+    lines.push(`UID:andiamo-${stamp}-${index}@andiamo`);
+    lines.push(`DTSTAMP:${stamp}T120000Z`);
+    lines.push(`DTSTART;VALUE=DATE:${stamp}`);
+    lines.push(`SUMMARY:${esc(event.title)}`);
+    lines.push(`DESCRIPTION:${esc(event.detail)}`);
+    lines.push("END:VEVENT");
+  });
+  lines.push("END:VCALENDAR");
+  return lines.join("\r\n");
+}
+
 export function planPrompt(plan: BuiltPlan, members: Member[], hearts: Heart[]) {
   const people = members.map((m) => ({
     name: m.name,

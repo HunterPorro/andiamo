@@ -37,10 +37,20 @@ export type Heart = {
   targetId: string;
 };
 
+export type DepositItem = "flights" | "first-night" | "ferries";
+
+export type Check = {
+  id: string;
+  tripId: string;
+  memberId: string;
+  item: DepositItem;
+};
+
 export type Bundle = {
   trip: Trip;
   members: Member[];
   hearts: Heart[];
+  checks: Check[];
 };
 
 export type MemberInput = {

@@ -1,8 +1,10 @@
 import fs from "fs";
 import path from "path";
-import type { Bundle, Heart, HeartType, Member, MemberInput, Trip } from "./types";
+import type { Bundle, Check, DepositItem, Heart, HeartType, Member, MemberInput, Trip } from "./types";
 
-type DB = { trips: Trip[]; members: Member[]; hearts: Heart[] };
+type DB = { trips: Trip[]; members: Member[]; hearts: Heart[]; checks?: Check[] };
+
+const DEPOSITS: DepositItem[] = ["flights", "first-night", "ferries"];
 
 const file = path.join(process.cwd(), "data", "db.json");
 
@@ -42,7 +44,7 @@ function seed(): DB {
     h("h14", tripId, "sam", "itinerary", "colombia"),
     h("h15", tripId, "sam", "activity", "rome-colosseum"),
   ];
-  return { trips: [trip], members, hearts };
+  return { trips: [trip], members, hearts, checks: [] };
 }
 
 function m(
@@ -119,6 +121,7 @@ function withDemo(db: DB): DB {
     trips: [...s.trips, ...db.trips],
     members: [...s.members, ...db.members],
     hearts: [...s.hearts, ...db.hearts],
+    checks: [...(s.checks || []), ...(db.checks || [])],
   };
 }
 
@@ -210,6 +213,7 @@ function bundleOf(db: DB, code: string): Bundle | null {
     trip,
     members: db.members.filter((mem) => mem.tripId === trip.id),
     hearts: db.hearts.filter((heart) => heart.tripId === trip.id),
+    checks: (db.checks || []).filter((check) => check.tripId === trip.id),
   };
 }
 
@@ -314,6 +318,24 @@ export function toggleHeart(
         targetId: String(targetId).slice(0, 80),
       });
     }
+  await writeDb(db);
+  return bundleOf(db, code);
+  });
+}
+
+export function toggleCheck(code: string, memberId: string, item: string): Promise<Bundle | null> {
+  return locked(async () => {
+    const db = await readDb();
+    db.checks = db.checks || [];
+    const trip = db.trips.find((t) => t.code === code);
+    if (!trip) return null;
+    const member = db.members.find((mem) => mem.id === memberId && mem.tripId === trip.id);
+    if (!member) return null;
+    if (!DEPOSITS.includes(item as DepositItem)) return null;
+    const deposit = item as DepositItem;
+    const idx = db.checks.findIndex((check) => check.tripId === trip.id && check.memberId === memberId && check.item === deposit);
+    if (idx >= 0) db.checks.splice(idx, 1);
+    else db.checks.push({ id: crypto.randomUUID(), tripId: trip.id, memberId, item: deposit });
     await writeDb(db);
     return bundleOf(db, code);
   });

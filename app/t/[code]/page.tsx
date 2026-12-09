@@ -1,9 +1,23 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { TripStudio } from "@/components/TripStudio";
 import { getBundle } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
+
+export async function generateMetadata({ params }: { params: { code: string } }): Promise<Metadata> {
+  const bundle = await getBundle(params.code);
+  if (!bundle) return { title: "Trip not found · Andiamo" };
+  const title = `${bundle.trip.name} · Andiamo`;
+  const description = `Join ${bundle.trip.name}. ${bundle.members.length} ${bundle.members.length === 1 ? "person" : "people"} planning early June 2027.`;
+  return {
+    title,
+    description,
+    openGraph: { title, description, type: "website" },
+    twitter: { card: "summary_large_image", title, description },
+  };
+}
 
 export default async function TripPage({
   params,

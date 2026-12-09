@@ -4,8 +4,9 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ComparePanel, GroupPanel, PlanPanel, RoutePanel, SurveyPanel } from "./panels";
 import { Onboarding } from "./Onboarding";
+import { InviteSheet } from "./InviteSheet";
 import { budgetOverlap, money, overlapInfo, pretty } from "@/lib/logic";
-import type { Bundle, HeartType, Member, MemberInput } from "@/lib/types";
+import type { Bundle, DepositItem, HeartType, Member, MemberInput } from "@/lib/types";
 
 const TABS = [
   ["group", "Group"],
@@ -27,7 +28,7 @@ export function TripStudio({ bundle: initial, initialTab }: { bundle: Bundle; in
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [tripName, setTripName] = useState("June 2027");
-  const [copied, setCopied] = useState(false);
+  const [inviteOpen, setInviteOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const code = bundle.trip.code;
 
@@ -100,15 +101,13 @@ export function TripStudio({ bundle: initial, initialTab }: { bundle: Bundle; in
     if (res.ok) router.push(`/t/${trip.code}`);
   }
 
-  async function copyLink() {
-    const url = `${window.location.origin}/t/${code}`;
-    await navigator.clipboard.writeText(url);
-    setCopied(true);
-    setToast("Invite link copied");
-    setTimeout(() => {
-      setCopied(false);
-      setToast(null);
-    }, 1500);
+  async function onCheck(memberId: string, item: DepositItem) {
+    const res = await fetch(`/api/trips/${code}/checks`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ memberId, item }),
+    });
+    if (res.ok) setBundle(await res.json());
   }
 
   const overlap = overlapInfo(bundle.members);
@@ -141,8 +140,8 @@ export function TripStudio({ bundle: initial, initialTab }: { bundle: Bundle; in
           </span>
         </div>
         <div className="top-actions">
-          <button className="btn" type="button" onClick={copyLink}>
-            {copied ? "Copied" : "Invite"}
+          <button className="btn" type="button" onClick={() => setInviteOpen(true)}>
+            Invite
           </button>
           <form onSubmit={createTrip} className="inline">
             <input aria-label="New trip name" value={tripName} onChange={(e) => setTripName(e.target.value)} />
@@ -163,13 +162,16 @@ export function TripStudio({ bundle: initial, initialTab }: { bundle: Bundle; in
       {error && !showOnboard && <p className="err">{error}</p>}
 
       <div className="panel-in" key={tab}>
-        {tab === "group" && <GroupPanel bundle={bundle} onHeart={onHeart} me={me} />}
+        {tab === "group" && <GroupPanel bundle={bundle} onHeart={onHeart} onCheck={onCheck} me={me} />}
         {tab === "survey" && <SurveyPanel me={me} saving={saving} onSave={onSave} />}
         {tab === "compare" && <ComparePanel bundle={bundle} me={me} onHeart={onHeart} />}
         {tab === "route" && <RoutePanel bundle={bundle} me={me} onHeart={onHeart} />}
         {tab === "plan" && <PlanPanel bundle={bundle} />}
       </div>
       {toast && <div className="toast">{toast}</div>}
+      {inviteOpen && (
+        <InviteSheet url={`${window.location.origin}/t/${code}`} tripName={bundle.trip.name} onClose={() => setInviteOpen(false)} />
+      )}
 
       <nav className="dock" aria-label="Sections">
         {TABS.map(([id, label]) => (

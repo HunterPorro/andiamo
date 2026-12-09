@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { CityDetail } from "./CityDetail";
 import { CountRange } from "./CountUp";
@@ -21,11 +22,15 @@ import {
 import type { Lodging } from "@/lib/types";
 import {
   addDays,
+  adjustCost,
   budgetOverlap,
+  buildIcs,
   buildPlan,
+  daysFromStops,
   eachDate,
   flightHref,
   heartNames,
+  initialStops,
   money,
   moneyRange,
   overlapInfo,
@@ -35,8 +40,9 @@ import {
   stayHref,
   stopoverNote,
   vibeCounts,
+  type PlanStop,
 } from "@/lib/logic";
-import type { Bundle, HeartType, Member, MemberInput, Stopover, Vibe } from "@/lib/types";
+import type { Bundle, DepositItem, HeartType, Member, MemberInput, Stopover, Vibe } from "@/lib/types";
 
 const RoutesMap = dynamic(() => import("./RouteMap").then((m) => m.RoutesMap), {
   ssr: false,
@@ -56,10 +62,10 @@ const ROUTE_COLORS: Record<string, string> = {
 };
 const VIBES = Object.keys(VIBE_LABEL) as Vibe[];
 
-function Photo({ src, label }: { src: string; label?: string }) {
+function Photo({ src, label, alt }: { src: string; label?: string; alt: string }) {
   return (
     <div className="photo">
-      <img src={src} alt="" onError={(e) => ((e.target as HTMLImageElement).style.display = "none")} />
+      <img src={src} alt={alt} width={1200} height={800} onError={(e) => ((e.target as HTMLImageElement).style.display = "none")} />
       {label && <span>{label}</span>}
     </div>
   );
@@ -106,14 +112,22 @@ function HeartButton({
   );
 }
 
+const DEPOSITS: { id: DepositItem; label: string }[] = [
+  { id: "flights", label: "Flights" },
+  { id: "first-night", label: "First night" },
+  { id: "ferries", label: "Ferries" },
+];
+
 export function GroupPanel({
   bundle,
   me,
   onHeart,
+  onCheck,
 }: {
   bundle: Bundle;
   me: Member | null;
   onHeart: (type: HeartType, id: string) => void;
+  onCheck: (memberId: string, item: DepositItem) => void;
 }) {
   const { members, hearts } = bundle;
   const overlap = overlapInfo(members);
@@ -126,11 +140,12 @@ export function GroupPanel({
   return (
     <div className="stack">
       <section className="mast">
-        <img
+        <Image
           src={DEST_SHOTS["italy-greece"].src}
           alt={DEST_SHOTS["italy-greece"].alt}
-          width={1200}
-          height={800}
+          fill
+          priority
+          sizes="(max-width: 860px) 100vw, 1120px"
         />
         <div className="mast-copy">
           <p className="kicker">{bundle.trip.demo ? "Five friends, one ceiling" : bundle.trip.name}</p>
@@ -246,6 +261,65 @@ export function GroupPanel({
             </div>
             <p className="muted">{budget?.ok ? `The shared budget is ${money(budget.floor)}–${money(budget.ceiling)}.` : "Budgets don’t overlap yet."}</p>
           </section>
+
+          {plan.winnerId && plan.cost && (
+            <section className="card">
+              <h2>What each person is looking at</h2>
+              <p className="muted">
+                Same trip, different beds. Mid-range is the researched total. Other tiers scale lodging and food only. Still an estimate.
+              </p>
+              <div className="tier-table">
+                {TIERS.map((tier) => {
+                  const cost = quote(plan.winnerId, plan.weeks, tier, "none");
+                  const people = members.filter((m) => m.lodging === tier);
+                  return (
+                    <div key={tier} className={tier === plan.lodging ? "tier-row on" : "tier-row"}>
+                      <strong>{TIER_LABEL[tier]}</strong>
+                      <span>{moneyRange(cost.total)}</span>
+                      <em>{people.length ? people.map((m) => m.name.split(" ")[0]).join(", ") : "—"}</em>
+                    </div>
+                  );
+                })}
+              </div>
+              <h3>Deposits</h3>
+              <p className="muted">
+                Flights {moneyRange(plan.cost.flights)}. First night about{" "}
+                {moneyRange({
+                  lo: Math.max(20, Math.round(plan.cost.lodging.lo / (plan.weeks === 1 ? 7 : 14))),
+                  hi: Math.max(40, Math.round(plan.cost.lodging.hi / (plan.weeks === 1 ? 7 : 14))),
+                })}
+                . {plan.winnerId === "italy-greece" ? "Greek ferries about $40–$120." : `Getting around ${moneyRange(plan.cost.transport)}.`}
+              </p>
+              <div className="checks" role="group" aria-label="Who has booked">
+                <div className="check-head">
+                  <span>Who</span>
+                  {DEPOSITS.map((item) => (
+                    <span key={item.id}>{item.label}</span>
+                  ))}
+                </div>
+                {members.map((member) => (
+                  <div className="check-row" key={member.id}>
+                    <strong>{member.name.split(" ")[0]}</strong>
+                    {DEPOSITS.map((item) => {
+                      const on = bundle.checks.some((check) => check.memberId === member.id && check.item === item.id);
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          className={on ? "check on" : "check"}
+                          aria-pressed={on}
+                          aria-label={`${member.name.split(" ")[0]} ${on ? "booked" : "has not booked"} ${item.label}`}
+                          onClick={() => onCheck(member.id, item.id)}
+                        >
+                          {on ? "Booked" : "Open"}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
 
           <section className="card">
             <h2>Hearts</h2>
@@ -589,7 +663,7 @@ export function ComparePanel({
       </div>
       <div className="compare">
         <article className="card">
-          <Photo src={DEST_SHOTS[current.d.id]?.src || current.d.image} label={current.d.badge} />
+          <Photo src={DEST_SHOTS[current.d.id]?.src || current.d.image} alt={DEST_SHOTS[current.d.id]?.alt || current.d.name} label={current.d.badge} />
           <div className="kicker">Estimate · {weeks === 1 ? "1 week" : "2 weeks"} · {TIER_LABEL[lodging]}</div>
           <h2>{current.d.name}</h2>
           <div className="price">
@@ -770,7 +844,7 @@ export function RoutePanel({
           const city = cityById(stay.cityId)!;
           return (
             <button key={stay.cityId} type="button" className={stay.cityId === focusId ? "on" : ""} onClick={() => setFocus(stay.cityId)}>
-              <img src={city.image} alt="" />
+              <img src={city.image} alt={city.name} width={296} height={168} />
               <span>
                 {city.name}
                 <br />
@@ -900,24 +974,81 @@ function BudgetMeter({ planLo, planHi, members }: { planLo: number; planHi: numb
 }
 
 export function PlanPanel({ bundle }: { bundle: Bundle }) {
-  const plan = buildPlan(bundle.members, bundle.hearts);
+  const plan = useMemo(() => buildPlan(bundle.members, bundle.hearts), [bundle.members, bundle.hearts]);
   const winner = destById(plan.winnerId);
   const alt = plan.alternativeId ? destById(plan.alternativeId) : null;
-  const [ai, setAi] = useState<string | null>(null);
-  const [warning, setWarning] = useState<string | null>(null);
+  const baseStops = useMemo(() => initialStops(plan), [plan]);
+  const [stops, setStops] = useState<PlanStop[]>(baseStops);
+  const [dragKey, setDragKey] = useState<string | null>(null);
+  const [suggestion, setSuggestion] = useState<{ source: string; summary: string; stops: PlanStop[]; note?: string } | null>(null);
   const [loading, setLoading] = useState(false);
+  const sig = `${plan.winnerId}|${plan.routeId}|${plan.start}|${plan.weeks}`;
+
+  useEffect(() => {
+    setStops(initialStops(plan));
+    setSuggestion(null);
+  }, [sig, plan]);
+
+  const baseNights = Math.max(1, baseStops.reduce((sum, stop) => sum + stop.nights, 0));
+  const nights = Math.max(1, stops.reduce((sum, stop) => sum + stop.nights, 0));
+  const cost = plan.cost ? adjustCost(plan.cost, nights / baseNights, Math.max(1, stops.length) / Math.max(1, baseStops.length)) : null;
+  const end = addDays(plan.start, nights);
+  const home = plan.routeId ? routeById(plan.routeId)?.openJaw || "Search JFK, EWR, and PHL." : "Search JFK, EWR, and PHL. NYC has been the cheaper sample.";
+  const days = daysFromStops(stops, plan.start, bundle.hearts, bundle.members, `${home} Search JFK, EWR, and PHL.`);
+
+  function move(index: number, dir: -1 | 1) {
+    setStops((prev) => {
+      const next = [...prev];
+      const target = index + dir;
+      if (target < 0 || target >= next.length) return prev;
+      const [row] = next.splice(index, 1);
+      next.splice(target, 0, row);
+      return next;
+    });
+  }
+
+  function dropOn(key: string) {
+    if (!dragKey || dragKey === key) return;
+    setStops((prev) => {
+      const next = [...prev];
+      const from = next.findIndex((stop) => stop.key === dragKey);
+      const to = next.findIndex((stop) => stop.key === key);
+      if (from < 0 || to < 0) return prev;
+      const [row] = next.splice(from, 1);
+      next.splice(to, 0, row);
+      return next;
+    });
+    setDragKey(null);
+  }
+
+  function setNights(key: string, nightsNext: number) {
+    setStops((prev) => prev.map((stop) => (stop.key === key ? { ...stop, nights: Math.max(1, Math.min(6, nightsNext)) } : stop)));
+  }
 
   async function ask() {
     setLoading(true);
-    setWarning(null);
-    const res = await fetch(`/api/trips/${bundle.trip.code}/plan`, { method: "POST" });
+    const res = await fetch(`/api/trips/${bundle.trip.code}/plan`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ stops }),
+    });
     const json = await res.json();
     setLoading(false);
-    if (json.narrative) setAi(json.narrative);
-    else setWarning(json.warning || json.error || "No AI note came back.");
+    if (json.stops) setSuggestion({ source: json.source, summary: json.summary, stops: json.stops, note: json.note });
   }
 
-  if (!winner || !plan.cost) {
+  function downloadIcs() {
+    const ics = buildIcs(bundle.trip.name, days);
+    const blob = new Blob([ics], { type: "text/calendar" });
+    const href = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = href;
+    link.download = `${bundle.trip.code}.ics`;
+    link.click();
+    URL.revokeObjectURL(href);
+  }
+
+  if (!winner || !plan.cost || !cost) {
     return (
       <div className="card">
         <h2>The plan waits on the survey</h2>
@@ -926,73 +1057,179 @@ export function PlanPanel({ bundle }: { bundle: Bundle }) {
     );
   }
 
+  const suggestedCost = suggestion
+    ? adjustCost(plan.cost, Math.max(1, suggestion.stops.reduce((sum, stop) => sum + stop.nights, 0)) / baseNights, Math.max(1, suggestion.stops.length) / Math.max(1, baseStops.length))
+    : null;
+  const diff = suggestion ? planDiff(stops, suggestion.stops) : [];
+
   return (
     <div className="stack">
-      <section className="card">
-        <img
-          src={DEST_SHOTS[winner.id]?.src || winner.image}
-          alt={DEST_SHOTS[winner.id]?.alt || winner.name}
-          style={{ width: "100%", height: 360, objectFit: "cover", display: "block" }}
-        />
-        <p className="caption">{DEST_SHOTS[winner.id]?.credit}</p>
+      <section className="card no-print">
+        <div className="plan-hero">
+          <Image
+            src={DEST_SHOTS[winner.id]?.src || winner.image}
+            alt={DEST_SHOTS[winner.id]?.alt || winner.name}
+            fill
+            sizes="(max-width: 860px) 100vw, 1120px"
+          />
+        </div>
+        <p className="caption dark">{DEST_SHOTS[winner.id]?.credit}</p>
         <div className="kicker">Built from the surveys and hearts · estimate</div>
         <h2>{winner.name}</h2>
-        <div className="price">
-          <CountRange lo={plan.cost.total.lo} hi={plan.cost.total.hi} />
+        <div className="price" aria-live="polite">
+          <CountRange lo={cost.total.lo} hi={cost.total.hi} />
         </div>
-        <BudgetMeter planLo={plan.cost.total.lo} planHi={plan.cost.total.hi} members={bundle.members} />
+        <BudgetMeter planLo={cost.total.lo} planHi={cost.total.hi} members={bundle.members} />
         <p className="muted">
-          {plan.weeks === 1 ? "One week" : "Two weeks"}, {TIER_LABEL[plan.lodging].toLowerCase()} lodging, {pretty(plan.start)} to {pretty(plan.end)}. Per person. Not a quote.
+          {nights} nights, {TIER_LABEL[plan.lodging].toLowerCase()} lodging, {pretty(plan.start)} to {pretty(end)}. Per person.{" "}
+          {cost.official ? "Researched total." : "Scaled from the researched week as the nights change."} Not a quote.
         </p>
         {plan.why.map((line) => (
           <p key={line}>{line}</p>
         ))}
-        {plan.routeId && <p>Route used: {routeById(plan.routeId)?.name}.</p>}
       </section>
       {plan.conflicts.map((c) => (
-        <div key={c} className="callout warn">
+        <div key={c} className="callout warn no-print">
           {c}
         </div>
       ))}
       {alt && (
-        <div className="callout ok">
+        <div className="callout ok no-print">
           <strong>If nobody stretches: {alt.name}.</strong> {plan.alternativeWhy}
         </div>
       )}
+      <section className="card no-print">
+        <h2>Cities</h2>
+        <p className="muted">Drag a city, or use the buttons. Nights update the estimate above.</p>
+        <div className="stop-list" role="list">
+          {stops.map((stop, index) => (
+            <div
+              key={stop.key}
+              className="stop"
+              role="listitem"
+              draggable
+              onDragStart={() => setDragKey(stop.key)}
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={() => dropOn(stop.key)}
+            >
+              <div>
+                <strong>{stop.name}</strong>
+                <div className="muted">{stop.detail}</div>
+              </div>
+              <div className="stepper">
+                <button type="button" aria-label={`Fewer nights in ${stop.name}`} disabled={stop.nights <= 1} onClick={() => setNights(stop.key, stop.nights - 1)}>
+                  −
+                </button>
+                <span>
+                  {stop.nights} {stop.nights === 1 ? "night" : "nights"}
+                </span>
+                <button type="button" aria-label={`More nights in ${stop.name}`} disabled={stop.nights >= 6} onClick={() => setNights(stop.key, stop.nights + 1)}>
+                  +
+                </button>
+              </div>
+              <div className="stop-move">
+                <button type="button" aria-label={`Move ${stop.name} up`} disabled={index === 0} onClick={() => move(index, -1)}>
+                  Up
+                </button>
+                <button type="button" aria-label={`Move ${stop.name} down`} disabled={index === stops.length - 1} onClick={() => move(index, 1)}>
+                  Down
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+      <section className="card no-print">
+        <h2>Ask Grok</h2>
+        <p className="muted">
+          A suggested edit against the plan you are looking at. With no API key, you still get a concrete change and an Accept button.
+        </p>
+        <button className="btn primary" type="button" onClick={ask} disabled={loading}>
+          {loading ? "Asking…" : "Ask Grok"}
+        </button>
+        {suggestion && (
+          <div className="diff">
+            <p className="kicker">{suggestion.source === "grok" ? "From Grok" : "Built-in suggestion"}</p>
+            <p>{suggestion.summary}</p>
+            {suggestion.note && <p className="muted">{suggestion.note}</p>}
+            {diff.map((line) => (
+              <div className="diff-line" key={line.label + line.from}>
+                <strong>{line.label}</strong>
+                <s>{line.from}</s>
+                <b>{line.to}</b>
+              </div>
+            ))}
+            {suggestedCost && (
+              <p>
+                Estimate {moneyRange(cost.total)} → {moneyRange(suggestedCost.total)}
+              </p>
+            )}
+            <div className="links">
+              <button className="btn primary" type="button" onClick={() => { setStops(suggestion.stops); setSuggestion(null); }}>
+                Accept
+              </button>
+              <button className="btn" type="button" onClick={() => setSuggestion(null)}>
+                Keep current
+              </button>
+            </div>
+          </div>
+        )}
+      </section>
       <section className="card">
-        <h2>Day by day</h2>
-        <div className="days rail timeline">
-          {plan.days.map((d) => (
-            <div className="daycard" key={d.day + d.title}>
+        <div className="print-head">
+          <p className="kicker">Andiamo</p>
+          <h2>{bundle.trip.name}</h2>
+          <p>
+            {winner.name} · {pretty(plan.start)} to {pretty(end)}
+          </p>
+        </div>
+        <div className="split no-print">
+          <h2>Day by day</h2>
+          <div className="links">
+            <button className="btn" type="button" onClick={downloadIcs}>
+              Add to calendar
+            </button>
+            <button className="btn" type="button" onClick={() => window.print()}>
+              Print itinerary
+            </button>
+          </div>
+        </div>
+        <div className="days">
+          {days.map((d) => (
+            <div className="daycard" key={d.date + d.title}>
               <div className="kicker">{d.day}</div>
               <strong>{d.title}</strong>
               <div>{d.detail}</div>
             </div>
           ))}
         </div>
-        <div className="links" style={{ marginTop: 12 }}>
-          <a href={flightHref("JFK", winner.place || winner.stayCity, plan.start, plan.end)} target="_blank" rel="noreferrer">
+        <div className="links no-print" style={{ marginTop: 12 }}>
+          <a href={flightHref("JFK", winner.place || winner.stayCity, plan.start, end)} target="_blank" rel="noreferrer">
             Flights from JFK
           </a>
-          <a href={flightHref("PHL", winner.place || winner.stayCity, plan.start, plan.end)} target="_blank" rel="noreferrer">
+          <a href={flightHref("PHL", winner.place || winner.stayCity, plan.start, end)} target="_blank" rel="noreferrer">
             Flights from PHL
           </a>
-          <a href={stayHref("booking", winner.stayCity, plan.start, plan.end)} target="_blank" rel="noreferrer">
+          <a href={stayHref("booking", winner.stayCity, plan.start, end)} target="_blank" rel="noreferrer">
             Lodging
           </a>
         </div>
       </section>
-      <section className="card">
-        <h2>Ask Grok for a second opinion</h2>
-        <p className="muted">
-          Uses the xAI API when XAI_API_KEY or GROK_API_KEY is set on the server. With no key, you keep the plan above.
-        </p>
-        <button className="btn primary" type="button" onClick={ask} disabled={loading}>
-          {loading ? "Asking…" : "Ask Grok"}
-        </button>
-        {warning && <p className="note">{warning}</p>}
-        {ai && <p className="note">{ai}</p>}
-      </section>
     </div>
   );
+}
+
+function planDiff(current: PlanStop[], next: PlanStop[]) {
+  const lines: { label: string; from: string; to: string }[] = [];
+  const orderNow = current.map((stop) => stop.name).join(" → ");
+  const orderNext = next.map((stop) => stop.name).join(" → ");
+  if (orderNow !== orderNext) lines.push({ label: "Order", from: orderNow, to: orderNext });
+  next.forEach((stop) => {
+    const prev = current.find((row) => row.key === stop.key);
+    if (prev && prev.nights !== stop.nights) {
+      const label = (n: number) => `${n} ${n === 1 ? "night" : "nights"}`;
+      lines.push({ label: stop.name, from: label(prev.nights), to: label(stop.nights) });
+    }
+  });
+  return lines;
 }

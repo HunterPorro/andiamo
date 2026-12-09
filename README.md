@@ -2,7 +2,7 @@
 
 A small web app for planning a post-graduation trip with friends. It is aimed at Villanova ’27, flying from Philadelphia or New York in early June 2027, with Italy + Greece as the main idea and cheaper trips beside it.
 
-The sample group loads at `/` (invite code `nova27`). Five fictional friends have already answered the survey and hearted a few places, so the overlap, the budget fight, and the plan are visible immediately.
+`/` is the landing page. The sample group is at `/t/nova27`. Five fictional friends have already answered the survey and hearted a few places, so the overlap, the budget fight, and the plan are visible immediately.
 
 ## What you can do
 
@@ -11,7 +11,8 @@ The sample group loads at `/` (invite code `nova27`). Five fictional friends hav
 - The group tab shows shared dates, the budget range that fits every answer, a preference tally, and what people hearted.
 - Compare trips with a 1-week / 2-week toggle and a lodging slider. Costs recompute in the browser. Stopover add-ons (Icelandair, TAP, Turkish, Copa) are labeled when they do or do not apply.
 - Italy + Greece has route options, an OpenStreetMap map, trains and ferries with rough times and costs, and things to see, do, and eat. Heart any of them.
-- The plan tab turns the surveys and hearts into one recommended itinerary, a day-by-day, a per-person estimate, and the conflict the group still has to settle. **Ask Grok** calls the xAI API when a key is set, and otherwise keeps the built-in plan.
+- The plan tab turns the surveys and hearts into one recommended itinerary. Reorder cities, change nights, and the estimate updates. **Ask Grok** proposes a diff you can accept. With no API key, that suggestion is built in. Export an `.ics` file or print the itinerary.
+- The group tab estimates the trip at each comfort tier and keeps a deposit checklist for flights, the first night, and ferries.
 
 ## Run it
 
