@@ -3629,3 +3629,99 @@ select:focus-visible {
   font-weight: 700;
   margin-bottom: 8px;
 }
+
+/* Plan and Money before anyone has answered */
+.waiting {
+  text-align: center;
+  padding-block: 32px 28px;
+}
+.waiting h2 {
+  margin-top: 18px;
+}
+.waiting p {
+  max-width: 56ch;
+  margin-inline: auto;
+  color: var(--ink-soft);
+}
+.waiting .links {
+  justify-content: center;
+}
+.waiting-ghost {
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 16px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-card);
+  background: var(--wash);
+}
+.ghost-strip {
+  display: flex;
+  gap: 3px;
+}
+.ghost-strip i {
+  height: 34px;
+  flex-basis: 0;
+  border-top: 4px solid var(--line-strong);
+  background: var(--paper);
+  border-radius: 3px;
+}
+.ghost-days {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+.ghost-days div,
+.ghost-ledger div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  background: var(--paper);
+  border-radius: var(--r-inner);
+  text-align: left;
+}
+.ghost-days b,
+.ghost-ledger b {
+  display: block;
+  width: 50%;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--line-strong);
+}
+.ghost-days span,
+.ghost-ledger span {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+}
+.ghost-days span + span {
+  width: 70%;
+}
+.ghost-ledger {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ghost-ledger div {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+.ghost-ledger span {
+  width: 18%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .waiting-ghost > * {
+    animation: ghost-breathe 2.4s ease-in-out infinite alternate;
+  }
+}
+@keyframes ghost-breathe {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}

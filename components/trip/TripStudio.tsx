@@ -11,6 +11,7 @@ import { DiscoverPanel } from "@/components/explore/DiscoverPanel";
 import { WalletPanel } from "@/components/money/WalletPanel";
 import { Onboarding } from "@/components/trip/Onboarding";
 import { InviteSheet } from "@/components/trip/InviteSheet";
+import { WaitingOnAnswers } from "@/components/trip/WaitingOnAnswers";
 import { TripTicket } from "@/components/trip/TripTicket";
 import { budgetOverlap, buildPlan, fitAgainst, initialStops, midpoint, moneyEur, overlapInfo, pretty } from "@/lib/logic";
 import { createTrip as startTrip, errorMessage, tripApi } from "@/lib/api";
@@ -387,8 +388,20 @@ export function TripStudio({
             )}
           </div>
         )}
-        {tab === "plan" && <PlanPanel bundle={bundle} stage={stage} onStaged={() => setStage(null)} onChange={setBundle} />}
-        {tab === "money" && (
+        {(tab === "plan" || tab === "money") && bundle.members.length === 0 && (
+          <WaitingOnAnswers
+            tab={tab}
+            onSurvey={() => {
+              setTab("group");
+              window.scrollTo({ top: 0 });
+            }}
+            onInvite={() => setInviteOpen(true)}
+          />
+        )}
+        {tab === "plan" && bundle.members.length > 0 && (
+          <PlanPanel bundle={bundle} stage={stage} onStaged={() => setStage(null)} onChange={setBundle} />
+        )}
+        {tab === "money" && bundle.members.length > 0 && (
           <WalletPanel bundle={bundle} me={me} feePercent={feePercent} paymentsLive={paymentsLive} onChange={setBundle} onClaim={claim} />
         )}
         {tab === "book" && (
