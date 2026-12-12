@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { balances, expenseLabel, expenseUsd, settle } from "../lib/wallet";
+import { balances, expenseLabel, expenseUsd, settle, venmoPay } from "../lib/wallet";
 import { equalShares } from "../lib/store";
 import type { Expense } from "../lib/types";
 
@@ -41,4 +41,11 @@ test("equal shares spread the remainder one dollar at a time", () => {
     equalShares(["a", "b", "c"], 100).map((share) => share.amount),
     [34, 33, 33],
   );
+});
+
+test("the Venmo button pays the organizer instead of charging them", () => {
+  const url = new URL(venmoPay(650, "Flights deposit (Andiamo)", "@maya-chen"));
+  assert.equal(url.searchParams.get("txn"), "pay");
+  assert.equal(url.searchParams.get("amount"), "650");
+  assert.equal(url.searchParams.get("recipients"), "maya-chen");
 });

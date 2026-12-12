@@ -77,9 +77,10 @@ export function processingCents(amountDollars: number) {
   return Math.round(amountDollars * 100 * 0.029) + 30;
 }
 
-export function venmoRequest(amount: number, note: string, handle?: string) {
+/** A Venmo payment to the organizer, filled in with the amount and note. The payer still confirms it in Venmo. */
+export function venmoPay(amount: number, note: string, handle?: string) {
   const url = new URL("https://venmo.com/");
-  url.searchParams.set("txn", "charge");
+  url.searchParams.set("txn", "pay");
   url.searchParams.set("amount", String(amount));
   url.searchParams.set("note", note);
   if (handle) url.searchParams.set("recipients", handle.replace(/^@/, ""));

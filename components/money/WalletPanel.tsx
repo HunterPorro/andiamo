@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { money, pretty } from "@/lib/logic";
-import { DEFAULT_POLICY, expenseLabel, expenseUsd, firstName, kindLabel, poolDue, poolPaid, venmoRequest } from "@/lib/wallet";
+import { DEFAULT_POLICY, expenseLabel, expenseUsd, firstName, kindLabel, poolDue, poolPaid, venmoPay } from "@/lib/wallet";
 import { errorMessage, tripApi } from "@/lib/api";
 import type { Bundle, Currency, Member, PoolKind } from "@/lib/types";
 import { WhoPicker } from "@/components/ui/WhoPicker";
@@ -58,6 +58,7 @@ export function WalletPanel({
   const [passFee, setPassFee] = useState(Boolean(saved?.passStripeFee));
   const [venmo, setVenmo] = useState(saved?.venmo || "");
   const [zelle, setZelle] = useState(saved?.zelle || "");
+  const [copied, setCopied] = useState<string | null>(null);
   const myShares = me
     ? pools.flatMap((pool) =>
         pool.shares
@@ -313,22 +314,23 @@ export function WalletPanel({
                         >
                           Pay my share
                         </button>
-                        <a
-                          className="btn"
-                          href={venmoRequest(share.amount, `${pool.title} (Andiamo)`, venmo)}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          Request via Venmo
+                        <a className="btn" href={venmoPay(share.amount, `${pool.title} (Andiamo)`, venmo)} target="_blank" rel="noreferrer">
+                          Pay with Venmo
                         </a>
-                        <a
-                          className="btn"
-                          href={`https://www.zellepay.com/?amount=${share.amount}&note=${encodeURIComponent(`${pool.title} (Andiamo)`)}`}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          Request {money(share.amount)} by Zelle{zelle ? ` to ${zelle}` : ""}
-                        </a>
+                        {zelle && (
+                          <button
+                            className="btn"
+                            type="button"
+                            onClick={() => {
+                              navigator.clipboard
+                                ?.writeText(`${money(share.amount)} to ${zelle} for ${pool.title}`)
+                                .then(() => setCopied(key))
+                                .catch(() => setCopied(null));
+                            }}
+                          >
+                            {copied === key ? "Copied for Zelle" : `Copy Zelle details`}
+                          </button>
+                        )}
                       </>
                     )}
                     {share.status === "pending" && isOrganizer && confirmKey !== key && (
@@ -381,7 +383,8 @@ export function WalletPanel({
           )}
         </ul>
         <p className="fine">
-          Venmo and Zelle open a request. Andiamo stays the ledger and does not mark a share paid until the organizer confirms it.
+          Venmo opens a payment to the organizer, filled in. Zelle has no link, so the button copies who to pay and how much. Either way,
+          Andiamo keeps the ledger and marks a share paid once the organizer confirms it.
         </p>
       </section>
 
