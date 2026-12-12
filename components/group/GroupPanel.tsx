@@ -177,7 +177,9 @@ export function GroupPanel({
                 <section className="card">
                   <h2>Who can travel</h2>
                   <p className="muted">Darker days mean more people are free. Outlined days work for everyone, in a row.</p>
-                  <Month title="May" days={may} counts={overlap.counts} total={members.length} best={overlap.best} />
+                  {may.some((day) => (overlap.counts[day] || 0) > 0) && (
+                    <Month title="May" days={may} counts={overlap.counts} total={members.length} best={overlap.best} />
+                  )}
                   <Month title="June" days={june} counts={overlap.counts} total={members.length} best={overlap.best} />
                 </section>
                 <section className="card">
@@ -389,7 +391,7 @@ function Month({
           return (
             <div
               key={day}
-              className={best.includes(day) ? "day best" : "day"}
+              className={["day", best.includes(day) ? "best" : "", total && count / total >= 0.5 ? "deep" : ""].join(" ").trim()}
               style={{ ["--p" as string]: total ? count / total : 0 }}
               title={`${pretty(day)}: ${count} free`}
             >
