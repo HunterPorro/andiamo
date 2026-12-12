@@ -502,3 +502,35 @@
 .org-settings[open] summary {
   margin-bottom: 10px;
 }
+
+/* The budget chart on a light card, in the group overview. Base styles live with the landing. */
+.overlap-chart.light .overlap-name {
+  color: var(--ink-soft);
+}
+.overlap-chart.light .overlap-track {
+  background: var(--wash);
+}
+.overlap-chart.light .overlap-band {
+  background: rgba(243, 210, 60, 0.22);
+  border-color: #d9b51c;
+}
+.overlap-chart.light .overlap-band span {
+  color: var(--ink);
+}
+.overlap-chart.light .overlap-axis span {
+  color: var(--ink-faint);
+}
+.overlap-band.gap {
+  background: repeating-linear-gradient(135deg, rgba(200, 64, 47, 0.14) 0 6px, transparent 6px 12px);
+  border-color: var(--coral);
+}
+.overlap-chart.light .overlap-band.gap {
+  border-color: var(--coral);
+}
+.overlap-chart.light .overlap-band.gap span,
+.overlap-band.gap span {
+  color: var(--coral);
+}
+.budget-card .overlap-chart {
+  margin-top: 8px;
+}

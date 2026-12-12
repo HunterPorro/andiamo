@@ -29,6 +29,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { CostLead } from "@/components/ui/CostLead";
 import { HeartButton } from "@/components/ui/HeartButton";
 import { WhoPicker } from "@/components/ui/WhoPicker";
+import { BudgetChart } from "@/components/ui/BudgetChart";
 
 const SECTION_LABEL = { overview: "Overview", polls: "Polls", arrivals: "Arrivals", packing: "Packing" } as const;
 
@@ -155,7 +156,7 @@ export function GroupPanel({
                 </div>
                 <div className="stat">
                   <span>Leaning toward</span>
-                  <b>{destById(plan.winnerId)?.name || "—"}</b>
+                  <b>{destById(plan.winnerId)?.name || "Not settled"}</b>
                 </div>
               </section>
 
@@ -197,6 +198,14 @@ export function GroupPanel({
                   </div>
                 </section>
               </div>
+
+              {members.length > 1 && budget && (
+                <section className="card budget-card">
+                  <h2>Where the budgets meet</h2>
+                  <p className="muted">{budgetSentence(members, budget)}</p>
+                  <BudgetChart members={members} tone="light" />
+                </section>
+              )}
 
               <section className="card">
                 <h2>Where the group will argue</h2>
@@ -382,4 +391,14 @@ function Month({
       </div>
     </div>
   );
+}
+
+function budgetSentence(members: Member[], budget: { floor: number; ceiling: number; ok: boolean }) {
+  const tightest = members.reduce((a, b) => (b.budgetMax < a.budgetMax ? b : a));
+  const pickiest = members.reduce((a, b) => (b.budgetMin > a.budgetMin ? b : a));
+  const first = (m: Member) => m.name.split(" ")[0];
+  if (budget.ok) {
+    return `Plan around ${money(budget.floor)} to ${money(budget.ceiling)} per person. ${first(tightest)}’s ${money(budget.ceiling)} is the ceiling everything else is checked against.`;
+  }
+  return `The ranges don’t meet yet. ${first(tightest)} tops out at ${money(budget.ceiling)} and ${first(pickiest)} starts at ${money(budget.floor)}, so one of them has to move before the plan can fit everyone.`;
 }

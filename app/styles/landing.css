@@ -511,10 +511,10 @@
     opacity: 0;
     transition: opacity 500ms var(--ease-out) 800ms;
   }
-  .overlap-viz.seen .overlap-bar {
+  .overlap-chart.seen .overlap-bar {
     transform: none;
   }
-  .overlap-viz.seen .overlap-band {
+  .overlap-chart.seen .overlap-band {
     opacity: 1;
   }
 }
