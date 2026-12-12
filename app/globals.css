@@ -153,8 +153,8 @@ img {
   border-radius: 3px 3px 0 0;
   pointer-events: none;
   transition:
-    transform 0.28s ease,
-    width 0.28s ease;
+    transform 0.26s var(--ease-in-out),
+    width 0.26s var(--ease-in-out);
 }
 
 .dock {
@@ -1455,7 +1455,8 @@ select:focus-visible {
   }
   .thing img,
   .shot img,
-  .destcard img {
+  .destcard img,
+  .tab-mark {
     transition: none;
   }
   .tab-mark,
