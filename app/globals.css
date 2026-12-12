@@ -4028,3 +4028,12 @@ select:focus-visible {
   font-size: 13px;
   color: var(--ink-soft);
 }
+.pack-holder {
+  margin: 6px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-faint);
+}
+.pack-holder.on {
+  color: var(--olive);
+}

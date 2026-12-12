@@ -58,8 +58,8 @@ export function PackPanel({
       <section className="card">
         <h2>Packing and documents</h2>
         <p>
-          Personal items are yours. Shared items are one check for the whole group. Passport and ETIAS are the two that can stop a June 2027
-          trip.
+          Personal items are yours to tick. Shared items need one person to bring them, so tick one to say it’s you. Passport and ETIAS are
+          the two that can stop a June 2027 trip.
         </p>
         {!me && onClaim && <WhoPicker members={bundle.members} onClaim={onClaim} />}
         {!me && !onClaim && (
@@ -79,6 +79,9 @@ export function PackPanel({
               .filter((item) => item.scope === scopeId)
               .map((item) => {
                 const done = isPacked(checks, item.id, item.scope, me?.id || null);
+                // A shared item is one check for the group, and whoever ticks it is the one bringing it.
+                const holderCheck = item.scope === "shared" ? checks.find((check) => check.itemId === item.id) : undefined;
+                const holder = holderCheck ? bundle.members.find((member) => member.id === holderCheck.memberId) : undefined;
                 const count = packedCount(
                   checks,
                   item.id,
@@ -92,12 +95,25 @@ export function PackPanel({
                         checked={done}
                         disabled={busy || (item.scope === "personal" && !me)}
                         aria-label={`${done ? "Done" : "Not done"}: ${item.title}`}
-                        onChange={() => toggle(item.id, item.scope === "shared" ? "group" : me?.id || "")}
+                        onChange={() =>
+                          toggle(item.id, item.scope === "shared" ? holderCheck?.memberId || me?.id || "group" : me?.id || "")
+                        }
                       />
                     </label>
                     <div>
                       <strong>{item.title}</strong>
                       <p className="fine">{item.detail}</p>
+                      {item.scope === "shared" && (
+                        <p className={holderCheck ? "pack-holder on" : "pack-holder"}>
+                          {holder
+                            ? `${holder.id === me?.id ? "You’re" : `${holder.name.split(" ")[0]} is`} bringing it`
+                            : holderCheck
+                              ? "Sorted for the group"
+                              : me
+                                ? "Nobody yet. Tick it if you’ll bring it."
+                                : "Nobody yet"}
+                        </p>
+                      )}
                       {item.scope === "personal" && people > 0 && (
                         <p className="pack-who" aria-label={`${count} of ${people} done`}>
                           {bundle.members.map((member) => {
