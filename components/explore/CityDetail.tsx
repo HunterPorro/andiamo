@@ -198,21 +198,21 @@ export function CityDetail({
       </section>
 
       <section>
-        <h3 className="section-label">Worth the detour from {city.name}</h3>
+        <h3 className="section-label">Worth a side trip</h3>
         <div className="gem-row">
           {gemsNear(city.id).map((gem) => (
             <article className="gem" key={gem.id}>
-              {gem.image ? (
-                <img src={gem.image} alt={gem.alt} loading="lazy" decoding="async" />
-              ) : (
-                <div className="rec-ph" role="img" aria-label={gem.name}>
+              <figure className={`rec-photo ${gem.country === "Greece" ? "greece" : "italy"}`}>
+                <span className="rec-postcard" aria-hidden>
                   {gem.name}
-                </div>
-              )}
+                </span>
+                {gem.image && <img src={gem.image} alt={gem.alt} loading="lazy" decoding="async" />}
+                <figcaption>{gem.bestFor}</figcaption>
+              </figure>
               <div>
                 <h3>{gem.name}</h3>
-                <p>{gem.hours}</p>
-                <p className="fine">{gem.blurb}</p>
+                <p>{gem.blurb}</p>
+                <p className="fine">{gem.hours}</p>
               </div>
             </article>
           ))}

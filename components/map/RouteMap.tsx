@@ -78,6 +78,18 @@ function FocusPoi({ activeId, pois }: { activeId?: string; pois: { id: string; l
   return null;
 }
 
+/** Frames every place on the city map once, with room for the labels that hang off each pin. */
+function FitPois({ pois }: { pois: { lat: number; lng: number }[] }) {
+  const map = useMap();
+  const first = useRef(pois);
+  useEffect(() => {
+    const pts = first.current.map((p) => L.latLng(p.lat, p.lng));
+    if (pts.length < 2) return;
+    map.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [40, 40], paddingBottomRight: [120, 40], maxZoom: 15 });
+  }, [map]);
+  return null;
+}
+
 function FitRoute({ activeId }: { activeId: string }) {
   const map = useMap();
   useEffect(() => {
@@ -188,9 +200,12 @@ export function CityMap({
     <MapContainer center={[lat, lng]} zoom={13} scrollWheelZoom={false} style={{ height: "100%", width: "100%" }}>
       <TileLayer attribution={ATTR} url={TILES} />
       <FocusPoi activeId={activeId} pois={pois} />
-      <Marker position={[lat, lng]} icon={pin("●", palette.seaDeep)}>
-        <Tooltip permanent>{name}</Tooltip>
-      </Marker>
+      <FitPois pois={pois} />
+      {pois.length === 0 && (
+        <Marker position={[lat, lng]} icon={pin("●", palette.seaDeep)}>
+          <Tooltip permanent>{name}</Tooltip>
+        </Marker>
+      )}
       {pois.map((p) => (
         <Marker
           key={p.id}

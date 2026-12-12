@@ -3892,3 +3892,27 @@ select:focus-visible {
   justify-self: start;
   min-width: 120px;
 }
+
+/* Spot cards: the photo keeps a fixed shape, so a slow or missing picture never pushes the text out of the card. */
+.thing .shot {
+  height: auto;
+  aspect-ratio: 16 / 10;
+  margin: 0 0 10px;
+  border-radius: var(--r-inner);
+  overflow: hidden;
+}
+.thing .shot img {
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+.gem {
+  padding: 0;
+  overflow: hidden;
+}
+.gem .rec-photo img {
+  height: 100%;
+}
+.place .things {
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
