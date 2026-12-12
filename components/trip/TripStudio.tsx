@@ -90,11 +90,19 @@ export function TripStudio({
     setDaysOut(Math.max(0, Math.ceil(ms / 86400000)));
   }, [depart]);
 
+  // The underline follows the open tab, and re-measures when the window or the fonts change size.
   useEffect(() => {
     const bar = tabsRef.current;
-    const active = bar?.querySelector<HTMLButtonElement>(".tab.on");
-    if (!bar || !active) return;
-    setMark({ x: active.offsetLeft, w: active.offsetWidth });
+    if (!bar) return;
+    const measure = () => {
+      const active = bar.querySelector<HTMLButtonElement>(".tab.on");
+      if (active) setMark({ x: active.offsetLeft, w: active.offsetWidth });
+    };
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(bar);
+    document.fonts?.ready.then(measure);
+    return () => watch.disconnect();
   }, [tab, ready]);
 
   useEffect(() => {
