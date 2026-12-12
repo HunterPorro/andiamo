@@ -3885,3 +3885,10 @@ select:focus-visible {
   color: var(--sea-deep);
   text-transform: none;
 }
+
+/* A form's submit button sits at the size of its label, on its own line, not stretched across a column. */
+.form-grid > button[type="submit"] {
+  grid-column: 1 / -1;
+  justify-self: start;
+  min-width: 120px;
+}

@@ -127,7 +127,13 @@ export function PackPanel({
         <form className="form-grid" onSubmit={add}>
           <label>
             Item
-            <input value={title} onChange={(e) => setTitle(e.target.value)} required aria-label="New packing item" />
+            <input
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              required
+              placeholder="Sunscreen, a sweater for the ferry"
+              aria-label="New packing item"
+            />
           </label>
           <label>
             For
