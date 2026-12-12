@@ -2,7 +2,8 @@
 
 import { useRef, useState } from "react";
 import { buildDayCards, nextSlot, slotNames, type SlotName } from "@/lib/days";
-import type { PlanItem } from "@/lib/types";
+import type { PlanItem, Reservation } from "@/lib/types";
+import { RESERVATION_LABEL, reservationsOn } from "@/lib/reservations";
 import type { PlanStop } from "@/lib/logic";
 
 export function DayBoard({
@@ -10,6 +11,7 @@ export function DayBoard({
   start,
   homeNote,
   items,
+  reservations = [],
   onMoveStop,
   onMoveItem,
   onRemoveItem,
@@ -18,6 +20,8 @@ export function DayBoard({
   start: string;
   homeNote: string;
   items: PlanItem[];
+  /** Bookings show on every day they cover, so a gap in the stays is easy to spot. */
+  reservations?: Reservation[];
   onMoveStop?: (from: number, to: number) => void;
   onMoveItem?: (id: string, date: string, slot: SlotName) => void;
   onRemoveItem?: (id: string) => void;
@@ -94,6 +98,15 @@ export function DayBoard({
                 </div>
               )}
             </div>
+            {reservationsOn(reservations, day.date).length > 0 && (
+              <ul className="day-booked" aria-label="Booked">
+                {reservationsOn(reservations, day.date).map((row) => (
+                  <li key={row.id} data-kind={row.kind}>
+                    <span>{RESERVATION_LABEL[row.kind]}</span> {row.title}
+                  </li>
+                ))}
+              </ul>
+            )}
             <div className="day-slots">
               {slotNames().map((slot) => {
                 const mine = items.filter((item) => item.date === day.date && item.slot === slot);

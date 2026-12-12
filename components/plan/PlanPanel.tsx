@@ -378,6 +378,7 @@ export function PlanPanel({
           start={plan.start}
           homeNote={home}
           items={bundle.planItems}
+          reservations={bundle.reservations}
           onMoveStop={reorderStop}
           onMoveItem={(id, date, slot) => saveItem(tripApi(bundle.trip.code).movePlanItem(id, date, slot))}
           onRemoveItem={(id) => saveItem(tripApi(bundle.trip.code).removePlanItem(id))}

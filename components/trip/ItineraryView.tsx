@@ -65,6 +65,7 @@ export function ItineraryView({ bundle, stopsQuery }: { bundle: Bundle; stopsQue
           start={plan.start}
           homeNote="Fly into Rome, home from Athens. Search New York and Philadelphia."
           items={bundle.planItems}
+          reservations={bundle.reservations}
         />
         <p className="muted">Share this page in the group chat. The cities and nights on this link stay put.</p>
       </article>

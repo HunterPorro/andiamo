@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Schibsted_Grotesk } from "next/font/google";
 import "./globals.css";
 import "./styles/ticket.css";
+import "./styles/features.css";
 
 // One family throughout. Schibsted Grotesk was drawn for a newspaper, so it holds up in dense
 // tables of prices and dates as well as at headline sizes.

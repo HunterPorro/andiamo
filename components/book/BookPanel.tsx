@@ -5,7 +5,8 @@ import { CITIES } from "@/lib/catalog";
 import { durationLabel, type Fare } from "@/lib/fares";
 import { money, overlapInfo, pretty } from "@/lib/logic";
 import { outPath } from "@/lib/links";
-import type { Bundle, PoolKind } from "@/lib/types";
+import type { Bundle, Member, PoolKind } from "@/lib/types";
+import { Reservations } from "@/components/book/Reservations";
 import { errorMessage, tripApi } from "@/lib/api";
 
 type Lane = "flights" | "stays" | "tickets";
@@ -35,11 +36,15 @@ const FERRIES = [
 
 export function BookPanel({
   bundle,
+  me,
   onAdded,
+  onClaim,
   onSchedule,
 }: {
   bundle: Bundle;
+  me: Member | null;
   onAdded: (bundle: Bundle) => void;
+  onClaim?: (id: string) => void;
   onSchedule?: (title: string, kind: string) => void;
 }) {
   const [lane, setLane] = useState<Lane>("flights");
@@ -123,6 +128,7 @@ export function BookPanel({
 
   return (
     <div className="stack">
+      <Reservations bundle={bundle} me={me} onChange={onAdded} onClaim={onClaim} />
       <div className="chips" role="tablist" aria-label="Search">
         {(["flights", "stays", "tickets"] as Lane[]).map((id) => (
           <button key={id} className={lane === id ? "chip on" : "chip"} type="button" onClick={() => setLane(id)}>

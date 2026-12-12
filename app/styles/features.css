@@ -1,0 +1,320 @@
+/* Arrivals, bookings and the activity feed. */
+
+.empty-line {
+  color: var(--ink-soft);
+  padding: 14px 16px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-inner);
+}
+.row-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.wide {
+  grid-column: 1 / -1;
+}
+
+/* The arrivals board borrows from the airport hall: dark panel, bright times. */
+.board {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 6px 0;
+  background: var(--ink);
+  color: var(--plaster);
+  border-radius: var(--r-inner);
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+.board-row {
+  display: grid;
+  grid-template-columns: 64px 92px 82px minmax(0, 1fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-top: 1px solid rgba(245, 246, 242, 0.08);
+}
+.board-row:first-child {
+  border-top: 0;
+}
+.board-row.mine {
+  background: rgba(243, 210, 60, 0.08);
+}
+.board-day {
+  font-size: 13px;
+  color: rgba(245, 246, 242, 0.6);
+}
+.board-time {
+  font-size: 18px;
+  color: var(--lemon);
+  letter-spacing: 0.01em;
+}
+.board-flight {
+  font-size: 14px;
+  color: rgba(245, 246, 242, 0.75);
+}
+.board-leg {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+.board-leg span {
+  color: rgba(245, 246, 242, 0.6);
+}
+.board-leg span::after {
+  content: "→";
+  margin-left: 8px;
+}
+.board-who {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-weight: 650;
+  min-width: 0;
+}
+.board-who .avatar {
+  border-color: var(--ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .board-row {
+    transform-origin: top;
+    animation: board-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .board-row:nth-child(2) {
+    animation-delay: 60ms;
+  }
+  .board-row:nth-child(3) {
+    animation-delay: 120ms;
+  }
+  .board-row:nth-child(4) {
+    animation-delay: 180ms;
+  }
+  .board-row:nth-child(n + 5) {
+    animation-delay: 240ms;
+  }
+  @keyframes board-in {
+    from {
+      opacity: 0;
+      transform: perspective(600px) rotateX(-55deg);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+.meet-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.meet {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: var(--r-inner);
+  border-left: 3px solid var(--line-strong);
+  background: var(--wash);
+}
+.meet span {
+  color: var(--ink-soft);
+}
+.meet.together {
+  border-left-color: var(--olive);
+  background: var(--olive-wash);
+}
+.meet.alone {
+  border-left-color: var(--coral);
+  background: var(--coral-wash);
+}
+.mine-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.arrival-form {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 12px;
+}
+.arrival-form .row-actions {
+  grid-column: 1 / -1;
+}
+
+/* Activity feed */
+.feed-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.feed-head h2 {
+  margin: 0;
+}
+.feed-new {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--ink);
+  background: var(--lemon-wash);
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+}
+.feed-list {
+  list-style: none;
+  margin: 12px 0 8px;
+  padding: 0;
+}
+.feed-list li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.feed-list li:first-child {
+  border-top: 0;
+}
+.feed-list .avatar {
+  margin: 0;
+}
+.feed-list .avatar.dot {
+  background: var(--line-strong);
+}
+.feed-list li.fresh .feed-text {
+  font-weight: 650;
+}
+.feed-list li.fresh .feed-text::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin: 0 8px 2px 0;
+  border-radius: 50%;
+  background: var(--coral);
+}
+.feed-list time {
+  font-size: 13px;
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+
+/* Bookings */
+.gap-line {
+  margin: 10px 0 0;
+  color: var(--coral-deep);
+  font-weight: 600;
+}
+.booked-list {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.booked-list li {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-inner);
+  background: var(--paper);
+}
+.booked-kind {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--sea-deep);
+}
+.booked-list li[data-kind="stay"] .booked-kind {
+  color: var(--olive);
+}
+.booked-list li[data-kind="tour"] .booked-kind,
+.booked-list li[data-kind="meal"] .booked-kind {
+  color: var(--coral-deep);
+}
+.booked-body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.booked-body span {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+.booked-ref {
+  font: 650 13px/1 var(--font-sans);
+  letter-spacing: 0.06em;
+  padding: 6px 8px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 6px;
+  user-select: all;
+}
+.booking-form {
+  margin-top: 14px;
+}
+
+.day-booked {
+  list-style: none;
+  margin: 8px 0 4px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.day-booked li {
+  font-size: 13px;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  background: var(--sea-wash);
+  color: var(--sea-deep);
+}
+.day-booked li[data-kind="stay"] {
+  background: var(--olive-wash);
+  color: var(--olive);
+}
+.day-booked span {
+  font-weight: 650;
+}
+
+@media (max-width: 860px) {
+  .board-row {
+    grid-template-columns: 70px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "time who leg"
+      "day flight flight";
+    row-gap: 2px;
+  }
+  .board-time {
+    grid-area: time;
+  }
+  .board-who {
+    grid-area: who;
+  }
+  .board-leg {
+    grid-area: leg;
+  }
+  .board-day {
+    grid-area: day;
+  }
+  .board-flight {
+    grid-area: flight;
+  }
+  .arrival-form {
+    grid-template-columns: 1fr 1fr;
+  }
+  .booked-list li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .booked-kind {
+    grid-column: 1 / -1;
+  }
+}

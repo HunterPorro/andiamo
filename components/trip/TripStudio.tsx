@@ -337,7 +337,9 @@ export function TripStudio({
         {tab === "book" && (
           <BookPanel
             bundle={bundle}
+            me={me}
             onAdded={setBundle}
+            onClaim={claim}
             onSchedule={(title, kind) => {
               setStage({ title, kind });
               setTab("plan");

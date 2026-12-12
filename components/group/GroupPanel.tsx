@@ -22,6 +22,8 @@ import {
   vibeCounts,
 } from "@/lib/logic";
 import type { Bundle, DepositItem, HeartType, Member, MemberInput } from "@/lib/types";
+import { ActivityFeed } from "@/components/group/ActivityFeed";
+import { ArrivalsPanel } from "@/components/group/ArrivalsPanel";
 import { PackPanel } from "@/components/group/PackPanel";
 import { PollsPanel } from "@/components/group/PollsPanel";
 import { SurveyPanel } from "@/components/group/SurveyPanel";
@@ -29,6 +31,8 @@ import { Avatar } from "@/components/ui/Avatar";
 import { CostLead } from "@/components/ui/CostLead";
 import { HeartButton } from "@/components/ui/HeartButton";
 import { WhoPicker } from "@/components/ui/WhoPicker";
+
+const SECTION_LABEL = { overview: "Overview", polls: "Polls", arrivals: "Arrivals", packing: "Packing" } as const;
 
 const DEPOSITS: { id: DepositItem; label: string }[] = [
   { id: "flights", label: "Flights" },
@@ -68,8 +72,8 @@ export function GroupPanel({
   const plan = buildPlan(members, hearts);
   const may = eachDate("2027-05-22", "2027-05-31");
   const june = eachDate("2027-06-01", "2027-06-30");
-  const lane = initialView === "polls" || initialView === "packing" ? initialView : "overview";
-  const [section, setSection] = useState<"overview" | "polls" | "packing">(lane);
+  const lane = initialView === "polls" || initialView === "packing" || initialView === "arrivals" ? initialView : "overview";
+  const [section, setSection] = useState<"overview" | "polls" | "arrivals" | "packing">(lane);
   const [redo, setRedo] = useState(initialView === "survey");
   const depart = overlap.best[0] || plan.start;
   const [daysOut, setDaysOut] = useState<number | null>(null);
@@ -78,7 +82,8 @@ export function GroupPanel({
     setDaysOut(Math.max(0, Math.ceil(ms / 86400000)));
   }, [depart]);
   useEffect(() => {
-    if (initialView === "polls" || initialView === "packing" || initialView === "overview") setSection(initialView);
+    if (initialView === "polls" || initialView === "packing" || initialView === "arrivals" || initialView === "overview")
+      setSection(initialView);
   }, [initialView]);
 
   return (
@@ -126,7 +131,7 @@ export function GroupPanel({
       ) : (
         <>
           <div className="chips" role="tablist" aria-label="Group sections">
-            {(["overview", "polls", "packing"] as const).map((id) => (
+            {(["overview", "polls", "arrivals", "packing"] as const).map((id) => (
               <button
                 key={id}
                 type="button"
@@ -135,11 +140,12 @@ export function GroupPanel({
                 className={section === id ? "chip on" : "chip"}
                 onClick={() => setSection(id)}
               >
-                {id === "overview" ? "Overview" : id === "polls" ? "Polls" : "Packing"}
+                {SECTION_LABEL[id]}
               </button>
             ))}
           </div>
           {section === "polls" && <PollsPanel bundle={bundle} me={me} onChange={onChange} onSchedule={onSchedule} />}
+          {section === "arrivals" && <ArrivalsPanel bundle={bundle} me={me} onChange={onChange} onClaim={onClaim} />}
           {section === "packing" && <PackPanel bundle={bundle} me={me} onChange={onChange} onClaim={onClaim} />}
           {section === "overview" && (
             <>
@@ -177,6 +183,8 @@ export function GroupPanel({
                   ))}
                 </ul>
               </section>
+
+              <ActivityFeed bundle={bundle} me={me} />
 
               <section className="stats rise repeat-cards">
                 <div className="stat">
