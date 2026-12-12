@@ -159,11 +159,14 @@ export function Landing() {
 
       <section className="land-section" id="routes">
         <h2>Routes groups keep coming back to</h2>
-        <p className="muted">June estimates for one person with mid-range stays, before tickets and tours.</p>
+        <p className="muted">
+          With mid-range stays in June, one week runs about {money(midpoint(quote("italy-greece", 1, "mid", "none").total))} a person and
+          two weeks about {money(midpoint(quote("italy-greece", 2, "mid", "none").total))}, before tickets and tours. Pick one to see it on
+          the map.
+        </p>
         <div className="route-cards">
           {ROUTES.map((route) => {
             const city = cityById(route.stops[0].cityId)!;
-            const from = midpoint(quote("italy-greece", route.weeks, "mid", "none").total);
             const on = route.id === routeId;
             return (
               <button
@@ -181,9 +184,8 @@ export function Landing() {
                   sizes="(max-width: 860px) 100vw, 280px"
                 />
                 <strong>{route.name}</strong>
-                <span>
-                  {nightsWord(route.stops.reduce((sum, stop) => sum + stop.nights, 0))}, about {money(from)}
-                </span>
+                <span>{nightsWord(route.stops.reduce((sum, stop) => sum + stop.nights, 0))}</span>
+                <em>{route.summary}</em>
               </button>
             );
           })}

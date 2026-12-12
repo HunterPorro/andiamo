@@ -552,6 +552,13 @@
 }
 .route-card span {
   font-size: 14px;
+  font-weight: 650;
+  color: var(--sea-deep);
+}
+.route-card em {
+  font-style: normal;
+  font-size: 14px;
+  line-height: 1.45;
   color: var(--ink-soft);
 }
 .route-card.on img {
