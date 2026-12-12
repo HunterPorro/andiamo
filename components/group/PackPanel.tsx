@@ -99,8 +99,20 @@ export function PackPanel({
                       <strong>{item.title}</strong>
                       <p className="fine">{item.detail}</p>
                       {item.scope === "personal" && people > 0 && (
-                        <p className="fine">
-                          {count} of {people} done
+                        <p className="pack-who" aria-label={`${count} of ${people} done`}>
+                          {bundle.members.map((member) => {
+                            const ticked = isPacked(checks, item.id, "personal", member.id);
+                            return (
+                              <span
+                                key={member.id}
+                                className={ticked ? "on" : undefined}
+                                title={`${member.name}: ${ticked ? "done" : "not yet"}`}
+                              >
+                                {member.name.slice(0, 1)}
+                              </span>
+                            );
+                          })}
+                          <em>{count === people ? "Everyone’s done" : `${count} of ${people} done`}</em>
                         </p>
                       )}
                     </div>
