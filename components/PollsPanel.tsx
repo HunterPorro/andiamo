@@ -6,6 +6,7 @@ import { pretty } from "@/lib/logic";
 import { missingVoters, nudgeLine, resultOpen, tally } from "@/lib/polls";
 import { recById } from "@/lib/recs";
 import type { Bundle, Member } from "@/lib/types";
+import { errorMessage, tripApi } from "@/lib/api";
 
 export function PollsPanel({
   bundle,
@@ -28,16 +29,7 @@ export function PollsPanel({
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  async function post(body: unknown) {
-    const res = await fetch(`/api/trips/${bundle.trip.code}/polls`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    const json = await res.json();
-    if (!res.ok) throw new Error(json.error || "Could not save the poll.");
-    onChange(json);
-  }
+  const api = tripApi(bundle.trip.code);
 
   async function vote(pollId: string, optionId: string) {
     if (!me) {
@@ -47,9 +39,9 @@ export function PollsPanel({
     setBusy(true);
     setNote(null);
     try {
-      await post({ action: "vote", pollId, optionId, memberId: me.id });
+      onChange(await api.vote(pollId, me.id, optionId));
     } catch (err) {
-      setNote(err instanceof Error ? err.message : "Could not save the vote.");
+      setNote(errorMessage(err, "Could not save the vote."));
     } finally {
       setBusy(false);
     }
@@ -60,13 +52,13 @@ export function PollsPanel({
     setBusy(true);
     setNote(null);
     try {
-      await post({ question, options: [a, b], deadline });
+      onChange(await api.createPoll({ question, options: [a, b], deadline, memberId: me?.id }));
       setQuestion("");
       setA("");
       setB("");
       setNote("Poll added.");
     } catch (err) {
-      setNote(err instanceof Error ? err.message : "Could not add the poll.");
+      setNote(errorMessage(err, "Could not add the poll."));
     } finally {
       setBusy(false);
     }

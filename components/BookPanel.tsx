@@ -6,6 +6,7 @@ import { durationLabel, type Fare } from "@/lib/fares";
 import { money, overlapInfo, pretty } from "@/lib/logic";
 import { outPath } from "@/lib/links";
 import type { Bundle, PoolKind } from "@/lib/types";
+import { errorMessage, tripApi } from "@/lib/api";
 
 type Lane = "flights" | "stays" | "tickets";
 type Sort = "cheapest" | "fastest" | "best";
@@ -83,7 +84,7 @@ export function BookPanel({
       setLinks(json.links || null);
     } catch (err) {
       setFares([]);
-      setFareError(err instanceof Error ? err.message : "Flight search failed.");
+      setFareError(errorMessage(err, "Flight search failed."));
     } finally {
       setLoading(false);
     }
@@ -107,17 +108,12 @@ export function BookPanel({
 
   async function addPool(title: string, kind: PoolKind, total: number, link?: string) {
     setNote(null);
-    const res = await fetch(`/api/trips/${bundle.trip.code}/wallet`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "pool", title, kind, total, due: "2027-03-15", link, note: "Added from search." }),
-    });
-    const json = await res.json();
-    if (!res.ok) {
-      setNote(json.error || "Could not add that to the wallet.");
+    try {
+      onAdded(await tripApi(bundle.trip.code).addPool({ title, kind, total, due: "2027-03-15", link, note: "Added from search." }));
+    } catch (err) {
+      setNote(errorMessage(err, "Could not add that to the wallet."));
       return;
     }
-    onAdded(json);
     setNote(`${title} is proposed to the group.`);
   }
 

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { isPacked, packList, packedCount } from "@/lib/packing";
 import type { Bundle, Member } from "@/lib/types";
 import { WhoPicker } from "./WhoPicker";
+import { errorMessage, tripApi } from "@/lib/api";
 
 export function PackPanel({
   bundle,
@@ -24,24 +25,15 @@ export function PackPanel({
   const [busy, setBusy] = useState(false);
   const people = bundle.members.length;
 
-  async function post(body: unknown) {
-    const res = await fetch(`/api/trips/${bundle.trip.code}/pack`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    const json = await res.json();
-    if (!res.ok) throw new Error(json.error || "Could not update the list.");
-    onChange(json);
-  }
+  const api = tripApi(bundle.trip.code);
 
   async function toggle(itemId: string, memberId: string) {
     setBusy(true);
     setNote(null);
     try {
-      await post({ itemId, memberId });
+      onChange(await api.togglePacked(itemId, memberId));
     } catch (err) {
-      setNote(err instanceof Error ? err.message : "Could not update the list.");
+      setNote(errorMessage(err, "Could not update the list."));
     } finally {
       setBusy(false);
     }
@@ -51,11 +43,11 @@ export function PackPanel({
     e.preventDefault();
     setBusy(true);
     try {
-      await post({ action: "add", title, scope });
+      onChange(await api.addPackItem({ title, scope }));
       setTitle("");
       setNote("Added to the list.");
     } catch (err) {
-      setNote(err instanceof Error ? err.message : "Could not add that.");
+      setNote(errorMessage(err, "Could not add that."));
     } finally {
       setBusy(false);
     }

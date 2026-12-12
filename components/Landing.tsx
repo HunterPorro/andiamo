@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { createTrip, errorMessage } from "@/lib/api";
 import { ROUTES, cityById } from "@/lib/catalog";
 import { midpoint, moneyEur, nightsWord, quote } from "@/lib/logic";
 
@@ -52,18 +53,13 @@ export function Landing() {
     e.preventDefault();
     setBusy(true);
     setError(null);
-    const res = await fetch("/api/trips", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: name.trim() || "June 2027" }),
-    });
-    const trip = await res.json();
-    if (!res.ok) {
+    try {
+      const trip = await createTrip(name.trim() || "June 2027");
+      router.push(`/t/${trip.code}`);
+    } catch (err) {
       setBusy(false);
-      setError(trip.error || "Could not start that trip.");
-      return;
+      setError(errorMessage(err, "Could not start that trip."));
     }
-    router.push(`/t/${trip.code}`);
   }
 
   function join(e?: { preventDefault?: () => void }) {

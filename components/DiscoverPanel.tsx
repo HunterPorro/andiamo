@@ -4,6 +4,7 @@ import { useState } from "react";
 import { budgetOverlap, buildPlan, midpoint, money } from "@/lib/logic";
 import { rankRecs, type Rec } from "@/lib/recs";
 import type { Bundle, HeartType } from "@/lib/types";
+import { errorMessage } from "@/lib/api";
 
 type Pick = Rec & { reasons?: string[] };
 
@@ -41,7 +42,7 @@ export function DiscoverPanel({
       setPicks(json.picks || []);
       if (!json.picks?.length) setAskError("Nothing matched. Try a place, a mood, or a city already on the route.");
     } catch (err) {
-      setAskError(err instanceof Error ? err.message : "Could not answer that.");
+      setAskError(errorMessage(err, "Could not answer that."));
     } finally {
       setAsking(false);
     }

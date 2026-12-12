@@ -9,6 +9,7 @@ import { WalletPanel } from "./WalletPanel";
 import { Onboarding } from "./Onboarding";
 import { InviteSheet } from "./InviteSheet";
 import { budgetOverlap, buildPlan, fitAgainst, midpoint, moneyEur, overlapInfo, pretty } from "@/lib/logic";
+import { createTrip as startTrip, errorMessage, tripApi } from "@/lib/api";
 import type { Bundle, DepositItem, HeartType, Member, MemberInput } from "@/lib/types";
 
 const TABS = [
@@ -65,6 +66,7 @@ export function TripStudio({
   const [toast, setToast] = useState<string | null>(null);
   const [stage, setStage] = useState<{ title: string; kind: string } | null>(null);
   const code = bundle.trip.code;
+  const api = tripApi(code);
   const tabsRef = useRef<HTMLElement>(null);
   const [mark, setMark] = useState({ x: 0, w: 0 });
   const depart = overlapInfo(bundle.members).best[0] || "2027-06-05";
@@ -90,13 +92,11 @@ export function TripStudio({
     if (!payReturn?.demo || !payReturn.pool || !payReturn.member) return;
     let cancel = false;
     (async () => {
-      const res = await fetch(`/api/trips/${code}/wallet`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "paid", poolId: payReturn.pool, memberId: payReturn.member, method: "stripe" }),
-      });
-      if (cancel || !res.ok) return;
-      setBundle(await res.json());
+      const next = await tripApi(code)
+        .markPaid(payReturn.pool!, payReturn.member!, "stripe")
+        .catch(() => null);
+      if (cancel || !next) return;
+      setBundle(next);
       setTab("money");
       setToast("Payment recorded");
       window.setTimeout(() => setToast(null), 1600);
@@ -115,23 +115,21 @@ export function TripStudio({
   }, [bundle, code]);
 
   async function refresh() {
-    const res = await fetch(`/api/trips/${code}`, { cache: "no-store" });
-    if (res.ok) setBundle(await res.json());
+    const next = await api.load().catch(() => null);
+    if (next) setBundle(next);
   }
 
   async function onSave(input: MemberInput, opts?: { stay?: boolean }) {
     setSaving(true);
     setError(null);
-    const res = await fetch(`/api/trips/${code}/members`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...input, id: me?.id }),
-    });
-    const json = await res.json();
-    setSaving(false);
-    if (!res.ok) {
-      setError(json.error || "Could not save.");
+    let json: Member;
+    try {
+      json = await api.saveMember({ ...input, id: me?.id });
+    } catch (err) {
+      setError(errorMessage(err, "Could not save."));
       return false;
+    } finally {
+      setSaving(false);
     }
     localStorage.setItem(`andiamo:${code}`, json.id);
     localStorage.setItem(`andiamo:${code}:onboarded`, "1");
@@ -161,29 +159,18 @@ export function TripStudio({
     setBundle({ ...bundle, hearts });
     setToast(existing ? "Heart removed" : "Saved for the group");
     window.setTimeout(() => setToast(null), 1600);
-    const res = await fetch(`/api/trips/${code}/hearts`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ memberId: me.id, targetType, targetId }),
-    });
-    const json = await res.json();
-    if (!res.ok) {
+    try {
+      setBundle(await api.heart(me.id, targetType, targetId));
+    } catch (err) {
       setBundle(prev);
-      setError(json.error || "Could not save that heart.");
-      return;
+      setError(errorMessage(err, "Could not save that heart."));
     }
-    setBundle(json);
   }
 
   async function createTrip(e: React.FormEvent) {
     e.preventDefault();
-    const res = await fetch("/api/trips", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: tripName }),
-    });
-    const trip = await res.json();
-    if (res.ok) router.push(`/t/${trip.code}`);
+    const trip = await startTrip(tripName).catch(() => null);
+    if (trip) router.push(`/t/${trip.code}`);
   }
 
   async function onCheck(memberId: string, item: DepositItem) {
@@ -195,17 +182,12 @@ export function TripStudio({
     setBundle({ ...bundle, checks });
     setToast("Checklist updated");
     window.setTimeout(() => setToast(null), 1600);
-    const res = await fetch(`/api/trips/${code}/checks`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ memberId, item }),
-    });
-    if (!res.ok) {
+    try {
+      setBundle(await api.toggleDeposit(memberId, item));
+    } catch (err) {
       setBundle(prev);
-      setError("Could not update that deposit.");
-      return;
+      setError(errorMessage(err, "Could not update that deposit."));
     }
-    setBundle(await res.json());
   }
 
   function claim(id: string) {

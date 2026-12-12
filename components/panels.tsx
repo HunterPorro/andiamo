@@ -55,6 +55,7 @@ import {
   type PlanStop,
 } from "@/lib/logic";
 import type { Bundle, DepositItem, HeartType, Lodging, Member, MemberInput, Stopover, Vibe } from "@/lib/types";
+import { tripApi } from "@/lib/api";
 
 const RoutesMap = dynamic(() => import("./RouteMap").then((m) => m.RoutesMap), {
   ssr: false,
@@ -1172,13 +1173,11 @@ export function PlanPanel({
     if (!first) return;
     let cancel = false;
     (async () => {
-      const res = await fetch(`/api/trips/${bundle.trip.code}/plan-items`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "add", date: first.date, slot: "morning", title: stage.title, kind: stage.kind }),
-      });
-      if (cancel || !res.ok) return;
-      onChange?.(await res.json());
+      const next = await tripApi(bundle.trip.code)
+        .addPlanItem({ date: first.date, slot: "morning", title: stage.title, kind: stage.kind })
+        .catch(() => null);
+      if (cancel || !next) return;
+      onChange?.(next);
       onStaged?.();
     })();
     return () => {
@@ -1188,13 +1187,9 @@ export function PlanPanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage, plan.start, bundle.trip.code]);
 
-  async function saveItem(body: unknown) {
-    const res = await fetch(`/api/trips/${bundle.trip.code}/plan-items`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    if (res.ok) onChange?.(await res.json());
+  async function saveItem(change: Promise<Bundle>) {
+    const next = await change.catch(() => null);
+    if (next) onChange?.(next);
   }
 
   function reorderStop(from: number, to: number) {
@@ -1251,14 +1246,11 @@ export function PlanPanel({
 
   async function ask() {
     setLoading(true);
-    const res = await fetch(`/api/trips/${bundle.trip.code}/plan`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ stops }),
-    });
-    const json = await res.json();
+    const json = await tripApi(bundle.trip.code)
+      .suggestPlan(stops)
+      .catch(() => null);
     setLoading(false);
-    if (json.stops) setSuggestion({ source: json.source, summary: json.summary, stops: json.stops, note: json.note });
+    if (json?.stops) setSuggestion({ source: json.source, summary: json.summary, stops: json.stops, note: json.note });
   }
 
   function lockPlan() {
@@ -1491,8 +1483,8 @@ export function PlanPanel({
           homeNote={home}
           items={bundle.planItems}
           onMoveStop={reorderStop}
-          onMoveItem={(id, date, slot) => saveItem({ action: "move", id, date, slot })}
-          onRemoveItem={(id) => saveItem({ action: "remove", id })}
+          onMoveItem={(id, date, slot) => saveItem(tripApi(bundle.trip.code).movePlanItem(id, date, slot))}
+          onRemoveItem={(id) => saveItem(tripApi(bundle.trip.code).removePlanItem(id))}
         />
         <div className="links no-print" style={{ marginTop: 12 }}>
           <a href={flightHref("JFK", winner.place || winner.stayCity, plan.start, end)} target="_blank" rel="noreferrer">
