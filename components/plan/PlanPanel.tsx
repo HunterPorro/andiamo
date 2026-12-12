@@ -271,6 +271,11 @@ export function PlanPanel({
                 <div>
                   <strong>{stop.name}</strong>
                   <div className="muted">{stop.detail}</div>
+                  {stop.cityId && cityById(stop.cityId) && (
+                    <a className="stop-guide" href={`/places/${stop.cityId}`} target="_blank" rel="noopener">
+                      Read the {stop.name} guide
+                    </a>
+                  )}
                 </div>
               </div>
               <div className="stepper">
