@@ -3,7 +3,8 @@ import test from "node:test";
 import { buildDayCards } from "../lib/days";
 import { calendarStrip, sampleFares } from "../lib/fares";
 import { PACK_DEFAULTS, isPacked, packedCount } from "../lib/packing";
-import { demoPolls, demoVotes, majority, nudgeLine, resultOpen, tally } from "../lib/polls";
+import { demoData } from "../lib/demo";
+import { majority, nudgeLine, resultOpen, tally } from "../lib/polls";
 import { budgetLine, rankRecs } from "../lib/recs";
 import type { Member } from "../lib/types";
 
@@ -40,8 +41,8 @@ test("day cards have slots and the train, flight, and ferry between cities", () 
 });
 
 test("a tied poll nudges the person who has not voted", () => {
-  const [island] = demoPolls("trip-demo");
-  const votes = demoVotes("trip-demo");
+  const { polls, votes } = demoData();
+  const island = polls[0];
   const result = tally(island, votes);
   assert.equal(result.tied, true);
   assert.equal(result.leader, null);

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { displayPackChecks, isPacked, packList, packedCount } from "@/lib/packing";
+import { isPacked, packList, packedCount } from "@/lib/packing";
 import type { Bundle, Member } from "@/lib/types";
 import { WhoPicker } from "./WhoPicker";
 
@@ -17,7 +17,7 @@ export function PackPanel({
   onClaim?: (id: string) => void;
 }) {
   const items = packList(bundle.trip.id, bundle.packItems);
-  const checks = displayPackChecks(bundle.trip.demo, bundle.trip.id, bundle.packChecks);
+  const checks = bundle.packChecks;
   const [title, setTitle] = useState("");
   const [scope, setScope] = useState<"personal" | "shared">("personal");
   const [note, setNote] = useState<string | null>(null);

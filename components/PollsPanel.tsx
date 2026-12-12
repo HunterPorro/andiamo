@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { cityById } from "@/lib/catalog";
 import { pretty } from "@/lib/logic";
-import { displayPolls, displayVotes, missingVoters, nudgeLine, resultOpen, tally } from "@/lib/polls";
+import { missingVoters, nudgeLine, resultOpen, tally } from "@/lib/polls";
 import { recById } from "@/lib/recs";
 import type { Bundle, Member } from "@/lib/types";
 
@@ -18,8 +18,8 @@ export function PollsPanel({
   onChange: (bundle: Bundle) => void;
   onSchedule: (title: string, kind: string) => void;
 }) {
-  const polls = displayPolls(bundle.trip.demo, bundle.trip.id, bundle.polls);
-  const votes = displayVotes(bundle.trip.demo, bundle.trip.id, bundle.polls, bundle.votes);
+  const polls = bundle.polls;
+  const votes = bundle.votes;
   const [question, setQuestion] = useState("");
   const [a, setA] = useState("");
   const [b, setB] = useState("");

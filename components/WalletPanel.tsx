@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { money, pretty } from "@/lib/logic";
-import { DEFAULT_POLICY, displayExpenses, displayPools, firstName, kindLabel, poolDue, poolPaid, settle, venmoRequest } from "@/lib/wallet";
+import { DEFAULT_POLICY, firstName, kindLabel, poolDue, poolPaid, settle, venmoRequest } from "@/lib/wallet";
 import type { Bundle, Member, PoolKind } from "@/lib/types";
 import { WhoPicker } from "./WhoPicker";
 
@@ -34,8 +34,8 @@ export function WalletPanel({
   const members = [...bundle.members].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   const organizer = members[0];
   const isOrganizer = Boolean(me && organizer && me.id === organizer.id);
-  const pools = displayPools(bundle.trip.demo, bundle.trip.id, bundle.pools);
-  const expenses = displayExpenses(bundle.trip.demo, bundle.trip.id, bundle.expenses);
+  const pools = bundle.pools;
+  const expenses = bundle.expenses;
   const collected = pools.reduce((sum, pool) => sum + poolPaid(pool), 0);
   const owed = pools.reduce((sum, pool) => sum + poolDue(pool), 0);
   const transfers = settle(expenses);

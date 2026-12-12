@@ -4,3 +4,6 @@ node_modules
 !.env.example
 *.log
 *.tsbuildinfo
+
+# Local trip data written by the dev server
+.data/

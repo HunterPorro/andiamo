@@ -1,6 +1,6 @@
 import { feePercent } from "@/lib/affiliate";
 import { feeCents, processingCents } from "@/lib/wallet";
-import { ensureWallet } from "@/lib/store";
+import { getBundle } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -16,7 +16,7 @@ export async function POST(req: Request, { params }: { params: { code: string } 
   const body = await req.json().catch(() => ({}));
   const poolId = String(body.poolId || "");
   const memberId = String(body.memberId || "");
-  const bundle = await ensureWallet(params.code);
+  const bundle = await getBundle(params.code);
   if (!bundle) return Response.json({ error: "No trip with that link." }, { status: 404 });
   const pool = bundle.pools.find((item) => item.id === poolId);
   const share = pool?.shares.find((row) => row.memberId === memberId);

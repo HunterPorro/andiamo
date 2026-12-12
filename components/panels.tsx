@@ -23,7 +23,7 @@ import {
   ROUTES,
 } from "@/lib/catalog";
 import { buildDayCards } from "@/lib/days";
-import { displayPolls, displayVotes, nudgeLine, tally } from "@/lib/polls";
+import { nudgeLine, tally } from "@/lib/polls";
 import {
   addDays,
   adjustCost,
@@ -1475,14 +1475,13 @@ export function PlanPanel({
           </div>
         )}
         <CostSplit cost={cost} people={bundle.members.length || 1} ceiling={plan.budget?.ok ? plan.budget.ceiling : null} />
-        {displayPolls(bundle.trip.demo, bundle.trip.id, bundle.polls).map((poll) => {
-          const votes = displayVotes(bundle.trip.demo, bundle.trip.id, bundle.polls, bundle.votes);
-          const result = tally(poll, votes);
+        {bundle.polls.map((poll) => {
+          const result = tally(poll, bundle.votes);
           if (!result.leader && !result.tied) return null;
           return (
             <div className="callout" key={poll.id}>
               <strong>{poll.question}</strong> {result.leader ? `${result.leader.label} is ahead.` : "The vote is tied."}{" "}
-              {nudgeLine(poll, votes, bundle.members)}
+              {nudgeLine(poll, bundle.votes, bundle.members)}
             </div>
           );
         })}

@@ -1,77 +1,5 @@
 import type { Expense, Member, PoolItem, PoolKind } from "./types";
 
-const IDS = ["maya", "jordan", "priya", "alex", "sam"];
-
-export function demoPools(tripId: string): PoolItem[] {
-  const share = (memberId: string, amount: number, paid?: "stripe" | "outside"): PoolItem["shares"][number] => ({
-    memberId,
-    amount,
-    status: paid ? "paid" : "pending",
-    method: paid,
-    paidAt: paid ? "2026-12-08T00:00:00.000Z" : undefined,
-  });
-  return [
-    {
-      id: "pool-flights",
-      tripId,
-      title: "Flights deposit",
-      kind: "flight",
-      total: 650 * IDS.length,
-      due: "2027-03-15",
-      note: "$650 per person is a deposit on the flight home from Athens, not the full fare. The organizer books the ticket and collects the rest then.",
-      shares: IDS.map((id) => share(id, 650, id === "maya" || id === "jordan" ? "stripe" : undefined)),
-      createdAt: "2026-12-08T00:00:00.000Z",
-    },
-    {
-      id: "pool-villa",
-      tripId,
-      title: "Naxos villa, 4 nights",
-      kind: "stay",
-      total: 1240,
-      due: "2027-02-20",
-      note: "One apartment in Chora, split five ways. The organizer pays the host after the pool clears.",
-      shares: equal(IDS, 1240),
-      createdAt: "2026-12-08T00:00:00.000Z",
-    },
-    {
-      id: "pool-ferry",
-      tripId,
-      title: "Ferry Athens to Naxos",
-      kind: "ferry",
-      total: 45 * IDS.length,
-      due: "2027-05-01",
-      note: "Blue Star or Seajets, one way. Book together so the group is on the same boat.",
-      shares: IDS.map((id) => share(id, 45, id === "priya" ? "outside" : undefined)),
-      createdAt: "2026-12-08T00:00:00.000Z",
-    },
-  ];
-}
-
-export function demoExpenses(tripId: string): Expense[] {
-  return [
-    {
-      id: "expense-airbnb",
-      tripId,
-      payerId: "alex",
-      title: "Rome Airbnb deposit",
-      amount: 1240,
-      memberIds: IDS,
-      createdAt: "2026-12-08T00:00:00.000Z",
-    },
-  ];
-}
-
-function equal(memberIds: string[], total: number): PoolItem["shares"] {
-  const n = memberIds.length || 1;
-  const base = Math.floor(total / n);
-  let drift = total - base * n;
-  return memberIds.map((memberId) => {
-    const extra = drift > 0 ? 1 : 0;
-    drift -= extra;
-    return { memberId, amount: base + extra, status: "pending" };
-  });
-}
-
 export function poolPaid(item: PoolItem) {
   return item.shares.filter((share) => share.status === "paid").reduce((sum, share) => sum + share.amount, 0);
 }
@@ -139,16 +67,6 @@ export function kindLabel(kind: PoolKind) {
   if (kind === "ferry") return "Ferry";
   if (kind === "ticket") return "Ticket";
   return "Other";
-}
-
-export function displayPools(tripDemo: boolean | undefined, tripId: string, pools: PoolItem[]) {
-  if (pools.length) return pools;
-  return tripDemo ? demoPools(tripId) : [];
-}
-
-export function displayExpenses(tripDemo: boolean | undefined, tripId: string, expenses: Expense[]) {
-  if (expenses.length) return expenses;
-  return tripDemo ? demoExpenses(tripId) : [];
 }
 
 export function firstName(members: Member[], id: string) {
