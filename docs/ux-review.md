@@ -40,3 +40,10 @@ Hunter asked for the app to be tested on itself with a design review panel. Thes
 - **Photos are hotlinked.** They should be downloaded, resized to WebP or AVIF and served from `public/photos`. The build environment couldn't reach Unsplash or Wikimedia to do it. Files to fetch: every `image` in `lib/catalog.ts` and every entry in `img` in `lib/guide.ts`.
 - **Wikimedia credits.** The Wikimedia photos are CC BY-SA and need the author's name shown where they appear. Only the Manarola photo has its credit recorded so far (Timothy A. Gonsalves). The Naxos, Paros, Milos, Mykonos and Lisbon photos need theirs looked up on Commons before launch.
 - **The group overview is long on a phone.** The research reviewer suggests collapsing "Lately" and the member list behind "Show all" on small screens.
+
+## Round 3
+
+| Finding | Change | Commit |
+| --- | --- | --- |
+| The survey on a laptop was a form on a mostly white screen. | A destination photo fills the right side behind the trip pass. | 00056fd |
+| There was no way to read about a stop without joining a trip. | Each of the ten stops has its own page with photos, June weather, what to see, where to eat and stay, and how to get in and out. The home page has a photo wall that links to them. | 99e3af7 |
