@@ -5,6 +5,7 @@ import { budgetOverlap, buildPlan, midpoint } from "@/lib/logic";
 import { rankRecs, REC_KIND_LABEL, type Rec } from "@/lib/recs";
 import type { Bundle, HeartType } from "@/lib/types";
 import { errorMessage } from "@/lib/api";
+import { ModeGlyph } from "@/components/explore/RouteStrip";
 
 type Pick = Rec & { reasons?: string[] };
 
@@ -26,6 +27,7 @@ export function DiscoverPanel({
   const [asking, setAsking] = useState(false);
   const [askError, setAskError] = useState<string | null>(null);
   const saved = (id: string) => bundle.hearts.some((heart) => heart.targetId === id);
+  const groupVibes = new Set(bundle.members.flatMap((member) => member.vibes));
 
   async function ask(e: React.FormEvent) {
     e.preventDefault();
@@ -54,7 +56,11 @@ export function DiscoverPanel({
     <div className="stack">
       <section className="card">
         <h2>Places that fit this group</h2>
-        <p>Places near this route, ranked from the survey. The budget line uses the group limit.</p>
+        <p>
+          Places near this route, ranked by what people picked on the survey.
+          {overage > 0 &&
+            ` The plan is already $${overage.toLocaleString("en-US")} a person over the group’s limit, so each card shows what it would add.`}
+        </p>
         <form className="ask" onSubmit={ask}>
           <label>
             Ask for a place
@@ -79,26 +85,44 @@ export function DiscoverPanel({
       <div className="rec-grid">
         {list.map((rec) => (
           <article className="rec" key={rec.id}>
-            {rec.image ? (
-              <img src={rec.image} alt={rec.alt} loading="lazy" decoding="async" />
-            ) : (
-              <div className="rec-ph" role="img" aria-label={rec.name}>
+            <figure className={`rec-photo ${rec.country === "Greece" ? "greece" : "italy"}`}>
+              <span className="rec-postcard" aria-hidden>
                 {rec.name}
-              </div>
-            )}
+              </span>
+              {rec.image && <img src={rec.image} alt={rec.alt} loading="lazy" decoding="async" />}
+              <figcaption>{rec.bestFor}</figcaption>
+            </figure>
             <div>
               <p className="kicker">
                 {REC_KIND_LABEL[rec.kind]}, {rec.country}
               </p>
               <h3>{rec.name}</h3>
               <p>{rec.blurb}</p>
-              <p className="fine">{rec.hours}</p>
-              <ul>
-                {(rec.reasons || []).map((reason) => (
-                  <li key={reason}>{reason}</li>
-                ))}
-              </ul>
-              <p className="price-line">{rec.bestFor}</p>
+              <dl className="rec-facts">
+                <div>
+                  <dt className="visually-hidden">Getting there</dt>
+                  <dd>
+                    <ModeGlyph mode={/ferry|hydrofoil|boat/i.test(rec.hours) ? "ferry" : "train"} />
+                    {rec.hours}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="visually-hidden">Cost</dt>
+                  <dd className={overage > 0 ? "rec-cost over" : "rec-cost"}>+${rec.priceFrom} a person</dd>
+                </div>
+              </dl>
+              {picks ? (
+                <p className="fine">{rec.reasons?.[0]}</p>
+              ) : (
+                <ul className="rec-tags" aria-label="Fits the survey">
+                  {rec.vibes
+                    .filter((vibe) => groupVibes.has(vibe))
+                    .map((vibe) => (
+                      <li key={vibe}>{vibe}</li>
+                    ))}
+                  {saved(rec.id) && <li className="saved">Saved by the group</li>}
+                </ul>
+              )}
               <div className="links">
                 <button
                   className={saved(rec.id) ? "btn primary" : "btn"}

@@ -3773,3 +3773,115 @@ select:focus-visible {
 .poll-count .avatar {
   margin-right: -3px;
 }
+
+/* Discover cards: a postcard sits under every photo, so a missing picture still reads as a place. */
+.rec-photo {
+  position: relative;
+  margin: 0;
+  height: 168px;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(150deg, var(--olive-wash), var(--lemon-wash));
+}
+.rec-photo.greece {
+  background: linear-gradient(150deg, var(--sea-wash), color-mix(in srgb, var(--sea-tint) 55%, var(--paper)));
+}
+.rec-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+}
+.rec-photo:has(> img[data-broken]) {
+  background-image: inherit;
+}
+.rec-postcard {
+  position: absolute;
+  left: 14px;
+  top: 26px;
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: color-mix(in srgb, var(--olive) 55%, transparent);
+  transform: rotate(-4deg);
+  transform-origin: left bottom;
+}
+.rec-photo.greece .rec-postcard {
+  color: color-mix(in srgb, var(--sea) 45%, transparent);
+}
+.rec-photo figcaption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  padding: 18px 12px 8px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--paper);
+  background: linear-gradient(transparent, color-mix(in srgb, var(--ink) 72%, transparent));
+}
+.rec-photo:not(:has(> img:not([data-broken]))) figcaption {
+  color: var(--ink);
+  background: none;
+}
+.rec .rec-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.rec-facts dd {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+}
+.rec-facts svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 2px;
+  fill: currentColor;
+}
+.rec-facts .rec-cost {
+  width: fit-content;
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  background: var(--olive-wash);
+  color: var(--ink);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.rec-facts .rec-cost.over {
+  background: var(--coral-wash);
+  color: var(--coral-deep);
+}
+.rec ul.rec-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 4px;
+}
+.rec-tags li {
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.rec ul.rec-tags li + li {
+  margin-top: 0;
+}
+.rec-tags li.saved {
+  border-color: transparent;
+  background: var(--sea-wash);
+  color: var(--sea-deep);
+  text-transform: none;
+}
