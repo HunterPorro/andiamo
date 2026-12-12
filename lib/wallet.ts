@@ -1,3 +1,4 @@
+import { USD_PER_EUR, money } from "./logic";
 import type { Expense, Member, PoolItem, PoolKind } from "./types";
 
 export function poolPaid(item: PoolItem) {
@@ -10,22 +11,51 @@ export function poolDue(item: PoolItem) {
 
 export type Transfer = { fromId: string; toId: string; amount: number };
 
-export function settle(expenses: Expense[]): Transfer[] {
+/** Whole dollars. Euro expenses convert at the same fixed rate the estimates use. */
+export function expenseUsd(expense: Pick<Expense, "amount" | "currency">) {
+  return expense.currency === "EUR" ? Math.round(expense.amount * USD_PER_EUR) : expense.amount;
+}
+
+/** "€186 ($201)" for euro expenses, "$248" for dollar ones. */
+export function expenseLabel(expense: Pick<Expense, "amount" | "currency">) {
+  if (expense.currency !== "EUR") return money(expense.amount);
+  return `€${expense.amount.toLocaleString("en-US")} (${money(expenseUsd(expense))})`;
+}
+
+/**
+ * Net position per person in dollars. Positive means the group owes them.
+ * Splits are whole dollars; the leftover cents go to the first people in the split
+ * so the totals always balance to zero.
+ */
+export function balances(expenses: Expense[]): Map<string, number> {
   const net = new Map<string, number>();
-  expenses.forEach((expense) => {
+  const add = (id: string, n: number) => net.set(id, (net.get(id) || 0) + n);
+  for (const expense of expenses) {
+    const usd = expenseUsd(expense);
     const ids = expense.memberIds.length ? expense.memberIds : [expense.payerId];
-    const n = ids.length;
-    const base = Math.floor(expense.amount / n);
-    let drift = expense.amount - base * n;
-    ids.forEach((id) => {
+    const base = Math.floor(usd / ids.length);
+    let drift = usd - base * ids.length;
+    for (const id of ids) {
       const extra = drift > 0 ? 1 : 0;
       drift -= extra;
-      net.set(id, (net.get(id) || 0) - (base + extra));
-    });
-    net.set(expense.payerId, (net.get(expense.payerId) || 0) + expense.amount);
-  });
-  const debtors = [...net.entries()].filter(([, value]) => value < 0).map(([id, value]) => ({ id, left: -value }));
-  const creditors = [...net.entries()].filter(([, value]) => value > 0).map(([id, value]) => ({ id, left: value }));
+      add(id, -(base + extra));
+    }
+    add(expense.payerId, usd);
+  }
+  return net;
+}
+
+/**
+ * Who pays whom to get everyone back to zero.
+ * Greedy largest-first matching: at most n - 1 transfers for n people, which is what
+ * a group actually wants to see.
+ */
+export function settle(expenses: Expense[]): Transfer[] {
+  const net = balances(expenses);
+  const debtors = [...net.entries()].filter(([, v]) => v < 0).map(([id, v]) => ({ id, left: -v }));
+  const creditors = [...net.entries()].filter(([, v]) => v > 0).map(([id, v]) => ({ id, left: v }));
+  debtors.sort((a, b) => b.left - a.left);
+  creditors.sort((a, b) => b.left - a.left);
   const transfers: Transfer[] = [];
   let i = 0;
   let j = 0;

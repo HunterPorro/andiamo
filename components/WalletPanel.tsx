@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { money, pretty } from "@/lib/logic";
-import { DEFAULT_POLICY, firstName, kindLabel, poolDue, poolPaid, settle, venmoRequest } from "@/lib/wallet";
-import type { Bundle, Member, PoolKind } from "@/lib/types";
+import { DEFAULT_POLICY, expenseLabel, expenseUsd, firstName, kindLabel, poolDue, poolPaid, settle, venmoRequest } from "@/lib/wallet";
+import { errorMessage, tripApi } from "@/lib/api";
+import type { Bundle, Currency, Member, PoolKind } from "@/lib/types";
 import { WhoPicker } from "./WhoPicker";
 
 const COLORS = ["#003580", "#006ce4", "#0f766e", "#e8590c", "#7c3aed", "#b45309"];
@@ -48,6 +49,7 @@ export function WalletPanel({
   const [shares, setShares] = useState<Record<string, number>>({});
   const [expenseTitle, setExpenseTitle] = useState("");
   const [expenseAmount, setExpenseAmount] = useState(248);
+  const [expenseCurrency, setExpenseCurrency] = useState<Currency>("EUR");
   const [payerId, setPayerId] = useState(organizer?.id || "");
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
@@ -80,16 +82,7 @@ export function WalletPanel({
 
   const total = scope === "each" ? amount * Math.max(1, members.length) : amount;
 
-  async function post(body: unknown) {
-    const res = await fetch(`/api/trips/${bundle.trip.code}/wallet`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    const json = await res.json();
-    if (!res.ok) throw new Error(json.error || "Could not update the wallet.");
-    onChange(json);
-  }
+  const api = tripApi(bundle.trip.code);
 
   async function createPool(e: React.FormEvent) {
     e.preventDefault();
@@ -103,19 +96,21 @@ export function WalletPanel({
         setNote("Custom amounts have to add up to the pool total.");
         return;
       }
-      await post({
-        action: "pool",
-        title,
-        kind,
-        total,
-        due,
-        note: scope === "each" ? `${money(amount)} per person.` : "Split across the group.",
-        shares: customShares,
-      });
+      onChange(
+        await api.addPool({
+          title,
+          kind,
+          total,
+          due,
+          note: scope === "each" ? `${money(amount)} per person.` : "Split across the group.",
+          shares: customShares,
+          by: me?.id,
+        }),
+      );
       setTitle("");
       setNote("Added to the wallet.");
     } catch (err) {
-      setNote(err instanceof Error ? err.message : "Could not add that.");
+      setNote(errorMessage(err, "Could not add that."));
     } finally {
       setBusy(null);
     }
@@ -125,16 +120,10 @@ export function WalletPanel({
     setBusy(`pay-${poolId}-${memberId}`);
     setNote(null);
     try {
-      const res = await fetch(`/api/trips/${bundle.trip.code}/wallet/checkout`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ poolId, memberId }),
-      });
-      const json = await res.json();
-      if (!res.ok || !json.url) throw new Error(json.error || "Checkout did not start.");
-      window.location.href = json.url;
+      const { url } = await api.startCheckout(poolId, memberId);
+      window.location.href = url;
     } catch (err) {
-      setNote(err instanceof Error ? err.message : "Checkout did not start.");
+      setNote(errorMessage(err, "Checkout did not start."));
       setBusy(null);
     }
   }
@@ -142,16 +131,17 @@ export function WalletPanel({
   async function saveSettings(next: { policy?: string; passStripeFee?: boolean; venmo?: string; zelle?: string }) {
     setBusy("settings");
     try {
-      await post({
-        action: "settings",
-        policy: next.policy ?? policy,
-        passStripeFee: next.passStripeFee ?? passFee,
-        venmo: next.venmo ?? venmo,
-        zelle: next.zelle ?? zelle,
-      });
+      onChange(
+        await api.saveSettings({
+          policy: next.policy ?? policy,
+          passStripeFee: next.passStripeFee ?? passFee,
+          venmo: next.venmo ?? venmo,
+          zelle: next.zelle ?? zelle,
+        }),
+      );
       setNote("Saved for the group.");
     } catch (err) {
-      setNote(err instanceof Error ? err.message : "Could not save that.");
+      setNote(errorMessage(err, "Could not save that."));
     } finally {
       setBusy(null);
     }
@@ -160,10 +150,10 @@ export function WalletPanel({
   async function markOutside(poolId: string, memberId: string) {
     setBusy(`out-${poolId}-${memberId}`);
     try {
-      await post({ action: "paid", poolId, memberId, method: "outside" });
+      onChange(await api.markPaid(poolId, memberId, "outside"));
       setNote("Marked paid outside the app.");
     } catch (err) {
-      setNote(err instanceof Error ? err.message : "Could not mark that.");
+      setNote(errorMessage(err, "Could not mark that."));
     } finally {
       setBusy(null);
     }
@@ -173,11 +163,11 @@ export function WalletPanel({
     e.preventDefault();
     setBusy("expense");
     try {
-      await post({ action: "expense", payerId, title: expenseTitle, amount: expenseAmount });
+      onChange(await api.addExpense({ payerId, title: expenseTitle, amount: expenseAmount, currency: expenseCurrency }));
       setExpenseTitle("");
       setNote("Added to settle-up.");
     } catch (err) {
-      setNote(err instanceof Error ? err.message : "Could not add that expense.");
+      setNote(errorMessage(err, "Could not add that expense."));
     } finally {
       setBusy(null);
     }
@@ -470,19 +460,20 @@ export function WalletPanel({
         <p>These are expenses a person fronted. The wallet pools above are separate. This view only says who should pay whom back.</p>
         <ul className="ledger">
           {expenses.map((expense) => {
-            const each = Math.floor(expense.amount / Math.max(1, expense.memberIds.length));
+            const each = Math.floor(expenseUsd(expense) / Math.max(1, expense.memberIds.length));
+            const everyone = expense.memberIds.length === members.length;
             return (
               <li key={expense.id}>
-                <span className="avatar" style={{ background: "#003580" }}>
-                  {firstName(members, expense.payerId).slice(0, 1)}
-                </span>
+                <span className="avatar">{firstName(members, expense.payerId).slice(0, 1)}</span>
                 <span>
                   <strong>
                     {firstName(members, expense.payerId)} paid {expense.title}
                   </strong>
-                  <em>Everyone in the split owes {money(each)}</em>
+                  <em>
+                    {everyone ? "Split with everyone" : `Split ${expense.memberIds.length} ways`}, {money(each)} each
+                  </em>
                 </span>
-                <b>{money(expense.amount)}</b>
+                <b>{expenseLabel(expense)}</b>
               </li>
             );
           })}
@@ -511,8 +502,14 @@ export function WalletPanel({
             <input value={expenseTitle} onChange={(e) => setExpenseTitle(e.target.value)} required placeholder="Rome Airbnb deposit" />
           </label>
           <label>
-            Total, USD
-            <input type="number" min={1} value={expenseAmount} onChange={(e) => setExpenseAmount(Number(e.target.value))} />
+            Total
+            <span className="amount-field">
+              <select aria-label="Currency" value={expenseCurrency} onChange={(e) => setExpenseCurrency(e.target.value as Currency)}>
+                <option value="EUR">€</option>
+                <option value="USD">$</option>
+              </select>
+              <input type="number" min={1} value={expenseAmount} onChange={(e) => setExpenseAmount(Number(e.target.value))} />
+            </span>
           </label>
           <button className="btn" type="submit" disabled={busy !== null}>
             Add expense
