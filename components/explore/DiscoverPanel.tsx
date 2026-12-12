@@ -80,7 +80,7 @@ export function DiscoverPanel({
         {list.map((rec) => (
           <article className="rec" key={rec.id}>
             {rec.image ? (
-              <img src={rec.image} alt={rec.alt} />
+              <img src={rec.image} alt={rec.alt} loading="lazy" decoding="async" />
             ) : (
               <div className="rec-ph" role="img" aria-label={rec.name}>
                 {rec.name}

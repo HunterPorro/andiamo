@@ -250,7 +250,7 @@ export function Onboarding({
                     aria-pressed={form.vibes.includes(v)}
                     onClick={() => toggleVibe(v)}
                   >
-                    <img src={VIBE_PHOTO[v].src} alt="" />
+                    <img src={VIBE_PHOTO[v].src} alt="" loading="lazy" decoding="async" />
                     <span>
                       <strong>{VIBE_LABEL[v]}</strong>
                       {VIBE_HINT[v]}

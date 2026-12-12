@@ -91,7 +91,7 @@ export function RoutePanel({ bundle, me, onHeart }: { bundle: Bundle; me: Member
           const city = cityById(stay.cityId)!;
           return (
             <button key={stay.cityId} type="button" className={stay.cityId === focusId ? "on" : ""} onClick={() => setFocus(stay.cityId)}>
-              <img src={city.image} alt={city.name} width={296} height={168} />
+              <img src={city.image} alt={city.name} width={296} height={168} loading="lazy" decoding="async" />
               <span>
                 {city.name}
                 <br />

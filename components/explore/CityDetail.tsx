@@ -203,7 +203,7 @@ export function CityDetail({
           {gemsNear(city.id).map((gem) => (
             <article className="gem" key={gem.id}>
               {gem.image ? (
-                <img src={gem.image} alt={gem.alt} />
+                <img src={gem.image} alt={gem.alt} loading="lazy" decoding="async" />
               ) : (
                 <div className="rec-ph" role="img" aria-label={gem.name}>
                   {gem.name}
