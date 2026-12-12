@@ -3962,3 +3962,14 @@ select:focus-visible {
     gap: 8px;
   }
 }
+@media (max-width: 720px) {
+  /* Your share on a phone: pay in the app across the row, the other two ways side by side under it. */
+  .ledger li .btn:not(.primary) {
+    flex: 1 1 calc(50% - 4px);
+    padding-inline: 8px;
+  }
+}
+.ledger li .btn {
+  justify-content: center;
+  text-align: center;
+}
