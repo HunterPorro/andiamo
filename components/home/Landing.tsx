@@ -89,6 +89,7 @@ export function Landing() {
   return (
     <div className="landing">
       <HeroReel
+        onPick={setRouteId}
         nav={
           <header className="land-nav on-photo">
             <a className="land-brand" href="#start">

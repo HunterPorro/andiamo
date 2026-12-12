@@ -37,7 +37,16 @@ function large(url: string) {
  * The full-bleed opening: destination photos crossfade behind the headline, and the trips
  * underneath them are the controls. It moves on by itself unless someone is reading or pointing.
  */
-export function HeroReel({ children, nav }: { children: React.ReactNode; nav: React.ReactNode }) {
+export function HeroReel({
+  children,
+  nav,
+  onPick,
+}: {
+  children: React.ReactNode;
+  nav: React.ReactNode;
+  /** A trip someone chose on purpose, so the routes map further down can show the same one. */
+  onPick?: (routeId: string) => void;
+}) {
   const [active, setActive] = useState(0);
   const [held, setHeld] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -121,7 +130,15 @@ export function HeroReel({ children, nav }: { children: React.ReactNode; nav: Re
               const on = index === active;
               return (
                 <li key={item.routeId}>
-                  <button type="button" className={on ? "reel-trip on" : "reel-trip"} aria-pressed={on} onClick={() => setActive(index)}>
+                  <button
+                    type="button"
+                    className={on ? "reel-trip on" : "reel-trip"}
+                    aria-pressed={on}
+                    onClick={() => {
+                      setActive(index);
+                      onPick?.(item.routeId);
+                    }}
+                  >
                     <span className="reel-trip-name">{item.title}</span>
                     <span className="reel-trip-stops">{trip.stops.map((stop) => cityById(stop.cityId)?.name).join(", ")}</span>
                     <RouteStripMini stops={trip.stops} />

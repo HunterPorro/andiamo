@@ -17,7 +17,8 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
       <div className="state-card">
         <h1>This page didn’t load.</h1>
         <p>
-          Nothing you entered was lost. The trip is saved on the server, and this is usually a dropped connection. Try again in a moment.
+          Trips are saved on the server, so anything that was saved before this is still there. This is usually a dropped connection. Try
+          again in a moment.
         </p>
         <div className="state-actions">
           <button className="btn primary" type="button" onClick={reset}>
