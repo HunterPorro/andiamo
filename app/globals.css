@@ -1480,23 +1480,16 @@ select:focus-visible {
   }
   .thing img,
   .shot img,
-  .destcard img,
-  .route-card img {
+  .destcard img {
     transition: none;
   }
   .tab-mark,
   .btn,
   .destcard,
-  .route-card,
   .thing,
-  .stat,
-  .steps article,
-  .hero-route path {
+  .stat {
     transition: none;
     animation: none;
-  }
-  .hero-route path {
-    stroke-dashoffset: 0;
   }
 }
 
@@ -1667,178 +1660,21 @@ select:focus-visible {
   padding: 10px 12px;
   font-size: 14px;
 }
-.landing {
-  background: var(--bg);
-  color: var(--ink);
-}
-.land-nav {
-  position: absolute;
-  z-index: 2;
-  top: 0;
-  left: 0;
-  right: 0;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 16px 20px;
-}
-a.brand {
-  color: var(--paper);
-  text-decoration: none;
-}
-.land-hero {
-  position: relative;
-  min-height: 92vh;
-  display: flex;
-  align-items: flex-end;
-  color: var(--paper);
-}
-.land-hero img {
-  object-fit: cover;
-}
-.land-hero::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgba(21, 35, 58, 0.84), rgba(21, 35, 58, 0.12) 58%, rgba(21, 35, 58, 0.28));
-}
-.land-hero-copy {
-  position: relative;
-  z-index: 1;
-  width: min(980px, 100%);
-  margin: 0 auto;
-  padding: 28px 20px 48px;
-}
-.land-hero-copy h1 {
-  color: var(--paper);
-  font-size: clamp(40px, 6vw, 68px);
-}
-.land-hero-copy .lede,
-.land-hero-copy .kicker {
-  color: var(--paper);
-}
-.land-search {
-  display: grid;
-  grid-template-columns: 1.3fr auto 1fr auto;
-  gap: 8px;
-  align-items: end;
-  background: var(--paper);
-  color: var(--ink);
-  border-radius: var(--r-card);
-  padding: 10px;
-  margin-top: 16px;
-}
-.land-search label {
-  display: flex;
-  flex-direction: column;
-  padding: 2px 8px;
-  min-width: 0;
-}
-.land-search em {
-  font-style: normal;
-  font-size: 11px;
-  font-weight: 750;
-  color: var(--muted);
-}
-.land-search input {
-  border: 0;
-  background: transparent;
-  min-height: 44px;
-  font-weight: 750;
-  font-size: 16px;
-  width: 100%;
-}
-.land-search .btn {
-  min-height: 48px;
-}
-.land-section {
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 36px 20px 8px;
-}
-.steps {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
-}
-.steps article {
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: var(--r-card);
-  padding: 16px;
-}
-.steps span {
-  color: var(--blue);
-  font-weight: 750;
-}
-.route-cards {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-  margin-top: 14px;
-}
-.route-card {
-  display: flex;
-  flex-direction: column;
-  text-align: left;
-  background: var(--paper);
-  border: 1px solid transparent;
-  border-radius: var(--r-card);
-  overflow: hidden;
-  padding: 0 0 12px;
-  box-shadow: var(--shadow);
-}
-.route-card img {
-  width: 100%;
-  height: 140px;
-  object-fit: cover;
-}
-.route-card strong,
-.route-card em,
-.route-card .price-line {
-  margin: 8px 12px 0;
-}
-.route-card em {
-  color: var(--muted);
-  font-style: normal;
-  font-size: 13px;
-  font-weight: 650;
-}
-.route-card.on {
-  border-color: var(--blue);
-  box-shadow: var(--focus-ring);
-}
+
 .mapwrap.teaser {
   height: 380px;
 }
-.land-foot {
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 28px 20px 48px;
-  color: var(--muted);
-}
+
 .dock button:focus-visible,
 .check:focus-visible,
 .stepper button:focus-visible,
 .stop-move button:focus-visible,
-.route-card:focus-visible,
 .tab:focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 2px;
 }
 
 @media (max-width: 860px) {
-  .steps,
-  .route-cards {
-    grid-template-columns: 1fr;
-  }
-  .land-search {
-    grid-template-columns: 1fr;
-    border-radius: var(--r-card);
-  }
-  .land-hero {
-    min-height: 100vh;
-  }
   .mapwrap.teaser {
     height: 280px;
   }
@@ -1881,9 +1717,7 @@ a.brand {
   .repeat-cards {
     display: none;
   }
-  .land-actions {
-    grid-template-columns: 1fr;
-  }
+
   .tabs {
     display: none;
   }
@@ -1921,9 +1755,6 @@ a.brand {
   }
   .member {
     flex-wrap: wrap;
-  }
-  .land-hero-copy h1 {
-    font-size: 36px;
   }
 }
 
@@ -2002,25 +1833,7 @@ a.brand {
   padding: 0;
   background: none;
 }
-.land-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-top: 12px;
-}
-.land-actions .land-search {
-  grid-template-columns: 1fr;
-  margin-top: 0;
-}
-.land-actions strong {
-  display: block;
-  padding: 4px 8px 0;
-  font-size: 16px;
-}
-.land-search input::placeholder {
-  color: var(--ink-faint);
-  font-weight: 600;
-}
+
 .onboard .vibes {
   grid-template-columns: 1fr;
   max-width: 560px;
@@ -2133,59 +1946,7 @@ a.brand {
 .diff-line s {
   text-decoration: line-through;
 }
-.hero-route {
-  display: block;
-  width: min(440px, 100%);
-  height: 56px;
-  margin: 4px 0 8px;
-}
-.hero-route path {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.92);
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  stroke-dasharray: 480;
-  stroke-dashoffset: 480;
-  animation: drawline 1.6s ease forwards;
-}
-.hero-route circle {
-  fill: var(--paper);
-}
-.hero-route circle:first-of-type {
-  fill: var(--coral);
-}
-.land-hero .caption {
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
-}
-.proof p:last-child {
-  max-width: 64ch;
-  font-size: 17px;
-}
-.faq {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.faq-item {
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: var(--r-card);
-  padding: 4px 14px 8px;
-  box-shadow: 0 1px 2px rgba(21, 35, 58, 0.04);
-}
-.faq-item button {
-  width: 100%;
-  text-align: left;
-  min-height: 48px;
-  border: 0;
-  background: transparent;
-  font-weight: 750;
-  padding: 8px 0;
-}
-.faq-item p {
-  margin: 0 0 10px;
-  color: var(--muted);
-}
+
 .map-fallback.skel {
   color: var(--muted);
 }
@@ -2195,25 +1956,20 @@ a.brand {
 .tab:active,
 .dock button:active,
 .check:active,
-.route-card:active,
 .choice:active {
   transform: scale(0.98);
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .destcard,
-  .route-card,
   .thing,
-  .stat,
-  .steps article {
+  .stat {
     transition:
       transform 0.2s ease,
       box-shadow 0.2s ease;
   }
   .destcard:hover,
-  .route-card:hover,
   .thing:hover,
-  .stat:hover,
-  .steps article:hover {
+  .stat:hover {
     transform: translateY(-3px);
     box-shadow: 0 12px 28px rgba(21, 35, 58, 0.1);
   }
@@ -2607,8 +2363,7 @@ a.brand {
   .dock,
   .sheet-scrim,
   .onboard,
-  .toast,
-  .land-nav {
+  .toast {
     display: none !important;
   }
   .print-head {
