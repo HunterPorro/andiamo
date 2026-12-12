@@ -1,8 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import { useDialog } from "@/components/ui/useDialog";
-import { TIER_LABEL, VIBE_LABEL, WINDOW_END, WINDOW_START } from "@/lib/catalog";
+import { cityById, TIER_LABEL, VIBE_LABEL, WINDOW_END, WINDOW_START } from "@/lib/catalog";
 import { eachDate, money, pretty } from "@/lib/logic";
 import type { Lodging, MemberInput, Vibe } from "@/lib/types";
 import { palette } from "@/lib/palette";
@@ -343,6 +344,9 @@ export function Onboarding({
  * The boarding pass fills in as the answers come, so the survey reads as
  * being issued a ticket rather than filling in a form. Desktop only.
  */
+// The survey's backdrop on wide screens: the coast the trip is heading for.
+const PASS_PHOTO = cityById("amalfi")?.image ?? "";
+
 function PassPreview({ tripName, form, step }: { tripName: string; form: MemberInput; step: number }) {
   const length = form.length === "either" ? "One or two weeks" : form.length === "1" ? "One week" : "Two weeks";
   const fields: { label: string; value: string; from: number }[] = [
@@ -359,6 +363,7 @@ function PassPreview({ tripName, form, step }: { tripName: string; form: MemberI
   ];
   return (
     <aside className="pass-preview" aria-hidden="true">
+      <Image className="pass-photo" src={PASS_PHOTO} alt="" fill sizes="44vw" />
       <div className="pass">
         <div className="pass-head">
           <span>Andiamo</span>
