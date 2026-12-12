@@ -3916,3 +3916,27 @@ select:focus-visible {
 .place .things {
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
 }
+
+/* On a phone the city photos scroll sideways, so the guide starts on the first screen. */
+@media (max-width: 640px) {
+  .gallery {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 14px;
+    margin-inline: -14px;
+    padding-inline: 14px;
+    scrollbar-width: none;
+  }
+  .gallery::-webkit-scrollbar {
+    display: none;
+  }
+  .gallery > * {
+    flex: 0 0 84%;
+    scroll-snap-align: start;
+  }
+  .gallery > :only-child {
+    flex-basis: 100%;
+  }
+}
