@@ -11,7 +11,7 @@ export function legMode(text: string): Mode {
 
 const MODE_WORD: Record<Mode, string> = { train: "Train", ferry: "Ferry", flight: "Flight" };
 
-function ModeGlyph({ mode }: { mode: Mode }) {
+export function ModeGlyph({ mode }: { mode: Mode }) {
   if (mode === "flight") {
     return (
       <svg viewBox="0 0 16 16" aria-hidden>

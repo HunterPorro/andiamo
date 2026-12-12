@@ -6,7 +6,7 @@ import { addDays, budgetOverlap, flightHref, heartNames, moneyRangeEur, nightsWo
 import type { Bundle, HeartType, Lodging, Member } from "@/lib/types";
 import { COST_COLORS, routeColor } from "@/lib/palette";
 import { CityDetail } from "@/components/explore/CityDetail";
-import { RouteStrip } from "@/components/explore/RouteStrip";
+import { ModeGlyph, RouteStrip, legMode } from "@/components/explore/RouteStrip";
 import { RoutesMap } from "@/components/map/LazyMaps";
 import { CostLead } from "@/components/ui/CostLead";
 import { HeartButton } from "@/components/ui/HeartButton";
@@ -87,6 +87,44 @@ export function RoutePanel({ bundle, me, onHeart }: { bundle: Bundle; me: Member
           </a>
         </div>
       </section>
+      <section className="card">
+        <p className="kicker">The legs</p>
+        <h2>Moving between cities</h2>
+        <ol className="legs-rail">
+          {stays.map((stay, index) => {
+            if (index === 0) return null;
+            const leg = legBetween(route.stops[index - 1].cityId, stay.cityId);
+            const from = cityById(route.stops[index - 1].cityId)!;
+            const to = cityById(stay.cityId)!;
+            if (!leg) return null;
+            const mode = legMode(leg.mode);
+            return (
+              <li className={`leg-row ${mode}`} key={from.id + to.id}>
+                <i className="leg-mark" aria-hidden>
+                  <ModeGlyph mode={mode} />
+                </i>
+                <div>
+                  <p className="leg-head">
+                    <strong>
+                      {from.name} to {to.name}
+                    </strong>
+                    <span>
+                      {leg.mode}, about {leg.cost}
+                    </span>
+                  </p>
+                  <p className="leg-time">{leg.time}</p>
+                  <p className="muted">
+                    {leg.tip}{" "}
+                    <a href={leg.href} target="_blank" rel="noreferrer">
+                      {leg.link}
+                    </a>
+                  </p>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
       <div className="strip">
         {stays.map((stay) => {
           const city = cityById(stay.cityId)!;
@@ -115,35 +153,6 @@ export function RoutePanel({ bundle, me, onHeart }: { bundle: Bundle; me: Member
           onHeart={onHeart}
         />
       )}
-      <section className="card">
-        <p className="kicker">The legs</p>
-        <h2>Moving between cities</h2>
-        <div className="timeline">
-          {stays.map((stay, index) => {
-            if (index === 0) return null;
-            const leg = legBetween(route.stops[index - 1].cityId, stay.cityId);
-            const from = cityById(route.stops[index - 1].cityId)!;
-            const to = cityById(stay.cityId)!;
-            if (!leg) return null;
-            return (
-              <div className="leg" key={from.id + to.id}>
-                <span className="mode">{leg.mode}</span>
-                <div>
-                  <strong>
-                    {from.name} to {to.name}
-                  </strong>
-                  <div>
-                    {leg.time}, about {leg.cost}. {leg.tip}{" "}
-                    <a href={leg.href} target="_blank" rel="noreferrer">
-                      {leg.link}
-                    </a>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
       <section className="card">
         <h3>Islands you can swap in</h3>
         <p className="muted">Milos and Mykonos are not in the sample routes. Heart one if the group should argue about it on purpose.</p>

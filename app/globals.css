@@ -3003,3 +3003,78 @@ select:focus-visible {
 .cost-lead .price {
   color: var(--ink);
 }
+
+/* Legs between cities */
+.legs-rail {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+}
+.leg-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  gap: 14px;
+  padding-bottom: 18px;
+}
+.leg-row:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 14px;
+  top: 30px;
+  bottom: 2px;
+  border-left: 2px dotted var(--line-strong);
+}
+.leg-mark {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line-strong);
+  background: var(--paper);
+  color: var(--ink);
+}
+.leg-mark svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+.leg-row.ferry .leg-mark {
+  color: var(--sea);
+  border-color: var(--sea);
+  background: var(--sea-wash);
+}
+.leg-row.flight .leg-mark {
+  color: var(--coral-deep);
+  border-color: var(--coral);
+  background: var(--coral-wash);
+}
+.leg-row p {
+  margin: 0;
+}
+.leg-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding-top: 4px;
+}
+.leg-head strong {
+  font-size: 16px;
+  font-weight: 750;
+}
+.leg-head span {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.leg-time {
+  margin-top: 2px !important;
+  color: var(--ink);
+}
+.leg-row .muted {
+  margin-top: 4px;
+  font-size: 14px;
+}
