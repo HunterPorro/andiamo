@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { RESERVATION_KINDS, RESERVATION_LABEL, nightsOf, sortReservations, unbookedNights } from "@/lib/reservations";
+import { RESERVATION_KINDS, RESERVATION_LABEL, nightsOf, sortReservations, stayClashes, unbookedNights } from "@/lib/reservations";
+import { buildDayCards } from "@/lib/days";
 import { addDays, buildPlan, initialStops, nightsWord, pretty } from "@/lib/logic";
 import { errorMessage, tripApi } from "@/lib/api";
 import type { Bundle, Member, ReservationKind } from "@/lib/types";
@@ -31,6 +32,7 @@ export function Reservations({
   );
   const rows = sortReservations(bundle.reservations);
   const gaps = unbookedNights(bundle.reservations, plan.start, tripEnd);
+  const clashes = stayClashes(bundle.reservations, buildDayCards(stops, plan.start));
 
   const [open, setOpen] = useState(false);
   const [kind, setKind] = useState<ReservationKind>("stay");
@@ -127,6 +129,16 @@ export function Reservations({
                     {by ? `. Booked by ${by.name.split(" ")[0]}` : ""}
                   </span>
                   {row.note && <span className="fine">{row.note}</span>}
+                  {clashes.some((clash) => clash.reservation.id === row.id) && (
+                    <span className="booked-clash">
+                      The plan has{" "}
+                      {clashes
+                        .filter((clash) => clash.reservation.id === row.id)
+                        .map((clash) => `${clash.planCity} on ${pretty(clash.date)}`)
+                        .join(", ")}
+                      . Move a night in the plan or change this booking.
+                    </span>
+                  )}
                 </div>
                 {row.reference && (
                   <code className="booked-ref" title="Booking reference">

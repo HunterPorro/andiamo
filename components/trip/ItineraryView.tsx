@@ -10,6 +10,7 @@ import {
   moneyEur,
   moneyRangeEur,
   nightsWord,
+  homeDayNote,
   openJawNote,
   pretty,
   PRICE_NOTE,
@@ -109,7 +110,7 @@ export function ItineraryView({ bundle, stopsQuery }: { bundle: Bundle; stopsQue
         <DayBoard
           stops={stops}
           start={plan.start}
-          homeNote={`${jaw} Search New York and Philadelphia.`}
+          homeNote={homeDayNote(stops)}
           items={bundle.planItems}
           reservations={bundle.reservations}
         />

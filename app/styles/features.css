@@ -532,3 +532,14 @@
 .budget-card .overlap-chart {
   margin-top: 8px;
 }
+.day-booked li[data-clash] {
+  border-radius: var(--r-inner);
+  background: var(--coral-wash, #fbe7e2);
+  color: var(--coral-deep);
+}
+.booked-body .booked-clash {
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--coral-deep);
+}

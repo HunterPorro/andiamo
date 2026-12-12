@@ -252,9 +252,7 @@ export function GroupPanel({
               {plan.winnerId && plan.cost && (
                 <section className="card">
                   <h2>What each person is looking at</h2>
-                  <p className="muted">
-                    Same trip, per person. Mid-range is the researched total. Other beds scale lodging and food only.
-                  </p>
+                  <p className="muted">Same trip, per person. Mid-range is the researched total. Other beds scale lodging and food only.</p>
                   {plan.cost && <CostLead cost={plan.cost} ceiling={budget?.ok ? budget.ceiling : null} />}
                   <div className="tier-table">
                     {LODGING_TIERS.map((tier) => {

@@ -1,9 +1,9 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { buildDayCards, nextSlot, slotNames, type SlotName } from "@/lib/days";
+import { buildDayCards, nextSlot, SLOT_LABEL, slotNames, type SlotName } from "@/lib/days";
 import type { PlanItem, Reservation } from "@/lib/types";
-import { RESERVATION_LABEL, reservationsOn } from "@/lib/reservations";
+import { RESERVATION_LABEL, reservationsOn, stayClash } from "@/lib/reservations";
 import type { PlanStop } from "@/lib/logic";
 
 export function DayBoard({
@@ -100,11 +100,18 @@ export function DayBoard({
             </div>
             {reservationsOn(reservations, day.date).length > 0 && (
               <ul className="day-booked" aria-label="Booked">
-                {reservationsOn(reservations, day.date).map((row) => (
-                  <li key={row.id} data-kind={row.kind}>
-                    <span>{RESERVATION_LABEL[row.kind]}</span> {row.title}
-                  </li>
-                ))}
+                {reservationsOn(reservations, day.date).map((row) =>
+                  stayClash(row, day.city) ? (
+                    <li key={row.id} data-kind={row.kind} data-clash="">
+                      <span>{RESERVATION_LABEL[row.kind]}</span> {row.title} is booked in {row.city}, but the plan has this night in{" "}
+                      {day.city}
+                    </li>
+                  ) : (
+                    <li key={row.id} data-kind={row.kind}>
+                      <span>{RESERVATION_LABEL[row.kind]}</span> {row.title}
+                    </li>
+                  ),
+                )}
               </ul>
             )}
             <div className="day-slots">
@@ -125,7 +132,7 @@ export function DayBoard({
                       if (current?.type === "item") onMoveItem?.(current.id, day.date, slot);
                     }}
                   >
-                    <p className="kicker">{slot}</p>
+                    <p className="kicker">{SLOT_LABEL[slot]}</p>
                     <p>{day.slots[slot]}</p>
                     {mine.map((item) => (
                       <div key={item.id} className="slot-item">

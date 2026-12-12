@@ -23,6 +23,7 @@ export type DayCard = {
 };
 
 const SLOTS: SlotName[] = ["morning", "afternoon", "evening"];
+export const SLOT_LABEL: Record<SlotName, string> = { morning: "Morning", afternoon: "Afternoon", evening: "Evening" };
 
 export function slotNames() {
   return SLOTS;

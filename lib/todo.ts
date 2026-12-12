@@ -1,6 +1,7 @@
 import { addDays, buildPlan, initialStops, money, pretty } from "./logic";
 import { resultOpen, tally } from "./polls";
-import { unbookedNights } from "./reservations";
+import { buildDayCards } from "./days";
+import { stayClashes, unbookedNights } from "./reservations";
 import type { Bundle, Member } from "./types";
 
 export type TodoTarget = { tab: "group" | "book" | "money"; view?: "polls" | "arrivals" };
@@ -77,6 +78,20 @@ export function todosFor(bundle: Bundle, me: Member | null, today: string): Todo
   if (bundle.members.length) {
     const plan = buildPlan(bundle.members, bundle.hearts);
     const nights = initialStops(plan).reduce((sum, stop) => sum + stop.nights, 0);
+    const clashes = stayClashes(bundle.reservations, buildDayCards(initialStops(plan), plan.start));
+    const seen = new Set<string>();
+    for (const clash of clashes) {
+      if (seen.has(clash.reservation.id)) continue;
+      seen.add(clash.reservation.id);
+      const nightsOff = clashes.filter((row) => row.reservation.id === clash.reservation.id);
+      todos.push({
+        id: `clash-${clash.reservation.id}`,
+        title: `${clash.reservation.title} doesn’t match the plan`,
+        detail: `Booked in ${clash.reservation.city} on ${pretty(clash.date)}${nightsOff.length > 1 ? ` and ${nightsOff.length - 1} more` : ""}, when the plan has ${clash.planCity}`,
+        mine: false,
+        target: { tab: "book" },
+      });
+    }
     if (nights > 0) {
       const open = unbookedNights(bundle.reservations, plan.start, addDays(plan.start, nights));
       if (open.length) {

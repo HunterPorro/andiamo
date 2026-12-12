@@ -70,3 +70,10 @@ test("nights with no stay booked show as one group item", () => {
   assert.ok(beds);
   assert.match(beds.title, /Book beds for \d+ nights/);
 });
+
+test("a stay booked in one city on a night the plan spends elsewhere shows as one item", () => {
+  const bundle = sampleBundle();
+  const todos = todosFor(bundle, null, "2027-01-10").filter((todo) => todo.id.startsWith("clash-"));
+  assert.equal(todos.length, 1);
+  assert.match(todos[0].detail, /Booked in Rome on Jun 7, when the plan has Florence/);
+});

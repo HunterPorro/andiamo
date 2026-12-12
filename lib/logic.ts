@@ -550,6 +550,16 @@ export function openJawNote(stops: Pick<PlanStop, "name" | "cityId">[]) {
   return island ? `Fly into ${first}, ferry back from ${lastStop.name} and home from Athens.` : `Fly into ${first}, home from ${last}.`;
 }
 
+/** What the last afternoon looks like: the boat back first when the trip ends on an island. */
+export function homeDayNote(stops: Pick<PlanStop, "name" | "cityId">[]) {
+  if (!stops.length) return "Fly home.";
+  const lastStop = stops[stops.length - 1];
+  const lastCity = lastStop.cityId ? cityById(lastStop.cityId) : null;
+  if (lastCity?.country === "Greece" && lastCity.id !== "athens")
+    return `Morning ferry from ${lastStop.name} to Piraeus, then the flight home from Athens. Leave a few hours between them.`;
+  return `Flight home from ${lastStop.name}.`;
+}
+
 export function daysFromStops(stops: PlanStop[], start: string, hearts: Heart[], members: Member[], homeNote: string): ItineraryDay[] {
   const days: ItineraryDay[] = [];
   let date = start;

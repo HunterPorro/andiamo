@@ -23,6 +23,7 @@ import {
   moneyEur,
   moneyRangeEur,
   nightsWord,
+  homeDayNote,
   openJawNote,
   pretty,
   PRICE_NOTE,
@@ -384,7 +385,7 @@ export function PlanPanel({
         <DayBoard
           stops={stops}
           start={plan.start}
-          homeNote={home}
+          homeNote={homeDayNote(stops)}
           items={bundle.planItems}
           reservations={bundle.reservations}
           onMoveStop={reorderStop}
@@ -420,10 +421,7 @@ function BudgetMeter({ planLo, planHi, members }: { planLo: number; planHi: numb
     <figure className="fit-meter">
       <div className="fit-track">
         <i className="fit-band" style={{ left: at(budget.floor), width: `calc(${at(budget.ceiling)} - ${at(budget.floor)})` }} />
-        <i
-          className={over > 0 ? "fit-plan over" : "fit-plan"}
-          style={{ left: at(planLo), width: `calc(${at(planHi)} - ${at(planLo)})` }}
-        />
+        <i className={over > 0 ? "fit-plan over" : "fit-plan"} style={{ left: at(planLo), width: `calc(${at(planHi)} - ${at(planLo)})` }} />
         <i className="fit-mid" style={{ left: at(mid) }} />
       </div>
       <div className="fit-axis" aria-hidden="true">

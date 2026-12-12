@@ -42,3 +42,21 @@ export function unbookedNights(reservations: Reservation[], start: string, end: 
   }
   return open;
 }
+
+/** A stay booked in one city on a night the plan puts the group somewhere else. */
+export function stayClash(reservation: Reservation, planCity: string) {
+  if (reservation.kind !== "stay" || !reservation.city) return false;
+  const norm = (text: string) => text.trim().toLowerCase();
+  return norm(reservation.city) !== norm(planCity);
+}
+
+/** Every night where a booked stay and the plan disagree, earliest first. */
+export function stayClashes(reservations: Reservation[], days: { date: string; city: string }[]) {
+  const out: { date: string; reservation: Reservation; planCity: string }[] = [];
+  for (const day of days) {
+    for (const row of reservationsOn(reservations, day.date)) {
+      if (stayClash(row, day.city)) out.push({ date: day.date, reservation: row, planCity: day.city });
+    }
+  }
+  return out;
+}

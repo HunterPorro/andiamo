@@ -119,3 +119,24 @@ test("budgetScale rounds the axis out to $500 and picks a readable tick step", (
   assert.equal(wide.high, 4500);
   assert.deepEqual(wide.ticks, [1000, 2000, 3000, 4000]);
 });
+
+test("stayClash ignores bookings with no city and anything that isn't a stay", async () => {
+  const { stayClash } = await import("../lib/reservations");
+  const base = { id: "r", tripId: "t", title: "Flat", date: "2027-06-05", endDate: "2027-06-08", bookedBy: "maya", createdAt: "" };
+  assert.equal(stayClash({ ...base, kind: "stay", city: "Rome" }, "Florence"), true);
+  assert.equal(stayClash({ ...base, kind: "stay", city: " rome " }, "Rome"), false);
+  assert.equal(stayClash({ ...base, kind: "stay" }, "Florence"), false);
+  assert.equal(stayClash({ ...base, kind: "tour", city: "Rome" }, "Florence"), false);
+});
+
+test("the last day puts the ferry before the flight when the trip ends on an island", async () => {
+  const { homeDayNote } = await import("../lib/logic");
+  assert.match(
+    homeDayNote([
+      { name: "Rome", cityId: "rome" },
+      { name: "Naxos", cityId: "naxos" },
+    ]),
+    /ferry from Naxos to Piraeus/,
+  );
+  assert.equal(homeDayNote([{ name: "Lisbon", cityId: "lisbon" }]), "Flight home from Lisbon.");
+});
