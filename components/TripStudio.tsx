@@ -8,7 +8,8 @@ import { DiscoverPanel } from "./DiscoverPanel";
 import { WalletPanel } from "./WalletPanel";
 import { Onboarding } from "./Onboarding";
 import { InviteSheet } from "./InviteSheet";
-import { budgetOverlap, buildPlan, fitAgainst, midpoint, moneyEur, overlapInfo, pretty } from "@/lib/logic";
+import { TripTicket } from "./trip/TripTicket";
+import { budgetOverlap, buildPlan, fitAgainst, initialStops, midpoint, moneyEur, overlapInfo, pretty } from "@/lib/logic";
 import { createTrip as startTrip, errorMessage, tripApi } from "@/lib/api";
 import type { Bundle, DepositItem, HeartType, Member, MemberInput } from "@/lib/types";
 
@@ -208,50 +209,33 @@ export function TripStudio({
 
   return (
     <main className="shell">
-      <header className="masthead">
-        <div className="brand-lock">
-          <button className="brand" type="button" onClick={() => setTab("group")}>
-            Andiamo
-          </button>
-          {daysOut !== null && <span className="countdown">{daysOut} days out</span>}
-        </div>
-        <div className="searchbar" role="group" aria-label="This trip">
-          <span>
-            <em>Dates</em>
-            <b>{dateLabel}</b>
-          </span>
-          <span>
-            <em>Travelers</em>
-            <b>
-              {bundle.members.length} {bundle.members.length === 1 ? "person" : "people"}
-            </b>
-          </span>
-          <span>
-            <em>Estimate, per person</em>
-            <b>{estimate}</b>
-            {fit && <em className="fitline">{fit}</em>}
-          </span>
-        </div>
-        <div className="top-actions">
-          <button className="btn" type="button" onClick={() => setInviteOpen(true)}>
-            Invite
-          </button>
+      <TripTicket
+        tripName={bundle.trip.name}
+        stops={initialStops(plan)}
+        dates={dateLabel}
+        travelers={bundle.members.length}
+        estimate={estimate}
+        fit={fit}
+        daysOut={daysOut}
+        onHome={() => setTab("group")}
+        onInvite={() => setInviteOpen(true)}
+        switcher={
           <details className="switcher">
-            <summary>{bundle.trip.name}</summary>
+            <summary>New trip</summary>
             <form onSubmit={createTrip}>
               <input
                 aria-label="New trip name"
-                placeholder="New trip name"
+                placeholder="Name it, e.g. Lisbon in May"
                 value={tripName}
                 onChange={(e) => setTripName(e.target.value)}
               />
               <button className="btn primary" type="submit">
-                New trip
+                Start it
               </button>
             </form>
           </details>
-        </div>
-      </header>
+        }
+      />
 
       <nav className="tabs" aria-label="Sections" ref={tabsRef}>
         <span className="tab-mark" style={{ width: mark.w, transform: `translateX(${mark.x}px)` }} />

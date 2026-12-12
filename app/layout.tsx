@@ -1,15 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Schibsted_Grotesk } from "next/font/google";
 import "./globals.css";
+import "./styles/ticket.css";
 
-const sans = Plus_Jakarta_Sans({
+// One family throughout. Schibsted Grotesk was drawn for a newspaper, so it holds up in dense
+// tables of prices and dates as well as at headline sizes.
+const sans = Schibsted_Grotesk({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
   variable: "--font-sans",
+  display: "swap",
 });
 
 export const viewport: Viewport = {
-  themeColor: "#003580",
+  themeColor: "#15233a",
 };
 
 export const metadata: Metadata = {

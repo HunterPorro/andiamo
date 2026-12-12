@@ -1,0 +1,205 @@
+/* Trip header. The one loud element in the app: everything below it stays quiet. */
+
+.ticket {
+  --stub: 148px;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr var(--stub);
+  margin: 12px 0 18px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow);
+}
+
+/* Perforation between the ticket and the stub: two notches and a dashed rule. */
+.ticket::before,
+.ticket::after {
+  content: "";
+  position: absolute;
+  right: calc(var(--stub) - 9px);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--plaster);
+  border: 1px solid var(--line);
+}
+.ticket::before {
+  top: -10px;
+  clip-path: inset(50% 0 0 0);
+}
+.ticket::after {
+  bottom: -10px;
+  clip-path: inset(0 0 50% 0);
+}
+
+.ticket-main {
+  padding: 16px 22px 18px;
+  min-width: 0;
+}
+.ticket-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ticket-top .brand {
+  font-size: 18px;
+  color: var(--ink);
+}
+.ticket-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ticket-title {
+  margin: 10px 0 2px;
+  font-size: clamp(28px, 3.6vw, 40px);
+  line-height: 1.05;
+}
+
+.ticket-route {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 0;
+  margin: 8px 0 14px;
+  padding: 0;
+  list-style: none;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--sea);
+  letter-spacing: 0.02em;
+}
+.ticket-route li + li::before {
+  content: "";
+  display: inline-block;
+  width: 22px;
+  height: 2px;
+  margin: 0 8px 4px;
+  vertical-align: middle;
+  background: var(--sea-tint);
+}
+
+.ticket-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 32px;
+  margin: 0;
+}
+.ticket-fields div {
+  min-width: 0;
+}
+.ticket-fields dt {
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.ticket-fields dd {
+  margin: 0;
+  font-weight: 650;
+  font-size: 16px;
+}
+.ticket-fit {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--coral-deep);
+}
+
+.ticket-stub {
+  display: grid;
+  place-items: center;
+  border-left: 2px dashed var(--line);
+  padding: 12px;
+}
+.ticket-stamp {
+  display: grid;
+  place-items: center;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  border: 3px solid var(--coral);
+  color: var(--coral);
+  background: radial-gradient(circle, var(--lemon-wash) 0 58%, transparent 59%);
+  transform: rotate(-10deg);
+  text-align: center;
+  line-height: 1;
+}
+.ticket-stamp b {
+  display: block;
+  font-size: 32px;
+  letter-spacing: -0.03em;
+}
+.ticket-stamp span {
+  font-size: 12px;
+  font-weight: 650;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ticket-stamp {
+    animation: stamp 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.25) 0.15s both;
+  }
+  @keyframes stamp {
+    from {
+      opacity: 0;
+      transform: rotate(-10deg) scale(1.35);
+    }
+    to {
+      opacity: 1;
+      transform: rotate(-10deg) scale(1);
+    }
+  }
+}
+
+@media (max-width: 860px) {
+  .ticket {
+    --stub: 104px;
+  }
+  .ticket-main {
+    padding: 14px 16px 16px;
+  }
+  .ticket-stamp {
+    width: 78px;
+    height: 78px;
+    border-width: 2px;
+  }
+  .ticket-stamp b {
+    font-size: 24px;
+  }
+  .ticket-stamp span {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 520px) {
+  .ticket {
+    grid-template-columns: 1fr;
+  }
+  .ticket::before,
+  .ticket::after {
+    display: none;
+  }
+  .ticket-stub {
+    position: absolute;
+    top: 46px;
+    right: 10px;
+    border: 0;
+    padding: 0;
+  }
+  .ticket-stamp {
+    width: 64px;
+    height: 64px;
+  }
+  .ticket-stamp b {
+    font-size: 20px;
+  }
+  .ticket-title {
+    padding-right: 72px;
+  }
+}
+
+@media print {
+  .ticket {
+    display: none;
+  }
+}
