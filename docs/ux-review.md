@@ -43,7 +43,7 @@ Hunter asked for the app to be tested on itself with a design review panel. Thes
 
 ## Round 3
 
-| Finding | Change | Commit |
-| --- | --- | --- |
-| The survey on a laptop was a form on a mostly white screen. | A destination photo fills the right side behind the trip pass. | 00056fd |
+| Finding                                                       | Change                                                                                                                                                                              | Commit  |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| The survey on a laptop was a form on a mostly white screen.   | A destination photo fills the right side behind the trip pass.                                                                                                                      | 00056fd |
 | There was no way to read about a stop without joining a trip. | Each of the ten stops has its own page with photos, June weather, what to see, where to eat and stay, and how to get in and out. The home page has a photo wall that links to them. | 99e3af7 |

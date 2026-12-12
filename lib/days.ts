@@ -48,7 +48,14 @@ export function buildDayCards(stops: PlanStop[], start: string, homeNote = "Fly 
           toName: stop.name,
         }
       : null;
-    const plan = slotsFor(stop.cityId, city?.name || stop.name, city?.blurb || stop.detail, city?.activities || [], stop.nights, Boolean(transfer));
+    const plan = slotsFor(
+      stop.cityId,
+      city?.name || stop.name,
+      city?.blurb || stop.detail,
+      city?.activities || [],
+      stop.nights,
+      Boolean(transfer),
+    );
     for (let night = 0; night < stop.nights; night += 1) {
       days.push({
         date,
@@ -130,7 +137,14 @@ function homeSlots(homeNote: string): Record<SlotName, string> {
   return { morning: "Leave for the airport with time to spare.", afternoon: homeNote, evening: "In the air." };
 }
 
-function slotsFor(cityId: string | null, name: string, blurb: string, activities: { kind: string; name: string; note: string }[], nights: number, travelMorning: boolean) {
+function slotsFor(
+  cityId: string | null,
+  name: string,
+  blurb: string,
+  activities: { kind: string; name: string; note: string }[],
+  nights: number,
+  travelMorning: boolean,
+) {
   const left = picksFor(cityId, activities);
   const take = (...whens: Pick["when"][]) => {
     for (const when of whens) {
