@@ -4037,3 +4037,50 @@ select:focus-visible {
 .pack-holder.on {
   color: var(--olive);
 }
+
+/* The stays lane opens on the city it is searching. */
+.stay-banner {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  height: 180px;
+  margin: -4px 0 14px;
+  padding: 16px 18px;
+  border-radius: var(--r-inner);
+  overflow: hidden;
+  background: linear-gradient(170deg, #b98b54, #7d5a35);
+}
+.stay-banner.greece {
+  background: linear-gradient(170deg, #3f7fa8, #1f4f72);
+}
+.stay-banner img {
+  object-fit: cover;
+}
+.stay-banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(12, 20, 30, 0) 40%, rgba(12, 20, 30, 0.6) 100%);
+}
+.stay-banner h2 {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  color: #fff;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.35);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stay-banner img {
+    animation: banner-in 360ms var(--ease-out, ease-out) both;
+  }
+  @keyframes banner-in {
+    from {
+      opacity: 0;
+    }
+  }
+}
+@media (max-width: 640px) {
+  .stay-banner {
+    height: 140px;
+  }
+}

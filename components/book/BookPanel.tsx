@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { CITIES } from "@/lib/catalog";
 import { airlineMark, durationLabel, stopsLabel, type Fare } from "@/lib/fares";
@@ -320,7 +321,14 @@ export function BookPanel({
 
       {lane === "stays" && (
         <section className="card">
-          <h2>A place in {city}</h2>
+          {cityRow ? (
+            <div className={cityRow.country === "Greece" ? "stay-banner greece" : "stay-banner italy"}>
+              <Image key={cityRow.id} src={cityRow.image} alt="" fill sizes="(max-width: 860px) 100vw, 1080px" />
+              <h2>A place in {city}</h2>
+            </div>
+          ) : (
+            <h2>A place in {city}</h2>
+          )}
           <p className="lede-line">
             {nights === 1 ? "1 night" : `${nights} nights`} from {pretty(depart)} for {people}. {stay.label} runs about{" "}
             {money(stay.nightly)} a night each, so about <strong>{money(stayTotal)}</strong> for the group.
