@@ -5,7 +5,8 @@ import { CITIES } from "@/lib/catalog";
 import { airlineMark, durationLabel, stopsLabel, type Fare } from "@/lib/fares";
 import { money, overlapInfo, pretty } from "@/lib/logic";
 import { outPath } from "@/lib/links";
-import type { Bundle, Member, PoolKind } from "@/lib/types";
+import { GUIDE } from "@/lib/guide";
+import type { Bundle, Member, PoolKind, Reservation } from "@/lib/types";
 import { Reservations } from "@/components/book/Reservations";
 import { errorMessage, tripApi } from "@/lib/api";
 
@@ -21,18 +22,24 @@ const TIERS = [
 ];
 
 const TICKETS = [
-  { city: "Rome", name: "Colosseum, Forum, and Palatine", price: 24 },
-  { city: "Rome", name: "Vatican Museums", price: 32 },
-  { city: "Florence", name: "Uffizi Gallery", price: 25 },
-  { city: "Athens", name: "Acropolis", price: 30 },
-  { city: "Athens", name: "Athens boat trip", price: 45 },
-  { city: "Naxos", name: "Small Cyclades boat trip", price: 55 },
+  { city: "Rome", name: "Colosseum, Forum, and Palatine", price: 24, match: "colosseum" },
+  { city: "Rome", name: "Vatican Museums", price: 32, match: "vatican" },
+  { city: "Florence", name: "Uffizi Gallery", price: 25, match: "uffizi" },
+  { city: "Athens", name: "Acropolis", price: 30, match: "acropolis" },
+  { city: "Athens", name: "Athens boat trip", price: 45, match: "athens boat" },
+  { city: "Naxos", name: "Small Cyclades boat trip", price: 55, match: "cyclades" },
 ];
+const TICKET_CITIES = [...new Set(TICKETS.map((t) => t.city))];
 
 const FERRIES = [
-  { name: "Athens to Naxos", q: "Athens Naxos ferry" },
-  { name: "Athens to Mykonos", q: "Piraeus Mykonos ferry" },
+  { name: "Athens to Naxos", detail: "Ferry from Piraeus, 4 to 7 hours. About $45 each." },
+  { name: "Athens to Mykonos", detail: "Ferry from Piraeus or Rafina, 2.5 to 5 hours. About $45 each." },
 ];
+
+/** A reservation someone already logged that covers this ticket, if any. */
+export function bookedMatch(reservations: Reservation[], match: string) {
+  return reservations.find((r) => r.title.toLowerCase().includes(match)) || null;
+}
 
 export function BookPanel({
   bundle,
@@ -130,6 +137,8 @@ export function BookPanel({
 
   const stay = TIERS.find((row) => row.id === tier) || TIERS[2];
   const stayTotal = stay.nightly * nights * people;
+  const cityRow = CITIES.find((row) => row.name === city);
+  const hoods = (cityRow && GUIDE[cityRow.id]?.neighborhoods) || [];
   const checkout = shift(depart, nights);
 
   return (
@@ -312,164 +321,210 @@ export function BookPanel({
       {lane === "stays" && (
         <section className="card">
           <h2>A place in {city}</h2>
-          <p>
-            Cards open a search with the dates filled in. Booking.com, Expedia, and Vrbo can carry an affiliate id. Airbnb has no public
-            affiliate program, so that search is not commissioned.
+          <p className="lede-line">
+            {nights === 1 ? "1 night" : `${nights} nights`} from {pretty(depart)} for {people}. {stay.label} runs about{" "}
+            {money(stay.nightly)} a night each, so about <strong>{money(stayTotal)}</strong> for the group.
           </p>
-          <div className="chips">
-            {CITIES.slice(0, 8).map((row) => (
-              <button key={row.id} className={city === row.name ? "chip on" : "chip"} type="button" onClick={() => setCity(row.name)}>
-                {row.name}
-              </button>
-            ))}
+          <div className="stay-controls">
+            <div className="chips views" role="group" aria-label="City">
+              {CITIES.slice(0, 8).map((row) => (
+                <button
+                  key={row.id}
+                  className={city === row.name ? "chip on" : "chip"}
+                  type="button"
+                  aria-pressed={city === row.name}
+                  onClick={() => setCity(row.name)}
+                >
+                  {row.name}
+                </button>
+              ))}
+            </div>
+            <div className="stay-row">
+              <div className="seg" role="group" aria-label="Comfort">
+                {TIERS.map((row) => (
+                  <button
+                    key={row.id}
+                    className={tier === row.id ? "on" : ""}
+                    type="button"
+                    aria-pressed={tier === row.id}
+                    onClick={() => setTier(row.id)}
+                  >
+                    {row.label}
+                  </button>
+                ))}
+              </div>
+              <div className="stepper" role="group" aria-label="Nights">
+                <button
+                  type="button"
+                  aria-label="One night fewer"
+                  disabled={nights <= 1}
+                  onClick={() => setNights(Math.max(1, nights - 1))}
+                >
+                  −
+                </button>
+                <output aria-live="polite">{nights === 1 ? "1 night" : `${nights} nights`}</output>
+                <button
+                  type="button"
+                  aria-label="One more night"
+                  disabled={nights >= 14}
+                  onClick={() => setNights(Math.min(14, nights + 1))}
+                >
+                  +
+                </button>
+              </div>
+            </div>
           </div>
-          <div className="chips">
-            {TIERS.map((row) => (
-              <button key={row.id} className={tier === row.id ? "chip on" : "chip"} type="button" onClick={() => setTier(row.id)}>
-                {row.label}
-              </button>
-            ))}
-          </div>
-          <label>
-            Nights
-            <input type="number" min={1} max={14} value={nights} onChange={(e) => setNights(Number(e.target.value))} />
-          </label>
-          <div className="stay-cards">
-            <StayCard
-              name="Booking.com"
-              detail={`${stay.label} stays run about ${money(stay.nightly)} a night per person`}
-              href={outPath({ provider: "booking", city, checkin: depart, checkout, adults: String(people) })}
-              tag="Affiliate link"
-              onAdd={() => addPool(`${city} stay, ${nights} nights`, "stay", stayTotal)}
-              onDay={onSchedule ? () => onSchedule(`${city} stay, ${nights} nights`, "stay") : undefined}
-            />
-            <StayCard
-              name="Airbnb"
-              detail="Search with dates and guests. Not commissioned."
-              href={outPath({ provider: "airbnb", city, checkin: depart, checkout, adults: String(people) })}
-              tag="No commission"
-              onAdd={() => addPool(`${city} Airbnb, ${nights} nights`, "stay", stayTotal)}
-            />
-            <StayCard
-              name="Expedia"
-              detail="Hotel search"
-              href={outPath({ provider: "expedia", city, checkin: depart, checkout, adults: String(people) })}
-              tag="Affiliate link"
-              onAdd={() => addPool(`${city} Expedia stay`, "stay", stayTotal)}
-            />
-            <StayCard
-              name="Vrbo"
-              detail="House or apartment search"
-              href={outPath({ provider: "vrbo", city, checkin: depart, checkout, adults: String(people) })}
-              tag="Affiliate link"
-              onAdd={() => addPool(`${city} Vrbo stay`, "stay", stayTotal)}
-            />
-            <StayCard
-              name="Hostelworld"
-              detail="Dorms and private rooms"
-              href={outPath({ provider: "hostel", city, checkin: depart, checkout, adults: "1" })}
-              tag="Direct search"
-              onAdd={() => addPool(`${city} hostel, ${nights} nights`, "stay", 40 * nights * people)}
-            />
-          </div>
+          {hoods.length > 0 && (
+            <>
+              <h3 className="section-label">Where to look</h3>
+              <div className="hoods">
+                {hoods.map((n) => (
+                  <article key={n.name} className="hood">
+                    <p className="kicker">{n.tier}</p>
+                    <h4>{n.name}</h4>
+                    <p className="price-line">{n.price} / person</p>
+                    <p>{n.tip}</p>
+                  </article>
+                ))}
+              </div>
+            </>
+          )}
+          <h3 className="section-label">Search with these dates</h3>
+          <ul className="providers">
+            {PROVIDERS.map((row) => {
+              const href = outPath({
+                provider: row.id,
+                city,
+                checkin: depart,
+                checkout,
+                adults: row.id === "hostel" ? "1" : String(people),
+              });
+              const total = row.id === "hostel" ? 40 * nights * people : stayTotal;
+              return (
+                <li key={row.id}>
+                  <div>
+                    <strong>{row.name}</strong>
+                    <em>{row.detail}</em>
+                  </div>
+                  <a className="btn" href={href} target="_blank" rel="noreferrer">
+                    Open search
+                  </a>
+                  <button className="btn" type="button" onClick={() => addPool(`${city} ${row.short}, ${nights} nights`, "stay", total)}>
+                    Propose to group
+                  </button>
+                  {onSchedule && row.id === "booking" && (
+                    <button className="btn" type="button" onClick={() => onSchedule(`${city} stay, ${nights} nights`, "stay")}>
+                      Add to a day
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
         </section>
       )}
 
       {lane === "tickets" && (
         <section className="card">
           <h2>Tickets worth booking ahead</h2>
-          <ul className="fares">
-            {TICKETS.map((ticket) => (
-              <li key={ticket.name}>
+          <p className="lede-line">
+            These sell out or come with timed entry in June. Entry prices are approximate. Guided tours cost more.
+          </p>
+          {TICKET_CITIES.map((place) => (
+            <div key={place} className="ticket-group">
+              <h3 className="section-label">{place}</h3>
+              <ul className="providers">
+                {TICKETS.filter((t) => t.city === place).map((ticket) => {
+                  const booked = bookedMatch(bundle.reservations, ticket.match);
+                  const who = booked ? bundle.members.find((m) => m.id === booked.bookedBy)?.name.split(" ")[0] : null;
+                  return (
+                    <li key={ticket.name}>
+                      <div>
+                        <strong>{ticket.name}</strong>
+                        <em>
+                          From about {money(ticket.price)} each, {money(ticket.price * people)} for the group
+                        </em>
+                      </div>
+                      {booked ? (
+                        <span className="badge good">
+                          {who ? `${who} booked it` : "Booked"} for {pretty(booked.date)}
+                        </span>
+                      ) : (
+                        <>
+                          <a
+                            className="textlink"
+                            href={outPath({ provider: "gyg", q: `${ticket.name} ${ticket.city}` })}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            GetYourGuide
+                          </a>
+                          <a
+                            className="textlink"
+                            href={outPath({ provider: "viator", q: `${ticket.name} ${ticket.city}` })}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            Viator
+                          </a>
+                          <button className="btn" type="button" onClick={() => addPool(ticket.name, "ticket", ticket.price * people)}>
+                            Propose to group
+                          </button>
+                        </>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+          <div className="ticket-group">
+            <h3 className="section-label">Between cities</h3>
+            <ul className="providers">
+              <li>
                 <div>
-                  <strong>{ticket.name}</strong>
-                  <em>
-                    {ticket.city}, from about {money(ticket.price)} per person
-                  </em>
+                  <strong>Rome to Florence</strong>
+                  <em>Train, about 1h 35m. About $40 each when booked early.</em>
                 </div>
-                <a href={outPath({ provider: "gyg", q: `${ticket.name} ${ticket.city}` })} target="_blank" rel="noreferrer">
-                  GetYourGuide
+                <a className="textlink" href={outPath({ provider: "trainline" })} target="_blank" rel="noreferrer">
+                  Trainline
                 </a>
-                <a href={outPath({ provider: "viator", q: `${ticket.name} ${ticket.city}` })} target="_blank" rel="noreferrer">
-                  Viator
+                <a className="textlink" href={outPath({ provider: "italo" })} target="_blank" rel="noreferrer">
+                  Italo
                 </a>
-                <button className="btn" type="button" onClick={() => addPool(ticket.name, "ticket", ticket.price * people)}>
+                <button className="btn" type="button" onClick={() => addPool("Rome to Florence train", "ticket", 40 * people)}>
                   Propose to group
                 </button>
               </li>
-            ))}
-            {FERRIES.map((ferry) => (
-              <li key={ferry.name}>
-                <div>
-                  <strong>{ferry.name}</strong>
-                  <em>Ferryhopper search</em>
-                </div>
-                <a href={outPath({ provider: "ferryhopper" })} target="_blank" rel="noreferrer">
-                  Ferryhopper
-                </a>
-                <button className="btn" type="button" onClick={() => addPool(ferry.name, "ferry", 45 * people)}>
-                  Propose to group
-                </button>
-              </li>
-            ))}
-            <li>
-              <div>
-                <strong>Rome to Florence</strong>
-                <em>Train, about 1.5 hours</em>
-              </div>
-              <a href={outPath({ provider: "trainline" })} target="_blank" rel="noreferrer">
-                Trainline
-              </a>
-              <a href={outPath({ provider: "italo" })} target="_blank" rel="noreferrer">
-                Italo
-              </a>
-              <button className="btn" type="button" onClick={() => addPool("Rome to Florence train", "ticket", 40 * people)}>
-                Propose to group
-              </button>
-            </li>
-          </ul>
+              {FERRIES.map((ferry) => (
+                <li key={ferry.name}>
+                  <div>
+                    <strong>{ferry.name}</strong>
+                    <em>{ferry.detail}</em>
+                  </div>
+                  <a className="textlink" href={outPath({ provider: "ferryhopper" })} target="_blank" rel="noreferrer">
+                    Ferryhopper
+                  </a>
+                  <button className="btn" type="button" onClick={() => addPool(ferry.name, "ferry", 45 * people)}>
+                    Propose to group
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
       )}
     </div>
   );
 }
 
-function StayCard({
-  name,
-  detail,
-  href,
-  tag,
-  onAdd,
-  onDay,
-}: {
-  name: string;
-  detail: string;
-  href: string;
-  tag: string;
-  onAdd: () => void;
-  onDay?: () => void;
-}) {
-  return (
-    <article className="stay-card">
-      <h3>{name}</h3>
-      <p>{detail}</p>
-      <span className="badge">{tag}</span>
-      <div className="links">
-        <a href={href} target="_blank" rel="noreferrer">
-          Open search
-        </a>
-        <button className="btn" type="button" onClick={onAdd}>
-          Propose to group
-        </button>
-        {onDay && (
-          <button className="btn" type="button" onClick={onDay}>
-            Add to a day
-          </button>
-        )}
-      </div>
-    </article>
-  );
-}
+const PROVIDERS = [
+  { id: "booking", name: "Booking.com", short: "stay", detail: "Hotels and apartments, most cities’ widest list" },
+  { id: "airbnb", name: "Airbnb", short: "Airbnb", detail: "Whole places for the group. Andiamo earns nothing here." },
+  { id: "vrbo", name: "Vrbo", short: "Vrbo stay", detail: "Houses and villas, good on the islands" },
+  { id: "expedia", name: "Expedia", short: "Expedia stay", detail: "Hotels, sometimes cheaper with a flight" },
+  { id: "hostel", name: "Hostelworld", short: "hostel", detail: "Dorm beds and private rooms" },
+] as const;
 
 function shift(iso: string, nights: number) {
   const [y, m, d] = iso.split("-").map(Number);

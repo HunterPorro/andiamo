@@ -3396,3 +3396,130 @@ select:focus-visible {
     order: -1;
   }
 }
+
+/* Book: stays lane */
+.lede-line {
+  font-size: 16px;
+  max-width: 62ch;
+}
+.stay-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 14px 0 22px;
+}
+.stay-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.seg {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  border-radius: var(--r-pill);
+  background: var(--wash);
+  border: 1px solid var(--line);
+}
+.seg button {
+  border: 0;
+  background: transparent;
+  border-radius: var(--r-pill);
+  padding: 7px 14px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+.seg button.on {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(21, 35, 58, 0.14);
+}
+.stepper output {
+  min-width: 84px;
+  text-align: center;
+  font-weight: 750;
+}
+.stepper button:disabled {
+  opacity: 0.4;
+}
+.hoods {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.hood {
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  padding: 14px 16px;
+  background: var(--paper);
+}
+.hood h4 {
+  margin: 2px 0 4px;
+  font-size: 18px;
+}
+.hood p:last-child {
+  margin-bottom: 0;
+  color: var(--ink-soft);
+  font-size: 14.5px;
+}
+.providers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+.providers li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.providers li > div {
+  flex: 1;
+  min-width: 200px;
+  display: flex;
+  flex-direction: column;
+}
+.providers em {
+  font-style: normal;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+}
+.providers a.btn {
+  text-decoration: none;
+}
+@media (max-width: 640px) {
+  .seg {
+    width: 100%;
+    overflow-x: auto;
+  }
+  .seg button {
+    flex: 1;
+    padding: 7px 10px;
+    white-space: nowrap;
+  }
+  .providers li .btn {
+    flex: 1;
+  }
+}
+.providers .textlink {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--sea-deep);
+  padding: 8px 4px;
+}
+.ticket-group {
+  margin-top: 22px;
+}
+.providers .badge.good {
+  white-space: nowrap;
+}
