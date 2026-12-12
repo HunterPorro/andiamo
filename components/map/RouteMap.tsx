@@ -98,7 +98,14 @@ function FitRoute({ activeId }: { activeId: string }) {
       const city = cityById(s.cityId)!;
       return L.latLng(city.lat, city.lng);
     });
-    map.fitBounds(L.latLngBounds(pts), { padding: [46, 46], maxZoom: 6 });
+    const fit = () => {
+      map.invalidateSize();
+      map.fitBounds(L.latLngBounds(pts), { padding: [46, 46], maxZoom: 6.5 });
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(map.getContainer());
+    return () => observer.disconnect();
   }, [activeId, map]);
   return null;
 }
@@ -123,7 +130,7 @@ function FitWorld() {
 export function RoutesMap({ activeId, onSelect }: { activeId: string; onSelect: (id: string) => void }) {
   const ordered = [...ROUTES].sort((a, b) => (a.id === activeId ? 1 : b.id === activeId ? -1 : 0));
   return (
-    <MapContainer center={[40.2, 16.5]} zoom={5} scrollWheelZoom={false} style={{ height: "100%", width: "100%" }}>
+    <MapContainer center={[40.2, 16.5]} zoom={5} zoomSnap={0.25} scrollWheelZoom={false} style={{ height: "100%", width: "100%" }}>
       <TileLayer attribution={ATTR} url={TILES} />
       <FitRoute activeId={activeId} />
       {ordered.map((route) => {
