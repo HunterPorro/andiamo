@@ -2525,3 +2525,34 @@ select:focus-visible {
     }
   }
 }
+.ledger.records li {
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed var(--line);
+}
+.ledger.records li:last-child {
+  border-bottom: 0;
+}
+.ledger.records strong {
+  font-weight: 600;
+}
+.ledger.records em {
+  white-space: nowrap;
+}
+/* A pool total is money to collect, not a warning: ink, not coral. */
+.price.pool-price {
+  color: var(--ink);
+}
+/* Three short figures stay side by side on a phone. */
+@media (max-width: 860px) {
+  .facts.tight {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .facts.tight > div {
+    padding: 10px;
+  }
+}

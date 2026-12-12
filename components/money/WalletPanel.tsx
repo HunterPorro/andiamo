@@ -182,7 +182,7 @@ export function WalletPanel({
           </p>
         )}
         {!me && onClaim && <WhoPicker members={members} onClaim={onClaim} />}
-        <div className="facts">
+        <div className="facts tight">
           <div>
             <span>Collected</span>
             <b>{money(collected)}</b>
@@ -213,7 +213,7 @@ export function WalletPanel({
         )}
         <p className="fine">
           Payments collect to the organizer’s Stripe account{organizer ? ` (${organizer.name.split(" ")[0]})` : ""}. The organizer books the
-          flights, the villa, and the ferry, and pays the host. Andiamo does not hold the money.
+          flights, the villa, and the ferry, and pays the host.
           {feePercent > 0 ? ` A ${feePercent}% platform fee is added as its own line at checkout.` : " The platform fee is 0%."}
           {passFee
             ? " Stripe processing is a separate line the payer pays, about 2.9% plus $0.30."
@@ -274,7 +274,7 @@ export function WalletPanel({
                 </p>
                 <h3>{pool.title}</h3>
               </div>
-              <div className="price">{money(dueNow)}</div>
+              <div className="price pool-price">{money(dueNow)}</div>
             </div>
             {pool.note && <p>{pool.note}</p>}
             <div className="meter" aria-label={`${pct}% paid`}>
@@ -367,13 +367,11 @@ export function WalletPanel({
 
       <section className="card">
         <h3>What the ledger recorded</h3>
-        <ul className="ledger">
+        <ul className="ledger records">
           {activity.map((row) => (
             <li key={row.id}>
-              <span>
-                <strong>{row.text}</strong>
-                <em>{pretty(row.at.slice(0, 10))}</em>
-              </span>
+              <strong>{row.text}</strong>
+              <em>{pretty(row.at.slice(0, 10))}</em>
             </li>
           ))}
           {!activity.length && (
