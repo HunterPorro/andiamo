@@ -7,8 +7,7 @@ import "leaflet/dist/leaflet.css";
 import { ROUTES, cityById, legBetween } from "@/lib/catalog";
 
 const TILES = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}";
-const ATTR =
-  '&copy; <a href="https://www.esri.com/">Esri</a>, HERE, Garmin, USGS, OpenStreetMap contributors';
+const ATTR = '&copy; <a href="https://www.esri.com/">Esri</a>, HERE, Garmin, USGS, OpenStreetMap contributors';
 
 export const ROUTE_COLORS: Record<string, string> = {
   "week-value": "#006ce4",

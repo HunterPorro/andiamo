@@ -12,7 +12,11 @@ import type { Heart, Member } from "@/lib/types";
 
 const CityMap = dynamic(() => import("./RouteMap").then((m) => m.CityMap), {
   ssr: false,
-  loading: () => <div className="map-fallback skel" role="status">Loading the map…</div>,
+  loading: () => (
+    <div className="map-fallback skel" role="status">
+      Loading the map…
+    </div>
+  ),
 });
 
 const JUNE: Record<string, string> = {
@@ -71,7 +75,9 @@ export function CityDetail({
   if (!place || !guide) return null;
 
   const names = (id: string) =>
-    members.filter((m) => hearts.some((h) => h.memberId === m.id && h.targetType === "activity" && h.targetId === id)).map((m) => m.name.split(" ")[0]);
+    members
+      .filter((m) => hearts.some((h) => h.memberId === m.id && h.targetType === "activity" && h.targetId === id))
+      .map((m) => m.name.split(" ")[0]);
   const mine = (id: string) => !!me && hearts.some((h) => h.memberId === me.id && h.targetType === "activity" && h.targetId === id);
   const cityNames = members
     .filter((m) => hearts.some((h) => h.memberId === m.id && h.targetType === "city" && h.targetId === city.id))
@@ -94,9 +100,7 @@ export function CityDetail({
           </button>
         ))}
       </div>
-      {light !== null && (
-        <Lightbox shots={place.gallery} index={light} onClose={() => setLight(null)} onIndex={setLight} />
-      )}
+      {light !== null && <Lightbox shots={place.gallery} index={light} onClose={() => setLight(null)} onIndex={setLight} />}
 
       <header className="place-head">
         <p className="kicker">
@@ -120,14 +124,34 @@ export function CityDetail({
       </nav>
 
       <section id="facts" className="facts">
-        <div><span>Best for</span><b>{place.bestFor}</b></div>
-        <div><span>Stay</span><b>{guide.days}</b></div>
-        <div><span>A day, mid-range</span><b className="price-line">{guide.daily.mid}</b></div>
-        <div><span>Getting there</span><b>{guide.arrive}</b></div>
-        <div><span>Getting out</span><b>{arrive ? `${arrive.mode}. ${arrive.time}. About ${arrive.cost}.` : guide.leave}</b></div>
-        <div><span>Early June</span><b>{place.june}</b></div>
+        <div>
+          <span>Best for</span>
+          <b>{place.bestFor}</b>
+        </div>
+        <div>
+          <span>Stay</span>
+          <b>{guide.days}</b>
+        </div>
+        <div>
+          <span>A day, mid-range</span>
+          <b className="price-line">{guide.daily.mid}</b>
+        </div>
+        <div>
+          <span>Getting there</span>
+          <b>{guide.arrive}</b>
+        </div>
+        <div>
+          <span>Getting out</span>
+          <b>{arrive ? `${arrive.mode}. ${arrive.time}. About ${arrive.cost}.` : guide.leave}</b>
+        </div>
+        <div>
+          <span>Early June</span>
+          <b>{place.june}</b>
+        </div>
       </section>
-      <p className="eur-hint">Prices researched Dec 2026. They change. You pay euros on the ground. The big totals also show the euro amount, at about $1.08.</p>
+      <p className="eur-hint">
+        Prices researched Dec 2026. They change. You pay euros on the ground. The big totals also show the euro amount, at about $1.08.
+      </p>
 
       <section id="map">
         <p className="kicker">On the map</p>
@@ -160,9 +184,15 @@ export function CityDetail({
           ))}
         </div>
         <div className="links">
-          <a href={outPath({ provider: "booking", city: city.name, checkin, checkout, adults: "4" })} target="_blank" rel="noreferrer">Booking.com</a>
-          <a href={outPath({ provider: "airbnb", city: city.name, checkin, checkout, adults: "4" })} target="_blank" rel="noreferrer">Airbnb</a>
-          <a href={outPath({ provider: "hostel", city: city.name, checkin, checkout, adults: "1" })} target="_blank" rel="noreferrer">Hostelworld</a>
+          <a href={outPath({ provider: "booking", city: city.name, checkin, checkout, adults: "4" })} target="_blank" rel="noreferrer">
+            Booking.com
+          </a>
+          <a href={outPath({ provider: "airbnb", city: city.name, checkin, checkout, adults: "4" })} target="_blank" rel="noreferrer">
+            Airbnb
+          </a>
+          <a href={outPath({ provider: "hostel", city: city.name, checkin, checkout, adults: "1" })} target="_blank" rel="noreferrer">
+            Hostelworld
+          </a>
         </div>
       </section>
 
@@ -171,7 +201,13 @@ export function CityDetail({
         <div className="gem-row">
           {gemsNear(city.id).map((gem) => (
             <article className="gem" key={gem.id}>
-              {gem.image ? <img src={gem.image} alt={gem.alt} /> : <div className="rec-ph" role="img" aria-label={gem.name}>{gem.name}</div>}
+              {gem.image ? (
+                <img src={gem.image} alt={gem.alt} />
+              ) : (
+                <div className="rec-ph" role="img" aria-label={gem.name}>
+                  {gem.name}
+                </div>
+              )}
               <div>
                 <h3>{gem.name}</h3>
                 <p>{gem.hours}</p>
@@ -186,7 +222,15 @@ export function CityDetail({
         <p className="kicker">Top things</p>
         <div className="things">
           {guide.spots.map((spot) => (
-            <SpotCard key={spot.name} spot={spot} mine={!!spot.id && mine(spot.id)} count={spot.id ? names(spot.id).length : 0} onEnter={() => setPoi(spot.id || spot.name)} onLeave={() => setPoi(undefined)} onHeart={spot.id ? () => onHeart("activity", spot.id!) : undefined} />
+            <SpotCard
+              key={spot.name}
+              spot={spot}
+              mine={!!spot.id && mine(spot.id)}
+              count={spot.id ? names(spot.id).length : 0}
+              onEnter={() => setPoi(spot.id || spot.name)}
+              onLeave={() => setPoi(undefined)}
+              onHeart={spot.id ? () => onHeart("activity", spot.id!) : undefined}
+            />
           ))}
         </div>
       </section>
@@ -195,7 +239,15 @@ export function CityDetail({
         <p className="kicker">Food and drink</p>
         <div className="things">
           {guide.food.map((spot) => (
-            <SpotCard key={spot.name} spot={spot} mine={!!spot.id && mine(spot.id)} count={spot.id ? names(spot.id).length : 0} onEnter={() => setPoi(spot.id || spot.name)} onLeave={() => setPoi(undefined)} onHeart={spot.id ? () => onHeart("activity", spot.id!) : undefined} />
+            <SpotCard
+              key={spot.name}
+              spot={spot}
+              mine={!!spot.id && mine(spot.id)}
+              count={spot.id ? names(spot.id).length : 0}
+              onEnter={() => setPoi(spot.id || spot.name)}
+              onLeave={() => setPoi(undefined)}
+              onHeart={spot.id ? () => onHeart("activity", spot.id!) : undefined}
+            />
           ))}
         </div>
       </section>
@@ -243,7 +295,14 @@ function SpotCard({
   const [pop, setPop] = useState(false);
   const [on, setOn] = useState(false);
   return (
-    <article id={`spot-${spot.id || spot.name}`} className="thing" onMouseEnter={onEnter} onMouseLeave={onLeave} onFocus={onEnter} onBlur={onLeave}>
+    <article
+      id={`spot-${spot.id || spot.name}`}
+      className="thing"
+      onMouseEnter={onEnter}
+      onMouseLeave={onLeave}
+      onFocus={onEnter}
+      onBlur={onLeave}
+    >
       <figure className={on ? "shot loaded" : "shot skel"}>
         <img src={spot.img} alt={spot.alt} loading="lazy" decoding="async" onLoad={() => setOn(true)} />
       </figure>
@@ -256,7 +315,9 @@ function SpotCard({
       <h3>{spot.name}</h3>
       <p>{spot.note}</p>
       <div className="links">
-        <a href={spot.href} target="_blank" rel="noreferrer">{spot.link}</a>
+        <a href={spot.href} target="_blank" rel="noreferrer">
+          {spot.link}
+        </a>
         {onHeart && (
           <button
             className={mine ? `heart on${pop ? " pop" : ""}` : `heart${pop ? " pop" : ""}`}
@@ -275,17 +336,7 @@ function SpotCard({
   );
 }
 
-function Lightbox({
-  shots,
-  index,
-  onClose,
-  onIndex,
-}: {
-  shots: Shot[];
-  index: number;
-  onClose: () => void;
-  onIndex: (n: number) => void;
-}) {
+function Lightbox({ shots, index, onClose, onIndex }: { shots: Shot[]; index: number; onClose: () => void; onIndex: (n: number) => void }) {
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") onClose();
@@ -299,10 +350,30 @@ function Lightbox({
   const shot = shots[index];
   return (
     <div className="lightbox" role="dialog" aria-modal="true" aria-label={shot.alt} onClick={onClose}>
-      <button type="button" className="btn lightbox-x" onClick={onClose}>Close</button>
-      <button type="button" className="btn" onClick={(e) => { e.stopPropagation(); onIndex((index - 1 + shots.length) % shots.length); }}>Prev</button>
+      <button type="button" className="btn lightbox-x" onClick={onClose}>
+        Close
+      </button>
+      <button
+        type="button"
+        className="btn"
+        onClick={(e) => {
+          e.stopPropagation();
+          onIndex((index - 1 + shots.length) % shots.length);
+        }}
+      >
+        Prev
+      </button>
       <img src={shot.src} alt={shot.alt} onClick={(e) => e.stopPropagation()} />
-      <button type="button" className="btn" onClick={(e) => { e.stopPropagation(); onIndex((index + 1) % shots.length); }}>Next</button>
+      <button
+        type="button"
+        className="btn"
+        onClick={(e) => {
+          e.stopPropagation();
+          onIndex((index + 1) % shots.length);
+        }}
+      >
+        Next
+      </button>
       <p>{shot.credit}</p>
     </div>
   );

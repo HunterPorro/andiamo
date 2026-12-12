@@ -10,7 +10,8 @@ export const PACK_DEFAULTS: Omit<PackItem, "tripId">[] = [
   {
     id: "etias",
     title: "ETIAS note for 2027",
-    detail: "US travelers are expected to need an ETIAS travel authorization before this trip. It is not a visa. Check the official EU site closer to departure.",
+    detail:
+      "US travelers are expected to need an ETIAS travel authorization before this trip. It is not a visa. Check the official EU site closer to departure.",
     scope: "personal",
   },
   {

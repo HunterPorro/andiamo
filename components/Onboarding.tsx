@@ -113,198 +113,218 @@ export function Onboarding({
 
   return (
     <div className="sheet-scrim onboard-scrim">
-    <div className="onboard" role="dialog" aria-modal="true" aria-label="Trip survey">
-      <header className="onboard-top">
-        <div className="progress" aria-hidden>
-          <i style={{ width: `${((step + 1) / STEPS) * 100}%` }} />
+      <div className="onboard" role="dialog" aria-modal="true" aria-label="Trip survey">
+        <header className="onboard-top">
+          <div className="progress" aria-hidden>
+            <i style={{ width: `${((step + 1) / STEPS) * 100}%` }} />
+          </div>
+          <span className="stepcount">
+            {step + 1} / {STEPS}
+          </span>
+        </header>
+
+        <div className={`onboard-stage ${dir > 0 ? "forward" : "back"}`} key={step}>
+          {step === 0 && (
+            <div className="q">
+              <p className="eyebrow">Villanova ’27 · early June</p>
+              <h1>What should the group call you?</h1>
+              <p className="sub">Your name shows on hearts, the date grid, and the plan. First name is enough.</p>
+              <input
+                className="biginput"
+                autoFocus
+                placeholder="Maya Chen"
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                aria-label="Your name"
+              />
+            </div>
+          )}
+
+          {step === 1 && (
+            <div className="q">
+              <p className="eyebrow">Length</p>
+              <h1>One week or two?</h1>
+              <p className="sub">Graduation is early June. A week is Rome, Florence, Athens, and one island. Two weeks adds the coast.</p>
+              <div className="choices">
+                {(
+                  [
+                    ["1", "1 week", "About Jun 5–13. Four stops. Fly into Rome, home from Athens."],
+                    ["2", "2 weeks", "Coast plus two islands. More trains and one ferry day."],
+                    ["either", "Either", "Use me wherever the overlap lands."],
+                  ] as const
+                ).map(([id, title, detail]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    className={form.length === id ? "choice on" : "choice"}
+                    aria-pressed={form.length === id}
+                    onClick={() => setForm({ ...form, length: id })}
+                  >
+                    <strong>{title}</strong>
+                    <span>{detail}</span>
+                    {form.length === id && <em className="tick">Selected</em>}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {step === 2 && (
+            <div className="q">
+              <p className="eyebrow">Dates</p>
+              <h1>Which days can you actually go?</h1>
+              <p className="sub">
+                Tap a start day, then an end day. Window is {pretty(WINDOW_START)} through {pretty(WINDOW_END)}. Right now{" "}
+                {pretty(form.freeFrom)} to {pretty(form.freeTo)}.
+              </p>
+              <DateGrid days={days} from={form.freeFrom} to={form.freeTo} onPick={pickDate} />
+            </div>
+          )}
+
+          {step === 3 && (
+            <div className="q">
+              <p className="eyebrow">Blackouts</p>
+              <h1>Any day inside that range you can’t do?</h1>
+              <p className="sub">Weddings, a sibling’s graduation, a flight you already hold. Skip this if the whole range works.</p>
+              <DateGrid days={days} from={form.freeFrom} to={form.freeTo} blackouts={form.blackouts} onPick={toggleBlackout} />
+            </div>
+          )}
+
+          {step === 4 && (
+            <div className="q">
+              <p className="eyebrow">Per person</p>
+              <h1>What can you spend, all in?</h1>
+              <p className="sub">Flights, a bed split about four ways, food, and getting around. Tickets and nightlife sit on top.</p>
+              <p className="budget-read">
+                {money(form.budgetMin)} – {money(form.budgetMax)}
+              </p>
+              <label className="range-label">
+                Lowest you can do
+                <input
+                  type="range"
+                  min={400}
+                  max={4500}
+                  step={50}
+                  value={form.budgetMin}
+                  onChange={(e) => {
+                    const budgetMin = Number(e.target.value);
+                    setForm((f) => ({ ...f, budgetMin, budgetMax: Math.max(f.budgetMax, budgetMin) }));
+                  }}
+                />
+              </label>
+              <label className="range-label">
+                Highest you’ll go
+                <input
+                  type="range"
+                  min={400}
+                  max={5000}
+                  step={50}
+                  value={form.budgetMax}
+                  onChange={(e) => {
+                    const budgetMax = Number(e.target.value);
+                    setForm((f) => ({ ...f, budgetMax, budgetMin: Math.min(f.budgetMin, budgetMax) }));
+                  }}
+                />
+              </label>
+            </div>
+          )}
+
+          {step === 5 && (
+            <div className="q">
+              <p className="eyebrow">Pick a few</p>
+              <h1>What do you want the days to feel like?</h1>
+              <p className="sub">Choose every one that sounds like your trip. The plan uses these when people want different things.</p>
+              <div className="vibes">
+                {VIBES.map((v) => (
+                  <button
+                    key={v}
+                    type="button"
+                    className={form.vibes.includes(v) ? "vibe on" : "vibe"}
+                    aria-pressed={form.vibes.includes(v)}
+                    onClick={() => toggleVibe(v)}
+                  >
+                    <img src={VIBE_PHOTO[v].src} alt="" />
+                    <span>
+                      <strong>{VIBE_LABEL[v]}</strong>
+                      {VIBE_HINT[v]}
+                      {form.vibes.includes(v) && <em className="tick">Selected</em>}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {step === 6 && (
+            <div className="q">
+              <p className="eyebrow">Where you sleep</p>
+              <h1>How nice does the bed need to be?</h1>
+              <p className="sub">Mid-range is a shared apartment. Santorini and Mykonos jump a tier even when you don’t mean to.</p>
+              <div className="choices">
+                {TIERS.map((tier) => (
+                  <button
+                    key={tier}
+                    type="button"
+                    className={form.lodging === tier ? "choice on" : "choice"}
+                    aria-pressed={form.lodging === tier}
+                    onClick={() => setForm({ ...form, lodging: tier })}
+                  >
+                    <strong>{TIER_LABEL[tier]}</strong>
+                    <span>{BED[tier]}</span>
+                    {form.lodging === tier && <em className="tick">Selected</em>}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {step === 7 && (
+            <div className="q done">
+              <div className="confetti" aria-hidden>
+                {Array.from({ length: 18 }).map((_, i) => (
+                  <i
+                    key={i}
+                    style={{
+                      left: `${(i * 53) % 100}%`,
+                      animationDelay: `${(i % 6) * 0.08}s`,
+                      background: ["#006ce4", "#e8590c", "#0ca678", "#003580"][i % 4],
+                    }}
+                  />
+                ))}
+              </div>
+              <p className="eyebrow">You’re in</p>
+              <h1>{form.name.trim().split(" ")[0]}, the group can see you.</h1>
+              <p className="sub">
+                {pretty(form.freeFrom)} to {pretty(form.freeTo)}, {money(form.budgetMin)}–{money(form.budgetMax)},{" "}
+                {form.length === "either" ? "one or two weeks" : form.length === "1" ? "one week" : "two weeks"}. Hearts come next.
+              </p>
+            </div>
+          )}
         </div>
-        <span className="stepcount">
-          {step + 1} / {STEPS}
-        </span>
-      </header>
 
-      <div className={`onboard-stage ${dir > 0 ? "forward" : "back"}`} key={step}>
-        {step === 0 && (
-          <div className="q">
-            <p className="eyebrow">Villanova ’27 · early June</p>
-            <h1>What should the group call you?</h1>
-            <p className="sub">Your name shows on hearts, the date grid, and the plan. First name is enough.</p>
-            <input
-              className="biginput"
-              autoFocus
-              placeholder="Maya Chen"
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-              aria-label="Your name"
-            />
-          </div>
-        )}
-
-        {step === 1 && (
-          <div className="q">
-            <p className="eyebrow">Length</p>
-            <h1>One week or two?</h1>
-            <p className="sub">Graduation is early June. A week is Rome, Florence, Athens, and one island. Two weeks adds the coast.</p>
-            <div className="choices">
-              {(
-                [
-                  ["1", "1 week", "About Jun 5–13. Four stops. Fly into Rome, home from Athens."],
-                  ["2", "2 weeks", "Coast plus two islands. More trains and one ferry day."],
-                  ["either", "Either", "Use me wherever the overlap lands."],
-                ] as const
-              ).map(([id, title, detail]) => (
-                <button key={id} type="button" className={form.length === id ? "choice on" : "choice"} aria-pressed={form.length === id} onClick={() => setForm({ ...form, length: id })}>
-                  <strong>{title}</strong>
-                  <span>{detail}</span>
-                  {form.length === id && <em className="tick">Selected</em>}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {step === 2 && (
-          <div className="q">
-            <p className="eyebrow">Dates</p>
-            <h1>Which days can you actually go?</h1>
-            <p className="sub">
-              Tap a start day, then an end day. Window is {pretty(WINDOW_START)} through {pretty(WINDOW_END)}. Right now{" "}
-              {pretty(form.freeFrom)} to {pretty(form.freeTo)}.
-            </p>
-            <DateGrid days={days} from={form.freeFrom} to={form.freeTo} onPick={pickDate} />
-          </div>
-        )}
-
-        {step === 3 && (
-          <div className="q">
-            <p className="eyebrow">Blackouts</p>
-            <h1>Any day inside that range you can’t do?</h1>
-            <p className="sub">Weddings, a sibling’s graduation, a flight you already hold. Skip this if the whole range works.</p>
-            <DateGrid days={days} from={form.freeFrom} to={form.freeTo} blackouts={form.blackouts} onPick={toggleBlackout} />
-          </div>
-        )}
-
-        {step === 4 && (
-          <div className="q">
-            <p className="eyebrow">Per person</p>
-            <h1>What can you spend, all in?</h1>
-            <p className="sub">Flights, a bed split about four ways, food, and getting around. Tickets and nightlife sit on top.</p>
-            <p className="budget-read">
-              {money(form.budgetMin)} – {money(form.budgetMax)}
-            </p>
-            <label className="range-label">
-              Lowest you can do
-              <input
-                type="range"
-                min={400}
-                max={4500}
-                step={50}
-                value={form.budgetMin}
-                onChange={(e) => {
-                  const budgetMin = Number(e.target.value);
-                  setForm((f) => ({ ...f, budgetMin, budgetMax: Math.max(f.budgetMax, budgetMin) }));
-                }}
-              />
-            </label>
-            <label className="range-label">
-              Highest you’ll go
-              <input
-                type="range"
-                min={400}
-                max={5000}
-                step={50}
-                value={form.budgetMax}
-                onChange={(e) => {
-                  const budgetMax = Number(e.target.value);
-                  setForm((f) => ({ ...f, budgetMax, budgetMin: Math.min(f.budgetMin, budgetMax) }));
-                }}
-              />
-            </label>
-          </div>
-        )}
-
-        {step === 5 && (
-          <div className="q">
-            <p className="eyebrow">Pick a few</p>
-            <h1>What do you want the days to feel like?</h1>
-            <p className="sub">Choose every one that sounds like your trip. The plan uses these when people want different things.</p>
-            <div className="vibes">
-              {VIBES.map((v) => (
-                <button key={v} type="button" className={form.vibes.includes(v) ? "vibe on" : "vibe"} aria-pressed={form.vibes.includes(v)} onClick={() => toggleVibe(v)}>
-                  <img src={VIBE_PHOTO[v].src} alt="" />
-                  <span>
-                    <strong>{VIBE_LABEL[v]}</strong>
-                    {VIBE_HINT[v]}
-                    {form.vibes.includes(v) && <em className="tick">Selected</em>}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {step === 6 && (
-          <div className="q">
-            <p className="eyebrow">Where you sleep</p>
-            <h1>How nice does the bed need to be?</h1>
-            <p className="sub">Mid-range is a shared apartment. Santorini and Mykonos jump a tier even when you don’t mean to.</p>
-            <div className="choices">
-              {TIERS.map((tier) => (
-                <button key={tier} type="button" className={form.lodging === tier ? "choice on" : "choice"} aria-pressed={form.lodging === tier} onClick={() => setForm({ ...form, lodging: tier })}>
-                  <strong>{TIER_LABEL[tier]}</strong>
-                  <span>{BED[tier]}</span>
-                  {form.lodging === tier && <em className="tick">Selected</em>}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {step === 7 && (
-          <div className="q done">
-            <div className="confetti" aria-hidden>
-              {Array.from({ length: 18 }).map((_, i) => (
-                <i key={i} style={{ left: `${(i * 53) % 100}%`, animationDelay: `${(i % 6) * 0.08}s`, background: ["#006ce4", "#e8590c", "#0ca678", "#003580"][i % 4] }} />
-              ))}
-            </div>
-            <p className="eyebrow">You’re in</p>
-            <h1>{form.name.trim().split(" ")[0]}, the group can see you.</h1>
-            <p className="sub">
-              {pretty(form.freeFrom)} to {pretty(form.freeTo)}, {money(form.budgetMin)}–{money(form.budgetMax)},{" "}
-              {form.length === "either" ? "one or two weeks" : form.length === "1" ? "one week" : "two weeks"}. Hearts come next.
-            </p>
-          </div>
-        )}
+        <footer className="onboard-bar">
+          {error && <p className="err">{error}</p>}
+          <button type="button" className="textbtn" onClick={() => (step === 0 ? onLater() : go(step - 1))} disabled={saving}>
+            {step === 0 ? "Not now" : "Back"}
+          </button>
+          {step === 3 || step === 5 ? (
+            <button type="button" className="textbtn" onClick={() => go(step + 1)}>
+              Skip
+            </button>
+          ) : (
+            <span className="skip-slot" />
+          )}
+          {step < 7 ? (
+            <button type="button" className="btn primary" disabled={!canNext} onClick={() => go(step + 1)}>
+              Continue
+            </button>
+          ) : (
+            <button type="button" className="btn primary" disabled={saving} onClick={() => onDone({ ...form, name: form.name.trim() })}>
+              {saving ? "Saving…" : "See the group"}
+            </button>
+          )}
+        </footer>
       </div>
-
-      <footer className="onboard-bar">
-        {error && <p className="err">{error}</p>}
-        <button type="button" className="textbtn" onClick={() => (step === 0 ? onLater() : go(step - 1))} disabled={saving}>
-          {step === 0 ? "Not now" : "Back"}
-        </button>
-        {step === 3 || step === 5 ? (
-          <button type="button" className="textbtn" onClick={() => go(step + 1)}>
-            Skip
-          </button>
-        ) : (
-          <span className="skip-slot" />
-        )}
-        {step < 7 ? (
-          <button type="button" className="btn primary" disabled={!canNext} onClick={() => go(step + 1)}>
-            Continue
-          </button>
-        ) : (
-          <button
-            type="button"
-            className="btn primary"
-            disabled={saving}
-            onClick={() => onDone({ ...form, name: form.name.trim() })}
-          >
-            {saving ? "Saving…" : "See the group"}
-          </button>
-        )}
-      </footer>
-    </div>
     </div>
   );
 }

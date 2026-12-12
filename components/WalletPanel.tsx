@@ -189,7 +189,9 @@ export function WalletPanel({
         <p className="kicker">Trip wallet</p>
         <h2>Pool the money, then the organizer books</h2>
         {me && youOwe > 0 && youBy && (
-          <p className="you-owe">You owe {money(youOwe)} by {pretty(youBy)}.</p>
+          <p className="you-owe">
+            You owe {money(youOwe)} by {pretty(youBy)}.
+          </p>
         )}
         {!me && onClaim && <WhoPicker members={members} onClaim={onClaim} />}
         <div className="facts">
@@ -227,7 +229,8 @@ export function WalletPanel({
           </tbody>
         </table>
         <p className="fine">
-          Payments collect to the organizer’s Stripe account{organizer ? ` (${organizer.name.split(" ")[0]})` : ""}. The organizer books the flights, the villa, and the ferry, and pays the host. Andiamo does not hold the money.
+          Payments collect to the organizer’s Stripe account{organizer ? ` (${organizer.name.split(" ")[0]})` : ""}. The organizer books the
+          flights, the villa, and the ferry, and pays the host. Andiamo does not hold the money.
           {feePercent > 0 ? ` A ${feePercent}% platform fee is added as its own line at checkout.` : " The platform fee is 0%."}
           {passFee
             ? " Stripe processing is a separate line the payer pays, about 2.9% plus $0.30."
@@ -258,11 +261,15 @@ export function WalletPanel({
               Zelle
               <input value={zelle} onChange={(e) => setZelle(e.target.value)} placeholder="name or email" aria-label="Zelle" />
             </label>
-            <button className="btn" type="submit" disabled={busy !== null}>Save for the group</button>
+            <button className="btn" type="submit" disabled={busy !== null}>
+              Save for the group
+            </button>
           </form>
         )}
         <p className={paymentsLive ? "mode" : "callout"}>
-          {paymentsLive ? "Stripe checkout is live on this server." : "Demo checkout. Pay my share records the share on this trip. No card is charged."}
+          {paymentsLive
+            ? "Stripe checkout is live on this server."
+            : "Demo checkout. Pay my share records the share on this trip. No card is charged."}
         </p>
       </section>
 
@@ -276,7 +283,9 @@ export function WalletPanel({
           <section className="card" key={pool.id}>
             <div className="split">
               <div>
-                <p className="kicker">{kindLabel(pool.kind)} · due {pretty(pool.due)}</p>
+                <p className="kicker">
+                  {kindLabel(pool.kind)} · due {pretty(pool.due)}
+                </p>
                 <h3>{pool.title}</h3>
               </div>
               <div className="price">{money(dueNow)}</div>
@@ -285,7 +294,9 @@ export function WalletPanel({
             <div className="meter" aria-label={`${pct}% paid`}>
               <i style={{ width: `${pct}%` }} />
             </div>
-            <p className="fine">{money(paid)} paid · {money(dueNow - paid)} pending</p>
+            <p className="fine">
+              {money(paid)} paid · {money(dueNow - paid)} pending
+            </p>
             <ul className="ledger">
               {pool.shares.map((share) => {
                 const person = members.find((member) => member.id === share.memberId);
@@ -299,30 +310,61 @@ export function WalletPanel({
                     </span>
                     <span>
                       <strong>{firstName(members, share.memberId)}</strong>
-                      <em>{share.status === "paid" ? `Paid ${share.method === "outside" ? "outside the app" : "in the app"}` : `Owes · due ${pretty(pool.due)}`}</em>
+                      <em>
+                        {share.status === "paid"
+                          ? `Paid ${share.method === "outside" ? "outside the app" : "in the app"}`
+                          : `Owes · due ${pretty(pool.due)}`}
+                      </em>
                     </span>
                     <b>{money(share.amount)}</b>
                     {share.status === "pending" && mine && (
                       <>
-                        <button className="btn primary" type="button" disabled={busy !== null} aria-label={`Pay ${firstName(members, share.memberId)}'s ${money(share.amount)} share of ${pool.title}`} onClick={() => pay(pool.id, share.memberId)}>
+                        <button
+                          className="btn primary"
+                          type="button"
+                          disabled={busy !== null}
+                          aria-label={`Pay ${firstName(members, share.memberId)}'s ${money(share.amount)} share of ${pool.title}`}
+                          onClick={() => pay(pool.id, share.memberId)}
+                        >
                           Pay my share
                         </button>
-                        <a className="btn" href={venmoRequest(share.amount, `${pool.title} · Andiamo`, venmo)} target="_blank" rel="noreferrer">
+                        <a
+                          className="btn"
+                          href={venmoRequest(share.amount, `${pool.title} · Andiamo`, venmo)}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
                           Request via Venmo
                         </a>
-                        <a className="btn" href={`https://www.zellepay.com/?amount=${share.amount}&note=${encodeURIComponent(`${pool.title} · Andiamo`)}`} target="_blank" rel="noreferrer">
+                        <a
+                          className="btn"
+                          href={`https://www.zellepay.com/?amount=${share.amount}&note=${encodeURIComponent(`${pool.title} · Andiamo`)}`}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
                           Request {money(share.amount)} via Zelle{zelle ? ` · ${zelle}` : ""}
                         </a>
                       </>
                     )}
                     {share.status === "pending" && isOrganizer && confirmKey !== key && (
-                      <button className="btn" type="button" disabled={busy !== null} aria-label={`Mark ${firstName(members, share.memberId)} paid outside the app for ${pool.title}`} onClick={() => setConfirmKey(key)}>
+                      <button
+                        className="btn"
+                        type="button"
+                        disabled={busy !== null}
+                        aria-label={`Mark ${firstName(members, share.memberId)} paid outside the app for ${pool.title}`}
+                        onClick={() => setConfirmKey(key)}
+                      >
                         Mark paid outside the app
                       </button>
                     )}
                     {share.status === "pending" && isOrganizer && confirmKey === key && (
                       <>
-                        <button className="btn primary" type="button" disabled={busy !== null} onClick={() => markOutside(pool.id, share.memberId)}>
+                        <button
+                          className="btn primary"
+                          type="button"
+                          disabled={busy !== null}
+                          onClick={() => markOutside(pool.id, share.memberId)}
+                        >
                           Confirm paid
                         </button>
                         <button className="btn" type="button" onClick={() => setConfirmKey(null)}>
@@ -350,9 +392,15 @@ export function WalletPanel({
               </span>
             </li>
           ))}
-          {!activity.length && <li><span>No payments yet.</span></li>}
+          {!activity.length && (
+            <li>
+              <span>No payments yet.</span>
+            </li>
+          )}
         </ul>
-        <p className="fine">Venmo and Zelle open a request. Andiamo stays the ledger and does not mark a share paid until the organizer confirms it.</p>
+        <p className="fine">
+          Venmo and Zelle open a request. Andiamo stays the ledger and does not mark a share paid until the organizer confirms it.
+        </p>
       </section>
 
       <section className="card">
@@ -367,7 +415,9 @@ export function WalletPanel({
             Kind
             <select value={kind} onChange={(e) => setKind(e.target.value as PoolKind)}>
               {KINDS.map((row) => (
-                <option key={row.id} value={row.id}>{row.label}</option>
+                <option key={row.id} value={row.id}>
+                  {row.label}
+                </option>
               ))}
             </select>
           </label>
@@ -386,7 +436,10 @@ export function WalletPanel({
             Due
             <input type="date" value={due} onChange={(e) => setDue(e.target.value)} />
           </label>
-          <p className="fine">Pool total {money(total)}{scope === "each" ? `, ${money(amount)} each` : ", split equally unless you set custom amounts"}.</p>
+          <p className="fine">
+            Pool total {money(total)}
+            {scope === "each" ? `, ${money(amount)} each` : ", split equally unless you set custom amounts"}.
+          </p>
           <label className="checkline">
             <input type="checkbox" checked={custom} onChange={(e) => setCustom(e.target.checked)} /> Custom amounts
           </label>
@@ -420,9 +473,13 @@ export function WalletPanel({
             const each = Math.floor(expense.amount / Math.max(1, expense.memberIds.length));
             return (
               <li key={expense.id}>
-                <span className="avatar" style={{ background: "#003580" }}>{firstName(members, expense.payerId).slice(0, 1)}</span>
+                <span className="avatar" style={{ background: "#003580" }}>
+                  {firstName(members, expense.payerId).slice(0, 1)}
+                </span>
                 <span>
-                  <strong>{firstName(members, expense.payerId)} paid {expense.title}</strong>
+                  <strong>
+                    {firstName(members, expense.payerId)} paid {expense.title}
+                  </strong>
                   <em>Everyone in the split owes {money(each)}</em>
                 </span>
                 <b>{money(expense.amount)}</b>
@@ -443,7 +500,9 @@ export function WalletPanel({
             Who paid
             <select value={payerId} onChange={(e) => setPayerId(e.target.value)}>
               {members.map((member) => (
-                <option key={member.id} value={member.id}>{member.name}</option>
+                <option key={member.id} value={member.id}>
+                  {member.name}
+                </option>
               ))}
             </select>
           </label>
@@ -455,7 +514,9 @@ export function WalletPanel({
             Total, USD
             <input type="number" min={1} value={expenseAmount} onChange={(e) => setExpenseAmount(Number(e.target.value))} />
           </label>
-          <button className="btn" type="submit" disabled={busy !== null}>Add expense</button>
+          <button className="btn" type="submit" disabled={busy !== null}>
+            Add expense
+          </button>
         </form>
       </section>
     </div>

@@ -63,7 +63,8 @@ export function DayBoard({
               const current = drag.current;
               drag.current = null;
               if (!current) return;
-              if (current.type === "day" && onMoveStop && day.stopIndex >= 0 && current.stop !== day.stopIndex) onMoveStop(current.stop, day.stopIndex);
+              if (current.type === "day" && onMoveStop && day.stopIndex >= 0 && current.stop !== day.stopIndex)
+                onMoveStop(current.stop, day.stopIndex);
               if (current.type === "item" && onMoveItem) onMoveItem(current.id, day.date, "morning");
             }}
           >
@@ -144,7 +145,12 @@ export function DayBoard({
                           </button>
                         )}
                         {onRemoveItem && (
-                          <button type="button" className="textbtn" aria-label={`Remove ${item.title}`} onClick={() => onRemoveItem(item.id)}>
+                          <button
+                            type="button"
+                            className="textbtn"
+                            aria-label={`Remove ${item.title}`}
+                            onClick={() => onRemoveItem(item.id)}
+                          >
                             Remove
                           </button>
                         )}

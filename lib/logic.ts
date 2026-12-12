@@ -339,7 +339,9 @@ export function buildPlan(members: Member[], hearts: Heart[]) {
   });
   if (tiers.size >= 3) {
     const bits = [...tiers.entries()].map(([tier, people]) => `${TIER_LABEL[tier]} (${namesOf(people)})`);
-    conflicts.push(`Lodging votes are split: ${bits.join(", ")}. Costs here use ${TIER_LABEL[lodging]}, the researched baseline when that is the middle setting.`);
+    conflicts.push(
+      `Lodging votes are split: ${bits.join(", ")}. Costs here use ${TIER_LABEL[lodging]}, the researched baseline when that is the middle setting.`,
+    );
   }
   const pricey = hearts.filter((h) => h.targetId === "santorini" || h.targetId === "mykonos");
   if (winner.d.id === "italy-greece" && pricey.length && ceiling <= 2200) {
@@ -523,13 +525,7 @@ export function stopsFromQuery(raw: string | undefined, fallback: PlanStop[]): P
   return stops.length ? stops : fallback;
 }
 
-export function daysFromStops(
-  stops: PlanStop[],
-  start: string,
-  hearts: Heart[],
-  members: Member[],
-  homeNote: string,
-): ItineraryDay[] {
+export function daysFromStops(stops: PlanStop[], start: string, hearts: Heart[], members: Member[], homeNote: string): ItineraryDay[] {
   const days: ItineraryDay[] = [];
   let date = start;
   let n = 1;

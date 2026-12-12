@@ -1,6 +1,25 @@
 import fs from "fs";
 import path from "path";
-import type { Bundle, Check, DepositItem, Expense, Heart, HeartType, Member, MemberInput, PackCheck, PackItem, PayMethod, PlanItem, Poll, PoolItem, SlotName, Trip, TripSetting, Vote } from "./types";
+import type {
+  Bundle,
+  Check,
+  DepositItem,
+  Expense,
+  Heart,
+  HeartType,
+  Member,
+  MemberInput,
+  PackCheck,
+  PackItem,
+  PayMethod,
+  PlanItem,
+  Poll,
+  PoolItem,
+  SlotName,
+  Trip,
+  TripSetting,
+  Vote,
+} from "./types";
 import { demoPackChecks } from "./packing";
 import { demoPolls, demoVotes } from "./polls";
 import { demoExpenses, demoPools } from "./wallet";
@@ -40,7 +59,19 @@ function seed(): DB {
     m("maya", tripId, "Maya Chen", 1600, 2800, "2027-06-01", "2027-06-20", [], "either", ["food", "history", "beaches"], "mid"),
     m("jordan", tripId, "Jordan Hale", 1500, 3800, "2027-06-02", "2027-06-22", [], "2", ["beaches", "nightlife", "islands"], "boutique"),
     m("priya", tripId, "Priya Shah", 1100, 2000, "2027-06-05", "2027-06-14", [], "1", ["food", "hiking", "history"], "budget"),
-    m("alex", tripId, "Alex Rivera", 1700, 3400, "2027-06-04", "2027-06-21", ["2027-06-16"], "either", ["islands", "beaches", "food"], "mid"),
+    m(
+      "alex",
+      tripId,
+      "Alex Rivera",
+      1700,
+      3400,
+      "2027-06-04",
+      "2027-06-21",
+      ["2027-06-16"],
+      "either",
+      ["islands", "beaches", "food"],
+      "mid",
+    ),
     m("sam", tripId, "Sam Okonkwo", 900, 1800, "2027-06-05", "2027-06-13", [], "1", ["history", "food"], "hostel"),
   ];
   const hearts: Heart[] = [
@@ -312,7 +343,9 @@ export function saveMember(code: string, input: MemberInput): Promise<Member | n
     const db = await readDb();
     const trip = db.trips.find((t) => t.code === code);
     if (!trip) return null;
-    const name = String(input.name || "").trim().slice(0, 40);
+    const name = String(input.name || "")
+      .trim()
+      .slice(0, 40);
     if (!name) return null;
     let budgetMin = Math.round(Number(input.budgetMin) || 0);
     let budgetMax = Math.round(Number(input.budgetMax) || 0);
@@ -355,12 +388,7 @@ export function saveMember(code: string, input: MemberInput): Promise<Member | n
   });
 }
 
-export function toggleHeart(
-  code: string,
-  memberId: string,
-  targetType: HeartType,
-  targetId: string,
-): Promise<Bundle | null> {
+export function toggleHeart(code: string, memberId: string, targetType: HeartType, targetId: string): Promise<Bundle | null> {
   return locked(async () => {
     const db = await readDb();
     const trip = db.trips.find((t) => t.code === code);
@@ -369,11 +397,7 @@ export function toggleHeart(
     if (!member) return null;
     if (targetType !== "itinerary" && targetType !== "city" && targetType !== "activity") return null;
     const idx = db.hearts.findIndex(
-      (heart) =>
-        heart.tripId === trip.id &&
-        heart.memberId === memberId &&
-        heart.targetType === targetType &&
-        heart.targetId === targetId,
+      (heart) => heart.tripId === trip.id && heart.memberId === memberId && heart.targetType === targetType && heart.targetId === targetId,
     );
     if (idx >= 0) db.hearts.splice(idx, 1);
     else {
@@ -385,8 +409,8 @@ export function toggleHeart(
         targetId: String(targetId).slice(0, 80),
       });
     }
-  await writeDb(db);
-  return bundleOf(db, code);
+    await writeDb(db);
+    return bundleOf(db, code);
   });
 }
 
@@ -408,7 +432,10 @@ export function toggleCheck(code: string, memberId: string, item: string): Promi
   });
 }
 
-export function addPool(code: string, input: Omit<PoolItem, "id" | "tripId" | "createdAt" | "shares"> & { shares?: PoolItem["shares"] }): Promise<Bundle | null> {
+export function addPool(
+  code: string,
+  input: Omit<PoolItem, "id" | "tripId" | "createdAt" | "shares"> & { shares?: PoolItem["shares"] },
+): Promise<Bundle | null> {
   return locked(async () => {
     const db = await readDb();
     const trip = db.trips.find((t) => t.code === code);
@@ -424,7 +451,10 @@ export function addPool(code: string, input: Omit<PoolItem, "id" | "tripId" | "c
           amount: Math.max(0, Math.round(Number(share.amount) || 0)),
           status: "pending" as const,
         }))
-      : equalShares(members.map((mem) => mem.id), total);
+      : equalShares(
+          members.map((mem) => mem.id),
+          total,
+        );
     db.pools.push({
       id: crypto.randomUUID(),
       tripId: trip.id,
@@ -442,7 +472,10 @@ export function addPool(code: string, input: Omit<PoolItem, "id" | "tripId" | "c
   });
 }
 
-export function addExpense(code: string, input: { payerId: string; title: string; amount: number; memberIds?: string[] }): Promise<Bundle | null> {
+export function addExpense(
+  code: string,
+  input: { payerId: string; title: string; amount: number; memberIds?: string[] },
+): Promise<Bundle | null> {
   return locked(async () => {
     const db = await readDb();
     const trip = db.trips.find((t) => t.code === code);
@@ -540,7 +573,10 @@ export function createPoll(code: string, input: { question: string; options: str
     const trip = db.trips.find((t) => t.code === code);
     if (!trip) return null;
     ensureDemoPolls(db, trip);
-    const options = (input.options || []).map((label) => String(label).trim()).filter(Boolean).slice(0, 4);
+    const options = (input.options || [])
+      .map((label) => String(label).trim())
+      .filter(Boolean)
+      .slice(0, 4);
     if (options.length < 2 || !String(input.question || "").trim()) return null;
     db.polls = db.polls || [];
     db.polls.push({

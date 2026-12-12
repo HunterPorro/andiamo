@@ -23,11 +23,15 @@ export function ItineraryView({ bundle, stopsQuery }: { bundle: Bundle; stopsQue
   const winner = plan.winnerId ? destById(plan.winnerId) : null;
   const base = initialStops(plan);
   const stops = stopsFromQuery(stopsQuery, base);
-  const baseNights = Math.max(1, base.reduce((sum, stop) => sum + stop.nights, 0));
-  const nights = Math.max(1, stops.reduce((sum, stop) => sum + stop.nights, 0));
-  const cost = plan.cost
-    ? adjustCost(plan.cost, nights / baseNights, Math.max(1, stops.length) / Math.max(1, base.length))
-    : null;
+  const baseNights = Math.max(
+    1,
+    base.reduce((sum, stop) => sum + stop.nights, 0),
+  );
+  const nights = Math.max(
+    1,
+    stops.reduce((sum, stop) => sum + stop.nights, 0),
+  );
+  const cost = plan.cost ? adjustCost(plan.cost, nights / baseNights, Math.max(1, stops.length) / Math.max(1, base.length)) : null;
   const end = addDays(plan.start, nights);
   const people = Math.max(1, bundle.members.length);
   const ceiling = plan.budget?.ok ? plan.budget.ceiling : null;
@@ -83,8 +87,8 @@ function Split({ cost, people, ceiling }: { cost: Cost; people: number; ceiling:
       <p className="price">{moneyEur(mid)}</p>
       <p className="per">per person</p>
       <p>
-        {moneyEur(mid * people)} for {people} {people === 1 ? "person" : "people"}.
-        {fit ? ` ${fit}.` : ""} Range {moneyRangeEur(cost.total)} per person.
+        {moneyEur(mid * people)} for {people} {people === 1 ? "person" : "people"}.{fit ? ` ${fit}.` : ""} Range {moneyRangeEur(cost.total)}{" "}
+        per person.
       </p>
       {rows.map(([label, range]) => (
         <div className="split" key={label}>

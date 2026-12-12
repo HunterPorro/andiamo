@@ -15,14 +15,21 @@ const HERO = {
 
 const RoutesMap = dynamic(() => import("./RouteMap").then((m) => m.RoutesMap), {
   ssr: false,
-  loading: () => <div className="map-fallback skel" role="status">Loading the map…</div>,
+  loading: () => (
+    <div className="map-fallback skel" role="status">
+      Loading the map…
+    </div>
+  ),
 });
 
 const FAQ = [
   { q: "Is this a booking site?", a: "No. Links open the airline, the train, or the hotel search. Nothing here is a held seat." },
   { q: "Who can see the answers?", a: "Anyone with the trip link. There is no account. Send it only to the group." },
   { q: "What if the budgets don’t overlap?", a: "The plan says so, in plain language, and shows a cheaper trip that does fit." },
-  { q: "Where do the numbers come from?", a: "Researched June estimates for one person. Mid-range is the researched total. Other comfort levels scale lodging and food only." },
+  {
+    q: "Where do the numbers come from?",
+    a: "Researched June estimates for one person. Mid-range is the researched total. Other comfort levels scale lodging and food only.",
+  },
   { q: "Can we skip Italy?", a: "Yes. Puerto Rico, the Yucatán, and Portugal are in the compare tab for that argument." },
 ];
 
@@ -110,12 +117,7 @@ export function Landing() {
               <strong>Have an invite?</strong>
               <label>
                 <em>Enter code</em>
-                <input
-                  aria-label="Invite code"
-                  placeholder="Trip code"
-                  value={code}
-                  onChange={(e) => setCode(e.target.value)}
-                />
+                <input aria-label="Invite code" placeholder="Trip code" value={code} onChange={(e) => setCode(e.target.value)} />
               </label>
               <button className="btn" type="submit">
                 Enter code
@@ -148,7 +150,9 @@ export function Landing() {
         <p className="kicker">Who it’s for</p>
         <h2>Built for the Villanova class of 2027 trip.</h2>
         <p>
-          One class, flying from Philadelphia or New York in early June, trying to agree before the group chat does it for them. The five people on the demo are fictional, so you can click around before you send a real link. Nobody has reviewed this, and nobody has been paid to say they love it.
+          One class, flying from Philadelphia or New York in early June, trying to agree before the group chat does it for them. The five
+          people on the demo are fictional, so you can click around before you send a real link. Nobody has reviewed this, and nobody has
+          been paid to say they love it.
         </p>
       </section>
 
@@ -162,7 +166,13 @@ export function Landing() {
             const on = route.id === routeId;
             return (
               <button key={route.id} type="button" className={on ? "route-card on" : "route-card"} onClick={() => setRouteId(route.id)}>
-                <Image src={city.image} alt={`${city.name}, the first stop on ${route.name}`} width={640} height={420} sizes="(max-width: 860px) 100vw, 280px" />
+                <Image
+                  src={city.image}
+                  alt={`${city.name}, the first stop on ${route.name}`}
+                  width={640}
+                  height={420}
+                  sizes="(max-width: 860px) 100vw, 280px"
+                />
                 <span className="price-line">{moneyEur(from)} per person</span>
                 <strong>{route.name}</strong>
                 <em>
@@ -201,7 +211,10 @@ export function Landing() {
 
       <footer className="land-foot">
         <strong>Andiamo</strong>
-        <p>Estimates, not bookings. Prices researched Dec 2026. They change. The sample group is at nova27. Affiliate links help fund Andiamo. Airbnb searches are not commissioned.</p>
+        <p>
+          Estimates, not bookings. Prices researched Dec 2026. They change. The sample group is at nova27. Affiliate links help fund
+          Andiamo. Airbnb searches are not commissioned.
+        </p>
         <a href="/t/nova27">Open the demo</a>
       </footer>
     </div>

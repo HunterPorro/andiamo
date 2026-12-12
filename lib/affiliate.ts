@@ -114,9 +114,10 @@ export function outbound(query: OutQuery) {
     return { url: url.toString(), commissioned: false, label: "Google Flights" };
   }
   if (provider === "skyscanner") {
-    const path = returnFrom && returnFrom !== destination
-      ? `${origin}/${destination}/${yymmdd(depart)}/${returnFrom}/${origin}/${yymmdd(ret)}`
-      : `${origin}/${destination}/${yymmdd(depart)}/${yymmdd(ret)}`;
+    const path =
+      returnFrom && returnFrom !== destination
+        ? `${origin}/${destination}/${yymmdd(depart)}/${returnFrom}/${origin}/${yymmdd(ret)}`
+        : `${origin}/${destination}/${yymmdd(depart)}/${yymmdd(ret)}`;
     const url = new URL(`https://www.skyscanner.com/transport/flights/${path}/`);
     url.searchParams.set("adultsv2", adults);
     url.searchParams.set("currency", "USD");

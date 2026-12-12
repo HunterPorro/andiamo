@@ -15,13 +15,7 @@ export async function generateMetadata({ params }: { params: { code: string } })
   };
 }
 
-export default async function ItineraryPage({
-  params,
-  searchParams,
-}: {
-  params: { code: string };
-  searchParams: { stops?: string };
-}) {
+export default async function ItineraryPage({ params, searchParams }: { params: { code: string }; searchParams: { stops?: string } }) {
   const bundle = await getBundle(params.code);
   if (!bundle) notFound();
   return <ItineraryView bundle={bundle} stopsQuery={searchParams.stops} />;

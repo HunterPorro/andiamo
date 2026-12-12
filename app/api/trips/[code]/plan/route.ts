@@ -84,7 +84,13 @@ export async function POST(req: Request, { params }: { params: { code: string } 
       }),
     });
     if (!res.ok) {
-      return Response.json({ source: "canned", summary: canned.summary, stops: canned.stops, plan, note: `Grok did not answer (${res.status}).` });
+      return Response.json({
+        source: "canned",
+        summary: canned.summary,
+        stops: canned.stops,
+        plan,
+        note: `Grok did not answer (${res.status}).`,
+      });
     }
     const json = await res.json();
     const narrative = json.choices?.[0]?.message?.content || "";
@@ -92,7 +98,13 @@ export async function POST(req: Request, { params }: { params: { code: string } 
     const parsed = match ? JSON.parse(match[0]) : null;
     const grokStops = parsed ? nightsFromModel(current, parsed.nights) : null;
     if (!grokStops) {
-      return Response.json({ source: "canned", summary: canned.summary, stops: canned.stops, plan, note: "Grok’s note did not change the nights, so this is the built-in suggestion." });
+      return Response.json({
+        source: "canned",
+        summary: canned.summary,
+        stops: canned.stops,
+        plan,
+        note: "Grok’s note did not change the nights, so this is the built-in suggestion.",
+      });
     }
     const summary = typeof parsed.summary === "string" ? parsed.summary.slice(0, 320) : canned.summary;
     return Response.json({ source: "grok", summary, stops: grokStops, plan });

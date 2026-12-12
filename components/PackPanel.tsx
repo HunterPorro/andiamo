@@ -66,9 +66,14 @@ export function PackPanel({
       <section className="card">
         <p className="kicker">Before you fly</p>
         <h2>Packing and documents</h2>
-        <p>Personal items are yours. Shared items are one check for the whole group. Passport and ETIAS are the ones that actually stop a June 2027 trip.</p>
+        <p>
+          Personal items are yours. Shared items are one check for the whole group. Passport and ETIAS are the ones that actually stop a
+          June 2027 trip.
+        </p>
         {!me && onClaim && <WhoPicker members={bundle.members} onClaim={onClaim} />}
-        {!me && !onClaim && <p className="callout">Add your name on the survey to check off your own items. Shared items stay visible either way.</p>}
+        {!me && !onClaim && (
+          <p className="callout">Add your name on the survey to check off your own items. Shared items stay visible either way.</p>
+        )}
         {note && (
           <p className="callout" role="status">
             {note}
@@ -83,7 +88,11 @@ export function PackPanel({
               .filter((item) => item.scope === scopeId)
               .map((item) => {
                 const done = isPacked(checks, item.id, item.scope, me?.id || null);
-                const count = packedCount(checks, item.id, bundle.members.map((member) => member.id));
+                const count = packedCount(
+                  checks,
+                  item.id,
+                  bundle.members.map((member) => member.id),
+                );
                 return (
                   <li key={item.id}>
                     <label className="pack-check">

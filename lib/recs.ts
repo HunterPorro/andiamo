@@ -97,7 +97,8 @@ export const RECS: Rec[] = [
     near: "naxos",
     hours: "A ferry from Naxos or Athens, often 2–5 hours",
     vibes: ["beaches", "islands"],
-    image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Sarakiniko_Beach_on_Milos_Island%2C_Greece_with_a_view_of_the_Aegean_Sea.jpg/1280px-Sarakiniko_Beach_on_Milos_Island%2C_Greece_with_a_view_of_the_Aegean_Sea.jpg",
+    image:
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Sarakiniko_Beach_on_Milos_Island%2C_Greece_with_a_view_of_the_Aegean_Sea.jpg/1280px-Sarakiniko_Beach_on_Milos_Island%2C_Greece_with_a_view_of_the_Aegean_Sea.jpg",
     alt: "White rock cove at Sarakiniko, Milos",
   },
   {
@@ -149,7 +150,10 @@ const NEAR: Record<string, string[]> = {
 
 export function gemsNear(cityId: string) {
   const ids = NEAR[cityId] || ["positano", "siena", "hydra"];
-  return ids.map((id) => recById(id)).filter((rec): rec is Rec => Boolean(rec)).slice(0, 3);
+  return ids
+    .map((id) => recById(id))
+    .filter((rec): rec is Rec => Boolean(rec))
+    .slice(0, 3);
 }
 
 export function budgetLine(priceFrom: number, overage: number) {
@@ -161,21 +165,21 @@ export function rankRecs(members: Member[], hearts: Heart[], ceiling: number, ov
   const vibes = {} as Record<Vibe, number>;
   members.forEach((member) => member.vibes.forEach((vibe) => (vibes[vibe] = (vibes[vibe] || 0) + 1)));
   const saved = new Set(hearts.map((heart) => heart.targetId));
-  return RECS.filter((rec) => rec.id !== "como").map((rec) => {
-    const matched = rec.vibes.filter((vibe) => vibes[vibe]);
-    let score = matched.reduce((sum, vibe) => sum + vibes[vibe], 0);
-    if (saved.has(rec.id)) score += 4;
-    const stretch = ceiling > 0 && rec.priceFrom > 100 && ceiling <= 1800;
-    if (stretch) score -= 1;
-    const reasons = [
-      matched.length
-        ? `Fits ${matched.join(" and ")} from the survey.`
-        : "A change of pace from the places already on the route.",
-      saved.has(rec.id) ? "Someone already saved it." : "",
-      budgetLine(rec.priceFrom, overage),
-    ].filter(Boolean);
-    return { ...rec, score, reasons };
-  }).sort((a, b) => b.score - a.score || a.priceFrom - b.priceFrom);
+  return RECS.filter((rec) => rec.id !== "como")
+    .map((rec) => {
+      const matched = rec.vibes.filter((vibe) => vibes[vibe]);
+      let score = matched.reduce((sum, vibe) => sum + vibes[vibe], 0);
+      if (saved.has(rec.id)) score += 4;
+      const stretch = ceiling > 0 && rec.priceFrom > 100 && ceiling <= 1800;
+      if (stretch) score -= 1;
+      const reasons = [
+        matched.length ? `Fits ${matched.join(" and ")} from the survey.` : "A change of pace from the places already on the route.",
+        saved.has(rec.id) ? "Someone already saved it." : "",
+        budgetLine(rec.priceFrom, overage),
+      ].filter(Boolean);
+      return { ...rec, score, reasons };
+    })
+    .sort((a, b) => b.score - a.score || a.priceFrom - b.priceFrom);
 }
 
 export function cannedDiscover(prompt: string) {
@@ -192,6 +196,10 @@ export function cannedDiscover(prompt: string) {
     .filter((rec): rec is Rec => Boolean(rec))
     .map((rec) => ({
       ...rec,
-      reasons: [quieter ? "Quieter than Mykonos, and still a real place to spend a day." : rec.blurb, rec.hours, `From about $${rec.priceFrom}.`],
+      reasons: [
+        quieter ? "Quieter than Mykonos, and still a real place to spend a day." : rec.blurb,
+        rec.hours,
+        `From about $${rec.priceFrom}.`,
+      ],
     }));
 }

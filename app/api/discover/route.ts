@@ -17,10 +17,12 @@ export async function POST(req: Request) {
         model: process.env.XAI_MODEL || "grok-3",
         temperature: 0.3,
         messages: [
-          { role: "system", content: "Reply with JSON only: {\"ids\":[\"hydra\"]} using only ids from the list." },
+          { role: "system", content: 'Reply with JSON only: {"ids":["hydra"]} using only ids from the list.' },
           {
             role: "user",
-            content: `${prompt}\n\nIds: ${cannedDiscover("").map((rec) => rec.id).join(", ")}`,
+            content: `${prompt}\n\nIds: ${cannedDiscover("")
+              .map((rec) => rec.id)
+              .join(", ")}`,
           },
         ],
       }),

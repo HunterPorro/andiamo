@@ -34,21 +34,21 @@ Without Supabase, data is stored in `data/db.json` on the server. Everyone using
 
 Copy `.env.example` to `.env.local`. Every value is optional.
 
-| Variable | Purpose |
-| --- | --- |
-| `XAI_API_KEY` or `GROK_API_KEY` | Enables **Ask Grok** on the plan tab. |
-| `XAI_MODEL` | Model name. Defaults to `grok-3`. |
-| `SUPABASE_URL` | Project URL. Together with the anon key, stores trips in Supabase. |
-| `SUPABASE_ANON_KEY` | Publishable anon key. Leave both empty to use `data/db.json`. |
-| `STRIPE_SECRET_KEY` | The organizer’s Stripe secret key. Test keys start with `sk_test_`. Checkout charges this account. Leave empty and “Pay my share” records a demo payment with no card. |
-| `STRIPE_WEBHOOK_SECRET` | Signing secret for `POST /api/stripe/webhook`. In test mode, `stripe listen --forward-to localhost:3000/api/stripe/webhook` prints it. The webhook marks a share paid after Checkout completes. |
-| `PLATFORM_FEE_PERCENT` | Optional percent added as its own line on a pooled payment, so the app can earn on money that still settles in the organizer’s account. Default `0`. Capped at 30. |
-| `TRAVELPAYOUTS_TOKEN` | [Aviasales Data API](https://www.travelpayouts.com/developers/api) token. Without it, flight search shows labeled sample fares. |
-| `TRAVELPAYOUTS_MARKER` | Travelpayouts affiliate marker on Skyscanner deep links. |
-| `BOOKING_AID` | Booking.com affiliate `aid` from the [Booking.com affiliate programme](https://www.booking.com/affiliate-program/v2/index.html). |
-| `EXPEDIA_AFFILIATE` | Expedia Group / Vrbo `camref` from their affiliate programme. Used on Expedia and Vrbo searches. |
-| `GYG_PARTNER_ID` | [GetYourGuide partner](https://partner.getyourguide.com/) id on ticket links. |
-| `VIATOR_PID` | [Viator affiliate](https://www.viator.com/affiliates) partner id on ticket links. |
+| Variable                        | Purpose                                                                                                                                                                                         |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `XAI_API_KEY` or `GROK_API_KEY` | Enables **Ask Grok** on the plan tab.                                                                                                                                                           |
+| `XAI_MODEL`                     | Model name. Defaults to `grok-3`.                                                                                                                                                               |
+| `SUPABASE_URL`                  | Project URL. Together with the anon key, stores trips in Supabase.                                                                                                                              |
+| `SUPABASE_ANON_KEY`             | Publishable anon key. Leave both empty to use `data/db.json`.                                                                                                                                   |
+| `STRIPE_SECRET_KEY`             | The organizer’s Stripe secret key. Test keys start with `sk_test_`. Checkout charges this account. Leave empty and “Pay my share” records a demo payment with no card.                          |
+| `STRIPE_WEBHOOK_SECRET`         | Signing secret for `POST /api/stripe/webhook`. In test mode, `stripe listen --forward-to localhost:3000/api/stripe/webhook` prints it. The webhook marks a share paid after Checkout completes. |
+| `PLATFORM_FEE_PERCENT`          | Optional percent added as its own line on a pooled payment, so the app can earn on money that still settles in the organizer’s account. Default `0`. Capped at 30.                              |
+| `TRAVELPAYOUTS_TOKEN`           | [Aviasales Data API](https://www.travelpayouts.com/developers/api) token. Without it, flight search shows labeled sample fares.                                                                 |
+| `TRAVELPAYOUTS_MARKER`          | Travelpayouts affiliate marker on Skyscanner deep links.                                                                                                                                        |
+| `BOOKING_AID`                   | Booking.com affiliate `aid` from the [Booking.com affiliate programme](https://www.booking.com/affiliate-program/v2/index.html).                                                                |
+| `EXPEDIA_AFFILIATE`             | Expedia Group / Vrbo `camref` from their affiliate programme. Used on Expedia and Vrbo searches.                                                                                                |
+| `GYG_PARTNER_ID`                | [GetYourGuide partner](https://partner.getyourguide.com/) id on ticket links.                                                                                                                   |
+| `VIATOR_PID`                    | [Viator affiliate](https://www.viator.com/affiliates) partner id on ticket links.                                                                                                               |
 
 Pooled payments go to the organizer’s Stripe account. Andiamo does not hold a balance, pay hosts, or issue tickets. The organizer books and pays out. Airbnb has no public affiliate programme, so those searches are labeled as not commissioned. Affiliate links that do carry a partner id help fund Andiamo.
 
@@ -58,9 +58,9 @@ Pooled payments go to the organizer’s Stripe account. Andiamo does not hold a 
 
 The app can run on Vercel with no disk. Set these environment variables on the project (the publishable anon key, not the secret key):
 
-| Variable | Purpose |
-| --- | --- |
-| `SUPABASE_URL` | Supabase project URL. |
+| Variable            | Purpose                                                        |
+| ------------------- | -------------------------------------------------------------- |
+| `SUPABASE_URL`      | Supabase project URL.                                          |
 | `SUPABASE_ANON_KEY` | Publishable anon key. Reads and writes `public.andiamo_store`. |
 
 The table is `key text primary key`, `data jsonb not null`, `updated_at timestamptz`. The whole database is one row, `key = 'db'`. If that row is missing, the server seeds it from the committed `data/db.json` (the `nova27` demo) and does not write the file. API routes are dynamic, so trip data is not cached as a static page.

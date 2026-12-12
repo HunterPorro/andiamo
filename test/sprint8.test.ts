@@ -31,10 +31,7 @@ test("day cards have slots and the train, flight, and ferry between cities", () 
     assert.ok(day.slots.evening);
   }
   assert.equal(days[4].city, "Fly home");
-  const longer = buildDayCards(
-    [{ key: "florence", cityId: "florence", name: "Florence", nights: 2, detail: "Walk" }],
-    "2027-06-07",
-  );
+  const longer = buildDayCards([{ key: "florence", cityId: "florence", name: "Florence", nights: 2, detail: "Walk" }], "2027-06-07");
   assert.doesNotMatch(longer[1].slots.morning, /Travel in the morning/);
   assert.notEqual(longer[1].slots.morning, longer[1].slots.afternoon);
   const rome = buildDayCards([{ key: "rome", cityId: "rome", name: "Rome", nights: 2, detail: "Arrive" }], "2027-06-05");
@@ -58,7 +55,10 @@ test("a tied poll nudges the person who has not voted", () => {
   assert.equal(resultOpen(2, 5, "2027-04-24", "2026-12-09"), false);
   assert.equal(resultOpen(3, 5, "2027-04-24", "2026-12-09"), true);
   const picks = rankRecs([], [], 1800, 600);
-  assert.equal(picks.some((pick) => pick.id === "como"), false);
+  assert.equal(
+    picks.some((pick) => pick.id === "como"),
+    false,
+  );
   assert.match(budgetLine(35, 600), /adds ~\$35; group is already \$600 over/);
   assert.doesNotMatch(picks.map((pick) => pick.reasons.join(" ")).join(" "), /tight week|tightest/);
 });

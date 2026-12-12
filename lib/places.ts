@@ -1,7 +1,6 @@
 export type Shot = { src: string; alt: string; credit: string };
 
-const unsplash = (id: string, w = 1600) =>
-  `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=70`;
+const unsplash = (id: string, w = 1600) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=70`;
 
 const U = "Unsplash License";
 
@@ -241,9 +240,18 @@ export const PLACES: Record<string, Place> = {
     june: "Warm, high 70s to mid 80s°F, and the center is crowded by 10 a.m. Book the Colosseum for opening. Eat after 8.",
     gallery: [colosseum, vatican, tiber],
     stays: [
-      { tier: "Hostel", tip: "A dorm near Termini is the cheap landing pad. It is a 20-minute walk from the ruins and a rough block at night. Fine for one night, not for the whole stay." },
-      { tier: "Mid-range", tip: "Split a flat in Monti or Trastevere four ways. Monti puts you between the Colosseum and a real dinner street. Trastevere is the meal, and the walk home is the evening." },
-      { tier: "Boutique", tip: "A small hotel in Monti or along Via Giulia. Skip the rooms that face a bus route. June rates in the center are the reason this trip’s lodging line is wide." },
+      {
+        tier: "Hostel",
+        tip: "A dorm near Termini is the cheap landing pad. It is a 20-minute walk from the ruins and a rough block at night. Fine for one night, not for the whole stay.",
+      },
+      {
+        tier: "Mid-range",
+        tip: "Split a flat in Monti or Trastevere four ways. Monti puts you between the Colosseum and a real dinner street. Trastevere is the meal, and the walk home is the evening.",
+      },
+      {
+        tier: "Boutique",
+        tip: "A small hotel in Monti or along Via Giulia. Skip the rooms that face a bus route. June rates in the center are the reason this trip’s lodging line is wide.",
+      },
     ],
     shots: {
       "rome-colosseum": colosseumClose,
@@ -267,9 +275,18 @@ export const PLACES: Record<string, Place> = {
     june: "Hot in the stone streets by noon. The Duomo climb and the Uffizi both need a timed ticket. Book one, not both.",
     gallery: [florence, duomo, ponte],
     stays: [
-      { tier: "Hostel", tip: "Plus Florence and the other big hostels sit near Santa Maria Novella, which is convenient for the train and loud. Use it if the budget is the point." },
-      { tier: "Mid-range", tip: "An apartment in Oltrarno, south of the river, split four ways. You cross Ponte Vecchio when you want the museum, and you eat on your own side." },
-      { tier: "Boutique", tip: "A small place near Santo Spirito. Ask for a room off the street. The city is walkable enough that a taxi is a confession." },
+      {
+        tier: "Hostel",
+        tip: "Plus Florence and the other big hostels sit near Santa Maria Novella, which is convenient for the train and loud. Use it if the budget is the point.",
+      },
+      {
+        tier: "Mid-range",
+        tip: "An apartment in Oltrarno, south of the river, split four ways. You cross Ponte Vecchio when you want the museum, and you eat on your own side.",
+      },
+      {
+        tier: "Boutique",
+        tip: "A small place near Santo Spirito. Ask for a room off the street. The city is walkable enough that a taxi is a confession.",
+      },
     ],
     shots: {
       "florence-uffizi": duomo,
@@ -294,8 +311,14 @@ export const PLACES: Record<string, Place> = {
     gallery: [manarola, vernazza, riomaggiore],
     stays: [
       { tier: "Hostel", tip: "Beds in Riomaggiore and Levanto go first. Levanto is slightly outside the park and easier on the price." },
-      { tier: "Mid-range", tip: "A room in Vernazza or Manarola with no view is the correct booking. The view rooms are the postcard tax." },
-      { tier: "Boutique", tip: "Monterosso has the only real beach and the larger hotels. Stay there if someone in the group will not climb stairs with a bag." },
+      {
+        tier: "Mid-range",
+        tip: "A room in Vernazza or Manarola with no view is the correct booking. The view rooms are the postcard tax.",
+      },
+      {
+        tier: "Boutique",
+        tip: "Monterosso has the only real beach and the larger hotels. Stay there if someone in the group will not climb stairs with a bag.",
+      },
     ],
     shots: {
       "cinque-trail": vernazza,
@@ -318,9 +341,18 @@ export const PLACES: Record<string, Place> = {
     june: "The coast road is jammed and the boat to Capri sells out on clear mornings. Buy the ferry the day before. Heat sits in the harbors.",
     gallery: [amalfiTown, positano, amalfiDuomo],
     stays: [
-      { tier: "Hostel", tip: "Sorrento has the hostels and the Circumvesuviana from Naples. The coast towns themselves do not do cheap beds in June." },
-      { tier: "Mid-range", tip: "A flat in Sorrento split four ways, and day boats out. You will not have the Positano view from the pillow. You will be able to leave." },
-      { tier: "Boutique", tip: "If the group has agreed to spend, one or two nights in Positano. Book the ferry back before you book the room." },
+      {
+        tier: "Hostel",
+        tip: "Sorrento has the hostels and the Circumvesuviana from Naples. The coast towns themselves do not do cheap beds in June.",
+      },
+      {
+        tier: "Mid-range",
+        tip: "A flat in Sorrento split four ways, and day boats out. You will not have the Positano view from the pillow. You will be able to leave.",
+      },
+      {
+        tier: "Boutique",
+        tip: "If the group has agreed to spend, one or two nights in Positano. Book the ferry back before you book the room.",
+      },
     ],
     shots: {
       "amalfi-path": godsPath,
@@ -371,8 +403,14 @@ export const PLACES: Record<string, Place> = {
     gallery: [oia, blueDome, oiaNight],
     stays: [
       { tier: "Hostel", tip: "They exist in Fira and they are not the infinity pool. Book them early. June is when they disappear." },
-      { tier: "Mid-range", tip: "A cave house or apartment in Fira or Kamari, split four ways, no caldera. You still see the caldera. You just don’t pay to sleep on it." },
-      { tier: "Boutique", tip: "Oia or Imerovigli, and only if the group has said out loud that this is the splurge. One nice dinner, then the kitchen." },
+      {
+        tier: "Mid-range",
+        tip: "A cave house or apartment in Fira or Kamari, split four ways, no caldera. You still see the caldera. You just don’t pay to sleep on it.",
+      },
+      {
+        tier: "Boutique",
+        tip: "Oia or Imerovigli, and only if the group has said out loud that this is the splurge. One nice dinner, then the kitchen.",
+      },
     ],
     shots: {
       "santorini-oia": oia,
@@ -396,9 +434,18 @@ export const PLACES: Record<string, Place> = {
     june: "Meltemi wind picks up. Agios Prokopios and Plaka are the sandy days. The Portara at sunset is free and ten minutes from dinner.",
     gallery: [portara, naxosBeach, naxosStairs],
     stays: [
-      { tier: "Hostel", tip: "Chora has a handful of dorms a short walk from the ferry. Book the night you arrive so you are not hunting with bags." },
-      { tier: "Mid-range", tip: "An apartment in Chora, split four ways, for the restaurants. Or one in Agios Prokopios if the beach is the whole point." },
-      { tier: "Boutique", tip: "A small hotel above Agios Prokopios. Still cheaper than a basic caldera room on Santorini, and you can swim before breakfast." },
+      {
+        tier: "Hostel",
+        tip: "Chora has a handful of dorms a short walk from the ferry. Book the night you arrive so you are not hunting with bags.",
+      },
+      {
+        tier: "Mid-range",
+        tip: "An apartment in Chora, split four ways, for the restaurants. Or one in Agios Prokopios if the beach is the whole point.",
+      },
+      {
+        tier: "Boutique",
+        tip: "A small hotel above Agios Prokopios. Still cheaper than a basic caldera room on Santorini, and you can swim before breakfast.",
+      },
     ],
     shots: {
       "naxos-town": naxosStairs,
@@ -424,7 +471,10 @@ export const PLACES: Record<string, Place> = {
     stays: [
       { tier: "Hostel", tip: "Parikia, near the port, so the morning boat is not a project." },
       { tier: "Mid-range", tip: "A room in Naoussa a few streets back from the harbor. The front rooms are the noise." },
-      { tier: "Boutique", tip: "Naoussa, and keep it to two nights. The ferry to Naxos is often under an hour and about the price of a beer." },
+      {
+        tier: "Boutique",
+        tip: "Naoussa, and keep it to two nights. The ferry to Naxos is often under an hour and about the price of a beer.",
+      },
     ],
     shots: {
       "paros-naoussa": naoussa,
@@ -449,8 +499,14 @@ export const PLACES: Record<string, Place> = {
     gallery: [sarakiniko, kleftiko, milosVillage],
     stays: [
       { tier: "Hostel", tip: "Adamas, the port, is where the cheap beds and the bus to Plaka actually are." },
-      { tier: "Mid-range", tip: "Stay in Adamas or Pollonia. Plaka is pretty and a walk from dinner if you are up the hill without a car." },
-      { tier: "Boutique", tip: "A room in Plaka or Pollonia. You still need the boat for the famous coast. The room does not include Kleftiko." },
+      {
+        tier: "Mid-range",
+        tip: "Stay in Adamas or Pollonia. Plaka is pretty and a walk from dinner if you are up the hill without a car.",
+      },
+      {
+        tier: "Boutique",
+        tip: "A room in Plaka or Pollonia. You still need the boat for the famous coast. The room does not include Kleftiko.",
+      },
     ],
     shots: {
       "milos-boat": kleftiko,

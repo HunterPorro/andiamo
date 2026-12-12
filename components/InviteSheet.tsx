@@ -3,15 +3,7 @@
 import { useEffect, useId, useState } from "react";
 import QRCode from "qrcode";
 
-export function InviteSheet({
-  url,
-  tripName,
-  onClose,
-}: {
-  url: string;
-  tripName: string;
-  onClose: () => void;
-}) {
+export function InviteSheet({ url, tripName, onClose }: { url: string; tripName: string; onClose: () => void }) {
   const titleId = useId();
   const [qr, setQr] = useState("");
   const [copied, setCopied] = useState(false);
@@ -44,13 +36,7 @@ export function InviteSheet({
 
   return (
     <div className="sheet-scrim invite" role="presentation" onClick={onClose}>
-      <div
-        className="sheet"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className="sheet" role="dialog" aria-modal="true" aria-labelledby={titleId} onClick={(e) => e.stopPropagation()}>
         <div className="sheet-handle" aria-hidden />
         <div className="sheet-head">
           <h2 id={titleId}>Invite the group</h2>

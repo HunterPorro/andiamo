@@ -99,7 +99,8 @@ export function BookPanel({
     const rows = fares.filter((fare) => (stops === "any" ? true : fare.stops <= Number(stops)));
     const copy = [...rows];
     if (sort === "fastest") copy.sort((a, b) => a.minutes - b.minutes);
-    else if (sort === "best") copy.sort((a, b) => a.price / 20 + a.minutes / 30 + a.stops * 40 - (b.price / 20 + b.minutes / 30 + b.stops * 40));
+    else if (sort === "best")
+      copy.sort((a, b) => a.price / 20 + a.minutes / 30 + a.stops * 40 - (b.price / 20 + b.minutes / 30 + b.stops * 40));
     else copy.sort((a, b) => a.price - b.price);
     return copy;
   }, [fares, sort, stops]);
@@ -170,7 +171,9 @@ export function BookPanel({
             <label className="checkline">
               <input type="checkbox" checked={openJaw} onChange={(e) => setOpenJaw(e.target.checked)} /> Fly home from Athens
             </label>
-            <button className="btn primary" type="submit" aria-label="Search flights">Search</button>
+            <button className="btn primary" type="submit" aria-label="Search flights">
+              Search
+            </button>
           </form>
           <div className="calstrip" aria-label="Price calendar">
             {calendar.map((day) => (
@@ -195,9 +198,15 @@ export function BookPanel({
                 {id === "cheapest" ? "Cheapest" : id === "fastest" ? "Fastest" : "Best"}
               </button>
             ))}
-            <button className={stops === "any" ? "chip on" : "chip"} type="button" onClick={() => setStops("any")}>Any stops</button>
-            <button className={stops === "0" ? "chip on" : "chip"} type="button" onClick={() => setStops("0")}>Nonstop</button>
-            <button className={stops === "1" ? "chip on" : "chip"} type="button" onClick={() => setStops("1")}>Up to 1 stop</button>
+            <button className={stops === "any" ? "chip on" : "chip"} type="button" onClick={() => setStops("any")}>
+              Any stops
+            </button>
+            <button className={stops === "0" ? "chip on" : "chip"} type="button" onClick={() => setStops("0")}>
+              Nonstop
+            </button>
+            <button className={stops === "1" ? "chip on" : "chip"} type="button" onClick={() => setStops("1")}>
+              Up to 1 stop
+            </button>
           </div>
           {loading && (
             <div className="skel-list" role="status" aria-label="Loading fares">
@@ -206,7 +215,11 @@ export function BookPanel({
               <div className="skel skel-row" />
             </div>
           )}
-          {fareError && <p className="err" role="alert">{fareError}</p>}
+          {fareError && (
+            <p className="err" role="alert">
+              {fareError}
+            </p>
+          )}
           {!loading && !fareError && shown.length === 0 && (
             <div className="empty">
               <strong>No fares for that filter.</strong>
@@ -220,17 +233,30 @@ export function BookPanel({
                   <strong>{fare.airline}</strong>
                   <em>
                     {fare.from} → {fare.to}
-                    {fare.returnFrom !== fare.to ? `, home from ${fare.returnFrom}` : ""} · {fare.stops === 0 ? "Nonstop" : `${fare.stops} stop`} · {durationLabel(fare.minutes)}
+                    {fare.returnFrom !== fare.to ? `, home from ${fare.returnFrom}` : ""} ·{" "}
+                    {fare.stops === 0 ? "Nonstop" : `${fare.stops} stop`} · {durationLabel(fare.minutes)}
                   </em>
                   {fare.sample && <span className="badge">Sample fare</span>}
                   {from === "PHL" && (fare.from === "JFK" || fare.from === "EWR") && <span className="badge">Nearby airport</span>}
                 </div>
                 <b>{money(fare.price)} per person</b>
-                <button className="btn" type="button" aria-label={`Propose ${fare.airline} to the group`} onClick={() => addPool(`${fare.airline} ${fare.from} to Rome`, "flight", fare.price * Number(adults || 1), links?.skyscanner)}>
+                <button
+                  className="btn"
+                  type="button"
+                  aria-label={`Propose ${fare.airline} to the group`}
+                  onClick={() =>
+                    addPool(`${fare.airline} ${fare.from} to Rome`, "flight", fare.price * Number(adults || 1), links?.skyscanner)
+                  }
+                >
                   Propose to group
                 </button>
                 {onSchedule && (
-                  <button className="btn" type="button" aria-label={`Add ${fare.airline} to a day`} onClick={() => onSchedule(`${fare.airline} ${fare.from} to Rome`, "flight")}>
+                  <button
+                    className="btn"
+                    type="button"
+                    aria-label={`Add ${fare.airline} to a day`}
+                    onClick={() => onSchedule(`${fare.airline} ${fare.from} to Rome`, "flight")}
+                  >
                     Add to a day
                   </button>
                 )}
@@ -240,8 +266,12 @@ export function BookPanel({
           <div className="links">
             {links && (
               <>
-                <a href={links.skyscanner} target="_blank" rel="noreferrer">Open on Skyscanner</a>
-                <a href={links.google} target="_blank" rel="noreferrer">Open on Google Flights</a>
+                <a href={links.skyscanner} target="_blank" rel="noreferrer">
+                  Open on Skyscanner
+                </a>
+                <a href={links.google} target="_blank" rel="noreferrer">
+                  Open on Google Flights
+                </a>
               </>
             )}
           </div>
@@ -252,7 +282,10 @@ export function BookPanel({
         <section className="card">
           <p className="kicker">Stays</p>
           <h2>A place in {city}</h2>
-          <p>Cards open a search with the dates filled in. Booking.com, Expedia, and Vrbo can carry an affiliate id. Airbnb has no public affiliate program, so that search is not commissioned.</p>
+          <p>
+            Cards open a search with the dates filled in. Booking.com, Expedia, and Vrbo can carry an affiliate id. Airbnb has no public
+            affiliate program, so that search is not commissioned.
+          </p>
           <div className="chips">
             {CITIES.slice(0, 8).map((row) => (
               <button key={row.id} className={city === row.name ? "chip on" : "chip"} type="button" onClick={() => setCity(row.name)}>
@@ -321,10 +354,16 @@ export function BookPanel({
               <li key={ticket.name}>
                 <div>
                   <strong>{ticket.name}</strong>
-                  <em>{ticket.city} · from about {money(ticket.price)} per person</em>
+                  <em>
+                    {ticket.city} · from about {money(ticket.price)} per person
+                  </em>
                 </div>
-                <a href={outPath({ provider: "gyg", q: `${ticket.name} ${ticket.city}` })} target="_blank" rel="noreferrer">GetYourGuide</a>
-                <a href={outPath({ provider: "viator", q: `${ticket.name} ${ticket.city}` })} target="_blank" rel="noreferrer">Viator</a>
+                <a href={outPath({ provider: "gyg", q: `${ticket.name} ${ticket.city}` })} target="_blank" rel="noreferrer">
+                  GetYourGuide
+                </a>
+                <a href={outPath({ provider: "viator", q: `${ticket.name} ${ticket.city}` })} target="_blank" rel="noreferrer">
+                  Viator
+                </a>
                 <button className="btn" type="button" onClick={() => addPool(ticket.name, "ticket", ticket.price * people)}>
                   Propose to group
                 </button>
@@ -336,8 +375,12 @@ export function BookPanel({
                   <strong>{ferry.name}</strong>
                   <em>Ferryhopper search</em>
                 </div>
-                <a href={outPath({ provider: "ferryhopper" })} target="_blank" rel="noreferrer">Ferryhopper</a>
-                <button className="btn" type="button" onClick={() => addPool(ferry.name, "ferry", 45 * people)}>Propose to group</button>
+                <a href={outPath({ provider: "ferryhopper" })} target="_blank" rel="noreferrer">
+                  Ferryhopper
+                </a>
+                <button className="btn" type="button" onClick={() => addPool(ferry.name, "ferry", 45 * people)}>
+                  Propose to group
+                </button>
               </li>
             ))}
             <li>
@@ -345,9 +388,15 @@ export function BookPanel({
                 <strong>Rome to Florence</strong>
                 <em>Train, about 1.5 hours</em>
               </div>
-              <a href={outPath({ provider: "trainline" })} target="_blank" rel="noreferrer">Trainline</a>
-              <a href={outPath({ provider: "italo" })} target="_blank" rel="noreferrer">Italo</a>
-              <button className="btn" type="button" onClick={() => addPool("Rome to Florence train", "ticket", 40 * people)}>Propose to group</button>
+              <a href={outPath({ provider: "trainline" })} target="_blank" rel="noreferrer">
+                Trainline
+              </a>
+              <a href={outPath({ provider: "italo" })} target="_blank" rel="noreferrer">
+                Italo
+              </a>
+              <button className="btn" type="button" onClick={() => addPool("Rome to Florence train", "ticket", 40 * people)}>
+                Propose to group
+              </button>
             </li>
           </ul>
         </section>
@@ -356,16 +405,38 @@ export function BookPanel({
   );
 }
 
-function StayCard({ name, detail, href, tag, onAdd, onDay }: { name: string; detail: string; href: string; tag: string; onAdd: () => void; onDay?: () => void }) {
+function StayCard({
+  name,
+  detail,
+  href,
+  tag,
+  onAdd,
+  onDay,
+}: {
+  name: string;
+  detail: string;
+  href: string;
+  tag: string;
+  onAdd: () => void;
+  onDay?: () => void;
+}) {
   return (
     <article className="stay-card">
       <h3>{name}</h3>
       <p>{detail}</p>
       <span className="badge">{tag}</span>
       <div className="links">
-        <a href={href} target="_blank" rel="noreferrer">Open search</a>
-        <button className="btn" type="button" onClick={onAdd}>Propose to group</button>
-        {onDay && <button className="btn" type="button" onClick={onDay}>Add to a day</button>}
+        <a href={href} target="_blank" rel="noreferrer">
+          Open search
+        </a>
+        <button className="btn" type="button" onClick={onAdd}>
+          Propose to group
+        </button>
+        {onDay && (
+          <button className="btn" type="button" onClick={onDay}>
+            Add to a day
+          </button>
+        )}
       </div>
     </article>
   );

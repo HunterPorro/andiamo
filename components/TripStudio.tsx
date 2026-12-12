@@ -152,7 +152,9 @@ export function TripStudio({
     }
     setError(null);
     const prev = bundle;
-    const existing = bundle.hearts.find((heart) => heart.memberId === me.id && heart.targetType === targetType && heart.targetId === targetId);
+    const existing = bundle.hearts.find(
+      (heart) => heart.memberId === me.id && heart.targetType === targetType && heart.targetId === targetId,
+    );
     const hearts = existing
       ? bundle.hearts.filter((heart) => heart.id !== existing.id)
       : [...bundle.hearts, { id: `opt-${Date.now()}`, tripId: bundle.trip.id, memberId: me.id, targetType, targetId }];
@@ -255,7 +257,12 @@ export function TripStudio({
           <details className="switcher">
             <summary>{bundle.trip.name}</summary>
             <form onSubmit={createTrip}>
-              <input aria-label="New trip name" placeholder="New trip name" value={tripName} onChange={(e) => setTripName(e.target.value)} />
+              <input
+                aria-label="New trip name"
+                placeholder="New trip name"
+                value={tripName}
+                onChange={(e) => setTripName(e.target.value)}
+              />
               <button className="btn primary" type="submit">
                 New trip
               </button>
@@ -275,7 +282,8 @@ export function TripStudio({
       {heartTip && !showOnboard && (tab === "group" || (tab === "explore" && explore === "routes")) && (
         <div className="callout heart-tip">
           <p>
-            <strong>A heart is a vote.</strong> Tap it on a city or a thing to do, and the group can see you want it. It does not book anything.
+            <strong>A heart is a vote.</strong> Tap it on a city or a thing to do, and the group can see you want it. It does not book
+            anything.
           </p>
           <button
             type="button"
@@ -318,12 +326,21 @@ export function TripStudio({
         {tab === "explore" && (
           <div className="stack">
             <div className="chips" role="tablist" aria-label="Explore">
-              {([
-                ["compare", "Compare"],
-                ["routes", "Routes"],
-                ["discover", "Discover"],
-              ] as const).map(([id, label]) => (
-                <button key={id} type="button" role="tab" aria-selected={explore === id} className={explore === id ? "chip on" : "chip"} onClick={() => setExplore(id)}>
+              {(
+                [
+                  ["compare", "Compare"],
+                  ["routes", "Routes"],
+                  ["discover", "Discover"],
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={explore === id}
+                  className={explore === id ? "chip on" : "chip"}
+                  onClick={() => setExplore(id)}
+                >
                   {label}
                 </button>
               ))}
@@ -362,7 +379,10 @@ export function TripStudio({
         )}
       </div>
       <footer className="app-foot">
-        <p>Affiliate links help fund Andiamo. Airbnb searches are not commissioned. Pooled payments collect to the organizer’s Stripe account. The organizer books and pays hosts.</p>
+        <p>
+          Affiliate links help fund Andiamo. Airbnb searches are not commissioned. Pooled payments collect to the organizer’s Stripe
+          account. The organizer books and pays hosts.
+        </p>
       </footer>
       {toast && <div className="toast">{toast}</div>}
       {inviteOpen && (

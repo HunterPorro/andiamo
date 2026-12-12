@@ -53,7 +53,13 @@ export function buildDayCards(stops: PlanStop[], start: string, homeNote = "Fly 
         cityId: stop.cityId,
         city: stop.name,
         stopIndex,
-        slots: slotsFor(city?.name || stop.name, city?.blurb || stop.detail, city?.activities || [], night, night === 0 && Boolean(transfer)),
+        slots: slotsFor(
+          city?.name || stop.name,
+          city?.blurb || stop.detail,
+          city?.activities || [],
+          night,
+          night === 0 && Boolean(transfer),
+        ),
         transfer: night === 0 ? transfer : null,
       });
       date = addDays(date, 1);
@@ -89,9 +95,10 @@ function slotsFor(
   const eat = activities.find((act) => act.kind === "eat");
   if (night > 0) {
     const later = see[night];
-    const morning = later && later.name !== see[0]?.name
-      ? `${later.name}. ${later.note}`
-      : `A different morning in ${name}. Yesterday's ticket stays off today's plan.`;
+    const morning =
+      later && later.name !== see[0]?.name
+        ? `${later.name}. ${later.note}`
+        : `A different morning in ${name}. Yesterday's ticket stays off today's plan.`;
     return {
       morning,
       afternoon: `Free afternoon in ${name}. Leave yesterday's site off today's plan.`,
@@ -99,9 +106,7 @@ function slotsFor(
     };
   }
   const first = see[0];
-  const morning = travelMorning
-    ? `Travel in the morning, then settle in ${name}.`
-    : `Arrive in ${name}. ${blurb}`;
+  const morning = travelMorning ? `Travel in the morning, then settle in ${name}.` : `Arrive in ${name}. ${blurb}`;
   const afternoon = first ? `${first.name}. ${first.note}` : blurb;
   const evening = eat ? `${eat.name}. ${eat.note}` : "Dinner near where you are sleeping.";
   return { morning, afternoon, evening };
