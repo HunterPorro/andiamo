@@ -920,7 +920,27 @@
 
 .reel-foot {
   display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
   gap: 14px;
+}
+.reel-foot .reel-trips {
+  grid-column: 1 / -1;
+}
+.reel-pause {
+  justify-self: end;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.reel-pause:hover {
+  color: #fff;
 }
 .reel-place {
   display: flex;

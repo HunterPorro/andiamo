@@ -40,6 +40,7 @@ function large(url: string) {
 export function HeroReel({ children, nav }: { children: React.ReactNode; nav: React.ReactNode }) {
   const [active, setActive] = useState(0);
   const [held, setHeld] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [still, setStill] = useState(false);
   const trips = useRef<HTMLOListElement | null>(null);
 
@@ -52,12 +53,12 @@ export function HeroReel({ children, nav }: { children: React.ReactNode; nav: Re
   }, []);
 
   useEffect(() => {
-    if (held || still) return;
+    if (held || still || paused) return;
     const timer = window.setTimeout(() => {
       if (document.visibilityState === "visible") setActive((current) => (current + 1) % SLIDES.length);
     }, HOLD_MS);
     return () => window.clearTimeout(timer);
-  }, [active, held, still]);
+  }, [active, held, still, paused]);
 
   // On phones the trips scroll sideways, so keep the one on screen that matches the photo.
   useEffect(() => {
@@ -92,11 +93,16 @@ export function HeroReel({ children, nav }: { children: React.ReactNode; nav: Re
         <div className="reel-copy">{children}</div>
 
         <div className="reel-foot">
-          <p className="reel-place" aria-live="polite">
+          <p className="reel-place">
             <strong>{slide.place}</strong>
             {route && <span>on {slide.title.toLowerCase()}</span>}
             <small>{slide.credit}</small>
           </p>
+          {!still && (
+            <button type="button" className="reel-pause" aria-pressed={paused} onClick={() => setPaused((p) => !p)}>
+              {paused ? "Play the photos" : "Pause the photos"}
+            </button>
+          )}
           <ol
             ref={trips}
             className="reel-trips"
@@ -122,7 +128,9 @@ export function HeroReel({ children, nav }: { children: React.ReactNode; nav: Re
                     <span className="reel-trip-cost">
                       {nightsWord(nights)} in {trip.stops.length} places
                     </span>
-                    {on && !held && !still && <i className="reel-timer" key={active} style={{ animationDuration: `${HOLD_MS}ms` }} />}
+                    {on && !held && !still && !paused && (
+                      <i className="reel-timer" key={active} style={{ animationDuration: `${HOLD_MS}ms` }} />
+                    )}
                   </button>
                 </li>
               );
