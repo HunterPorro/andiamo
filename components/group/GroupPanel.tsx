@@ -203,6 +203,7 @@ export function GroupPanel({
                   <div className="members">
                     {members.map((m) => (
                       <div className="member" key={m.id}>
+                        <Avatar name={m.name} />
                         <div>
                           <strong>{m.name}</strong>
                           <div className="muted">
@@ -210,7 +211,7 @@ export function GroupPanel({
                             {m.length === "either" ? "one or two weeks" : m.length === "2" ? "two weeks" : "one week"}
                           </div>
                         </div>
-                        <div>
+                        <div className="member-range">
                           {money(m.budgetMin)}–{money(m.budgetMax)}
                         </div>
                       </div>

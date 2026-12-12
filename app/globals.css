@@ -359,14 +359,20 @@ a.btn {
   flex-direction: column;
 }
 .member {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
   padding: 10px 0;
   border-bottom: 1px solid var(--line);
 }
 .member strong {
   display: block;
+}
+.member-range {
+  white-space: nowrap;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 .bars {
   display: flex;
@@ -1778,9 +1784,6 @@ select:focus-visible {
     font-size: 13px;
     white-space: normal;
     line-height: 1.2;
-  }
-  .member {
-    flex-wrap: wrap;
   }
 }
 
@@ -4001,5 +4004,22 @@ select:focus-visible {
 @media print {
   .day-thumb {
     display: none;
+  }
+}
+
+.stop-info {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .plan-hero {
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+  .stop-info .day-thumb {
+    width: 44px;
+    height: 44px;
   }
 }

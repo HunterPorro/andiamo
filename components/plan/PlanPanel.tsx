@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { DEST_SHOTS } from "@/lib/places";
-import { TIER_LABEL, destById } from "@/lib/catalog";
+import { TIER_LABEL, cityById, destById } from "@/lib/catalog";
 import { buildDayCards } from "@/lib/days";
 import { nudgeLine, tally } from "@/lib/polls";
 import {
@@ -262,9 +262,16 @@ export function PlanPanel({
               <button type="button" className="grip" aria-label={`Drag ${stop.name}`} tabIndex={-1}>
                 <GripIcon />
               </button>
-              <div>
-                <strong>{stop.name}</strong>
-                <div className="muted">{stop.detail}</div>
+              <div className="stop-info">
+                {stop.cityId && cityById(stop.cityId)?.image && (
+                  <span className={cityById(stop.cityId)?.country === "Greece" ? "day-thumb greece" : "day-thumb italy"}>
+                    <Image src={cityById(stop.cityId)!.image} alt="" width={112} height={112} />
+                  </span>
+                )}
+                <div>
+                  <strong>{stop.name}</strong>
+                  <div className="muted">{stop.detail}</div>
+                </div>
               </div>
               <div className="stepper">
                 <button
