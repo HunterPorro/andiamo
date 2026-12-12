@@ -1630,8 +1630,31 @@ select:focus-visible {
   .mapwrap.teaser {
     height: 280px;
   }
+  /* Phone: name across the top, nights and order controls share one row under it. */
   .stop {
-    grid-template-columns: 1fr;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "grip name name"
+      "grip nights move";
+    row-gap: 8px;
+  }
+  .stop > .grip {
+    grid-area: grip;
+    align-self: start;
+  }
+  .stop > div:nth-of-type(1) {
+    grid-area: name;
+  }
+  .stop > .stepper {
+    grid-area: nights;
+    flex-wrap: nowrap;
+  }
+  .stop > .stop-move {
+    grid-area: move;
+    flex-wrap: nowrap;
+  }
+  .stop .stepper span {
+    min-width: 64px;
   }
   .sheet-scrim.invite {
     align-items: flex-end;
