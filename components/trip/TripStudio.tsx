@@ -289,7 +289,8 @@ export function TripStudio({
 
   return (
     <main className="shell">
-      <div className="trip-hero">
+      {/* The full ticket sits on the group's home. Other sections keep only the name and the route, so their work starts higher up. */}
+      <div className={tab === "group" ? "trip-hero" : "trip-hero compact"}>
         <TripBackdrop stops={planStops} tripName={bundle.trip.name} />
         <TripTicket
           tripName={bundle.trip.name}

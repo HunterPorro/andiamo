@@ -492,3 +492,27 @@
     padding-top: 0;
   }
 }
+
+/* Sections other than the group's home show a short ticket: name and route only. */
+.trip-hero.compact {
+  padding-top: 56px;
+}
+.trip-hero.compact .ticket-fields,
+.trip-hero.compact .ticket-stub {
+  display: none;
+}
+.trip-hero.compact .ticket-title {
+  font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+}
+.trip-hero.compact .trip-photos {
+  min-height: 0;
+}
+@media (max-width: 640px) {
+  .trip-hero.compact {
+    padding-top: 48px;
+  }
+}
+.trip-hero.compact .ticket::before,
+.trip-hero.compact .ticket::after {
+  display: none;
+}
