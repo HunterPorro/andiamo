@@ -3940,3 +3940,25 @@ select:focus-visible {
     flex-basis: 100%;
   }
 }
+
+/* Who has answered: faces first, then the names in one sentence. */
+.answered-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 12px 0 4px;
+}
+.answered-row .avatars {
+  flex: none;
+  padding-right: 6px;
+}
+.answered-row p {
+  margin: 0;
+}
+@media (max-width: 520px) {
+  .answered-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}

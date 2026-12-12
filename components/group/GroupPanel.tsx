@@ -31,6 +31,12 @@ import { HeartButton } from "@/components/ui/HeartButton";
 import { WhoPicker } from "@/components/ui/WhoPicker";
 import { BudgetChart } from "@/components/ui/BudgetChart";
 
+/** "Maya", "Maya and Jordan", "Maya, Jordan and Priya". */
+function listNames(names: string[]) {
+  if (names.length < 2) return names[0] || "";
+  return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+}
+
 const SECTION_LABEL = { overview: "Overview", polls: "Polls", arrivals: "Arrivals", packing: "Packing" } as const;
 
 const DEPOSITS: { id: DepositItem; label: string }[] = [
@@ -120,10 +126,17 @@ export function GroupPanel({
                     See versions that fit the group limit
                   </button>
                 )}
-                <p>
-                  Answers in by {pretty(addDays(plan.start, -42))}.{" "}
-                  {members.length === 1 ? "One person has" : `${members.length} people have`} answered so far.
-                </p>
+                <div className="answered-row">
+                  <span className="avatars" aria-hidden>
+                    {members.map((m) => (
+                      <Avatar key={m.id} name={m.name} />
+                    ))}
+                  </span>
+                  <p>
+                    {listNames(members.map((m) => m.name.split(" ")[0]))} answered. The survey stays open until{" "}
+                    {pretty(addDays(plan.start, -42))}.
+                  </p>
+                </div>
                 {onSave && (
                   <button className="textbtn" type="button" onClick={() => setRedo((open) => !open)}>
                     {redo ? "Hide the survey" : "Redo my answers"}
@@ -131,14 +144,6 @@ export function GroupPanel({
                 )}
                 {redo && onSave && <SurveyPanel me={me} saving={saving} onSave={(input) => onSave(input, { stay: true })} />}
                 {!me && onClaim && <WhoPicker members={members} onClaim={onClaim} />}
-                <ul className="answered">
-                  {members.map((m) => (
-                    <li key={m.id}>
-                      <strong>{m.name.split(" ")[0]}</strong>
-                      <span>Answered</span>
-                    </li>
-                  ))}
-                </ul>
               </section>
 
               <UpNext
