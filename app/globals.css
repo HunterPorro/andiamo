@@ -109,12 +109,6 @@ img {
   margin: 0 auto;
   padding: 8px 20px 72px;
 }
-.masthead {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 12px 0;
-}
 .brand {
   font-size: 22px;
   color: var(--sea-deep);
@@ -959,7 +953,6 @@ input[type="range"] {
 }
 
 @media (max-width: 860px) {
-  .masthead,
   .stats,
   .grid-2,
   .form-grid,
@@ -972,11 +965,6 @@ input[type="range"] {
     grid-template-columns: 1fr;
     display: grid;
   }
-  .masthead {
-    display: flex;
-    flex-wrap: wrap;
-  }
-
   .gallery {
     grid-template-columns: 1fr;
     grid-template-rows: none;
@@ -1865,16 +1853,6 @@ select:focus-visible {
   background: var(--coral);
   color: var(--paper);
 }
-.itin-stops {
-  padding-left: 18px;
-}
-.itin-stops li {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--line);
-}
 .facts b {
   font-size: 15px;
   line-height: 1.35;
@@ -2297,12 +2275,11 @@ select:focus-visible {
 
 @media print {
   .no-print,
-  .masthead,
   .tabs,
   .dock,
   .sheet-scrim,
   .onboard,
-  .toast {
+  .toast-slot {
     display: none !important;
   }
   .print-head {
