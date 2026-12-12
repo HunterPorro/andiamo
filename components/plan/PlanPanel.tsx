@@ -430,8 +430,8 @@ function BudgetMeter({ planLo, planHi, members }: { planLo: number; planHi: numb
       </div>
       <figcaption className="muted">
         {over > 0
-          ? `The middle of this estimate is ${money(over)} above the ${money(budget.ceiling)} everyone can manage. The bar is the full range.`
-          : `The middle of this estimate sits inside the ${money(budget.floor)}–${money(budget.ceiling)} everyone can manage.`}
+          ? `The bar is the full estimate. Its middle is ${money(over)} past ${money(budget.ceiling)}, the most everyone can spend.`
+          : `The middle of the estimate sits inside the ${money(budget.floor)}–${money(budget.ceiling)} everyone can spend.`}
       </figcaption>
     </figure>
   );

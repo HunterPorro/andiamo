@@ -370,7 +370,9 @@ export function buildPlan(members: Member[], hearts: Heart[]) {
   if (winner.d.id === "italy-greece") {
     const altMid = midpoint(quote("portugal-spain", weeks, lodging, "none").total);
     why.push(
-      `${fitAgainst(tripMid, ceiling)}. A New York flight, instead of Philadelphia, is the realistic way to get closer to that max. Portugal and Spain is the similar trip for less, about ${moneyEur(altMid)} per person.`,
+      tripMid > ceiling
+        ? `To close the gap, fly out of New York instead of Philadelphia, or look at Portugal and Spain, the similar trip for about ${moneyEur(altMid)} per person.`
+        : `Portugal and Spain is the similar trip for less, about ${moneyEur(altMid)} per person.`,
     );
   }
 
