@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { MapContainer, Marker, Polyline, TileLayer, Tooltip, useMap } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -74,8 +74,12 @@ function legIcon(label: string, color: string) {
 
 function FocusPoi({ activeId, pois }: { activeId?: string; pois: { id: string; lat: number; lng: number }[] }) {
   const map = useMap();
+  // Pan only when the selection changes. The poi list is rebuilt on every render upstream,
+  // so it lives in a ref instead of the dependency list.
+  const poisRef = useRef(pois);
+  poisRef.current = pois;
   useEffect(() => {
-    const hit = pois.find((p) => p.id === activeId);
+    const hit = poisRef.current.find((p) => p.id === activeId);
     if (hit) map.panTo([hit.lat, hit.lng], { animate: true });
   }, [activeId, map]);
   return null;
