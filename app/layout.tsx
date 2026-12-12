@@ -4,6 +4,7 @@ import "./globals.css";
 import "./styles/ticket.css";
 import "./styles/features.css";
 import "./styles/landing.css";
+import "./styles/states.css";
 
 // One family throughout. Schibsted Grotesk was drawn for a newspaper, so it holds up in dense
 // tables of prices and dates as well as at headline sizes.
@@ -18,8 +19,8 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Andiamo · Villanova ’27",
-  description: "Plan a post-grad trip without the group-chat spiral. Italy and Greece, plus cheaper alternatives.",
+  title: { default: "Andiamo: the group trip, without the group chat", template: "%s | Andiamo" },
+  description: "One link for the whole group: budgets and dates that overlap, a route everyone can see, bookings and who owes what.",
   applicationName: "Andiamo",
   icons: { icon: "/icon.svg", apple: "/icon.svg" },
   appleWebApp: { capable: true, title: "Andiamo", statusBarStyle: "default" },

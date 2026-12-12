@@ -8,9 +8,9 @@ export const revalidate = 0;
 
 export async function generateMetadata({ params }: { params: { code: string } }): Promise<Metadata> {
   const bundle = await getBundle(params.code);
-  if (!bundle) return { title: "Itinerary · Andiamo" };
+  if (!bundle) return { title: "Itinerary" };
   return {
-    title: `${bundle.trip.name} itinerary · Andiamo`,
+    title: `${bundle.trip.name} itinerary`,
     description: `The locked plan for ${bundle.trip.name}. Read only, for the group chat.`,
   };
 }

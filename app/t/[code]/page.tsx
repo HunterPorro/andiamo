@@ -9,9 +9,9 @@ export const revalidate = 0;
 
 export async function generateMetadata({ params }: { params: { code: string } }): Promise<Metadata> {
   const bundle = await getBundle(params.code);
-  if (!bundle) return { title: "Trip not found · Andiamo" };
-  const title = `${bundle.trip.name} · Andiamo`;
-  const description = `Join ${bundle.trip.name}. ${bundle.members.length} ${bundle.members.length === 1 ? "person" : "people"} planning early June 2027.`;
+  if (!bundle) return { title: "Trip not found" };
+  const title = bundle.trip.name;
+  const description = `Join ${bundle.trip.name}. ${bundle.members.length} ${bundle.members.length === 1 ? "person" : "people"} planning it on Andiamo.`;
   return {
     title,
     description,
