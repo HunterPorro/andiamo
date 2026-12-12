@@ -1,20 +1,27 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Schibsted_Grotesk } from "next/font/google";
 import "./globals.css";
+import "./styles/ticket.css";
+import "./styles/features.css";
+import "./styles/landing.css";
+import "./styles/states.css";
+import { ImageFallback } from "@/components/ui/ImageFallback";
 
-const sans = Plus_Jakarta_Sans({
+// One family throughout. Schibsted Grotesk was drawn for a newspaper, so it holds up in dense
+// tables of prices and dates as well as at headline sizes.
+const sans = Schibsted_Grotesk({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
   variable: "--font-sans",
+  display: "swap",
 });
 
 export const viewport: Viewport = {
-  themeColor: "#003580",
+  themeColor: "#15233a",
 };
 
 export const metadata: Metadata = {
-  title: "Andiamo · Villanova ’27",
-  description: "Plan a post-grad trip without the group-chat spiral. Italy and Greece, plus cheaper alternatives.",
+  title: { default: "Andiamo: the group trip, without the group chat", template: "%s | Andiamo" },
+  description: "One link for the whole group: budgets and dates that overlap, a route everyone can see, bookings and who owes what.",
   applicationName: "Andiamo",
   icons: { icon: "/icon.svg", apple: "/icon.svg" },
   appleWebApp: { capable: true, title: "Andiamo", statusBarStyle: "default" },
@@ -23,7 +30,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={sans.variable}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <ImageFallback />
+      </body>
     </html>
   );
 }

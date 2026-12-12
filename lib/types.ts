@@ -71,12 +71,16 @@ export type PoolItem = {
   createdAt: string;
 };
 
+export type Currency = "USD" | "EUR";
+
 export type Expense = {
   id: string;
   tripId: string;
   payerId: string;
   title: string;
+  /** Whole units of `currency`. Older rows have no currency and are USD. */
   amount: number;
+  currency?: Currency;
   memberIds: string[];
   createdAt: string;
 };
@@ -137,6 +141,60 @@ export type TripSetting = {
   zelle: string;
 };
 
+/** One traveler's inbound flight. `arriveAt` is local time at the arrival airport, no offset. */
+export type Arrival = {
+  id: string;
+  tripId: string;
+  memberId: string;
+  airport: string;
+  arriveAt: string;
+  flight: string;
+  origin: string;
+  createdAt: string;
+};
+
+export type ReservationKind = "stay" | "flight" | "train" | "ferry" | "tour" | "meal" | "other";
+
+export type Reservation = {
+  id: string;
+  tripId: string;
+  kind: ReservationKind;
+  title: string;
+  /** First day it applies to (check-in, departure). */
+  date: string;
+  /** Last day for multi-night stays. */
+  endDate?: string;
+  city?: string;
+  reference?: string;
+  bookedBy: string;
+  link?: string;
+  note?: string;
+  createdAt: string;
+};
+
+export type ActivityVerb =
+  | "joined"
+  | "updated-survey"
+  | "hearted"
+  | "voted"
+  | "created-poll"
+  | "paid-share"
+  | "added-expense"
+  | "added-pool"
+  | "added-reservation"
+  | "added-arrival"
+  | "added-plan-item";
+
+export type ActivityEvent = {
+  id: string;
+  tripId: string;
+  /** Null when nobody in particular did it, such as a webhook confirming a payment. */
+  memberId: string | null;
+  verb: ActivityVerb;
+  subject: string;
+  at: string;
+};
+
 export type Bundle = {
   trip: Trip;
   members: Member[];
@@ -150,6 +208,9 @@ export type Bundle = {
   packItems: PackItem[];
   packChecks: PackCheck[];
   settings: TripSetting | null;
+  arrivals: Arrival[];
+  reservations: Reservation[];
+  activity: ActivityEvent[];
 };
 
 export type MemberInput = {

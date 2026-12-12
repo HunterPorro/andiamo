@@ -1,6 +1,6 @@
 import { feePercent } from "@/lib/affiliate";
 import { feeCents, processingCents } from "@/lib/wallet";
-import { ensureWallet } from "@/lib/store";
+import { getBundle } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -16,7 +16,7 @@ export async function POST(req: Request, { params }: { params: { code: string } 
   const body = await req.json().catch(() => ({}));
   const poolId = String(body.poolId || "");
   const memberId = String(body.memberId || "");
-  const bundle = await ensureWallet(params.code);
+  const bundle = await getBundle(params.code);
   if (!bundle) return Response.json({ error: "No trip with that link." }, { status: 404 });
   const pool = bundle.pools.find((item) => item.id === poolId);
   const share = pool?.shares.find((row) => row.memberId === memberId);
@@ -38,7 +38,10 @@ export async function POST(req: Request, { params }: { params: { code: string } 
   const fee = feeCents(share.amount, percent);
   const form = new URLSearchParams();
   form.set("mode", "payment");
-  form.set("success_url", `${back}&paid=1&pool=${encodeURIComponent(poolId)}&member=${encodeURIComponent(memberId)}&session_id={CHECKOUT_SESSION_ID}`);
+  form.set(
+    "success_url",
+    `${back}&paid=1&pool=${encodeURIComponent(poolId)}&member=${encodeURIComponent(memberId)}&session_id={CHECKOUT_SESSION_ID}`,
+  );
   form.set("cancel_url", back);
   form.set("client_reference_id", `${params.code}:${poolId}:${memberId}`);
   form.set("metadata[code]", params.code);

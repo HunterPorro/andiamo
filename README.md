@@ -1,84 +1,108 @@
 # Andiamo
 
-A small web app for planning a post-graduation trip with friends. It is aimed at Villanova ’27, flying from Philadelphia or New York in early June 2027, with Italy + Greece as the main idea and cheaper trips beside it.
+Andiamo plans a group trip in the open. Everyone answers a short survey once: the days they are free, what they can spend, one week or two, and what they want the days to feel like. Andiamo works out the dates and budget that suit the whole group, proposes a route, and gives everyone one shared plan to argue over, edit and pay into.
 
-`/` is the landing page. The sample group is at `/t/nova27`. Five fictional friends have already answered the survey and hearted a few places, so the overlap, the budget fight, and the plan are visible immediately.
+It was built for the Villanova class of 2027 trip (Philadelphia or New York, early June 2027, Italy and Greece), so the research and the defaults lean that way. Cheaper alternatives such as Portugal, Puerto Rico and the Yucatán sit beside it in Compare.
 
-## What you can do
+The sample group lives at `/t/nova27`. Five made-up friends have already answered, hearted places, voted, added flights and logged an expense, so every screen has something on it.
 
-- Create a trip and copy an invite link (`/t/<code>`).
-- Each person saves a short survey: name, budget, dates in late May and June 2027, one week or two, vibes, and how nice the lodging should be.
-- The group tab shows shared dates, the budget range that fits every answer, a preference tally, and what people hearted.
-- Compare trips with a 1-week / 2-week toggle and a lodging slider. Costs recompute in the browser. Stopover add-ons (Icelandair, TAP, Turkish, Copa) are labeled when they do or do not apply.
-- Italy + Greece has route options, an OpenStreetMap map, trains and ferries with rough times and costs, and things to see, do, and eat. Heart any of them.
-- The plan tab turns the surveys and hearts into one recommended itinerary. Reorder cities, change nights, and the estimate updates. **Ask Grok** proposes a diff you can accept. With no API key, that suggestion is built in. Export an `.ics` file or print the itinerary.
-- The group tab estimates the trip at each comfort tier and keeps a deposit checklist for flights, the first night, and ferries.
-- The wallet tab pools money for flights, stays, ferries, and tickets. Each person pays their share with Stripe Checkout, or the organizer marks a share paid outside the app. A settle-up view covers expenses someone already fronted.
-- Book searches sample or live fares, stay searches, and ticket links. Any result can be added to the wallet.
-- Discover ranks extra places from the survey and the hearts. Ask for something like “somewhere quieter than Mykonos.”
-- The plan is a day-by-day with morning, afternoon, and evening, plus the train or ferry between cities. Drag a day to reorder cities. Anything in Book or Discover can drop onto a day.
-- The group tab has polls (with a deadline and a nudge for people who have not voted) and a packing list. Personal items include a passport that stays valid for three months after you leave Schengen, and an ETIAS note for 2027. Shared items are one check for the group.
+## What's in a trip
 
-## Run it
+| Tab         | What it does                                                                                                                                                                                               |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Group**   | Shared dates, the budget everyone can live with, who wants what, and a feed of recent changes. Polls with deadlines, an arrivals board that pairs up people landing together, and a packing list.          |
+| **Explore** | Compare destinations at one or two weeks and five comfort levels. Route options for Italy and Greece on a map, with the trains and ferries between cities. City guides and a ranked list of nearby places. |
+| **Plan**    | One itinerary built from the surveys and hearts. Reorder cities, change nights, drag plans between days. Export to a calendar or print. Optional suggestions from Grok.                                    |
+| **Book**    | What the group has already booked, with references and the nights still missing a bed. Flight search (sample or live fares), stay searches and ticket links.                                               |
+| **Money**   | Pool money for flights, stays and ferries through Stripe Checkout, or mark shares paid outside the app. Log expenses in euros or dollars and settle up in as few payments as possible.                     |
+
+There are no accounts. Anyone with the trip link can see and change it, which is the point, so send the link only to the people going.
+
+## Running it locally
+
+Andiamo needs Node 20 or newer (`.nvmrc` pins 22).
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open http://localhost:3000.
+Open http://localhost:3000. With no Supabase settings, trips are stored in `.data/db.json`, which is created on first run and ignored by git. Delete it to get a fresh copy of the sample trip.
 
-Without Supabase, data is stored in `data/db.json` on the server. Everyone using that server shares the same trips. Delete the file to restore the sample group.
+### Scripts
 
-## Environment
+| Command             | What it runs                                             |
+| ------------------- | -------------------------------------------------------- |
+| `npm run dev`       | Next.js dev server                                       |
+| `npm run build`     | Production build                                         |
+| `npm start`         | Serve the production build                               |
+| `npm test`          | Unit tests with Node's test runner (`test/*.test.ts`)    |
+| `npm run typecheck` | `tsc --noEmit`                                           |
+| `npm run lint`      | ESLint with the Next.js rules                            |
+| `npm run format`    | Prettier, writing changes                                |
+| `npm run check`     | Typecheck, lint, format check and tests, as CI runs them |
 
-Copy `.env.example` to `.env.local`. Every value is optional.
+CI runs `check` and a production build on every push and pull request.
 
-| Variable | Purpose |
-| --- | --- |
-| `XAI_API_KEY` or `GROK_API_KEY` | Enables **Ask Grok** on the plan tab. |
-| `XAI_MODEL` | Model name. Defaults to `grok-3`. |
-| `SUPABASE_URL` | Project URL. Together with the anon key, stores trips in Supabase. |
-| `SUPABASE_ANON_KEY` | Publishable anon key. Leave both empty to use `data/db.json`. |
-| `STRIPE_SECRET_KEY` | The organizer’s Stripe secret key. Test keys start with `sk_test_`. Checkout charges this account. Leave empty and “Pay my share” records a demo payment with no card. |
-| `STRIPE_WEBHOOK_SECRET` | Signing secret for `POST /api/stripe/webhook`. In test mode, `stripe listen --forward-to localhost:3000/api/stripe/webhook` prints it. The webhook marks a share paid after Checkout completes. |
-| `PLATFORM_FEE_PERCENT` | Optional percent added as its own line on a pooled payment, so the app can earn on money that still settles in the organizer’s account. Default `0`. Capped at 30. |
-| `TRAVELPAYOUTS_TOKEN` | [Aviasales Data API](https://www.travelpayouts.com/developers/api) token. Without it, flight search shows labeled sample fares. |
-| `TRAVELPAYOUTS_MARKER` | Travelpayouts affiliate marker on Skyscanner deep links. |
-| `BOOKING_AID` | Booking.com affiliate `aid` from the [Booking.com affiliate programme](https://www.booking.com/affiliate-program/v2/index.html). |
-| `EXPEDIA_AFFILIATE` | Expedia Group / Vrbo `camref` from their affiliate programme. Used on Expedia and Vrbo searches. |
-| `GYG_PARTNER_ID` | [GetYourGuide partner](https://partner.getyourguide.com/) id on ticket links. |
-| `VIATOR_PID` | [Viator affiliate](https://www.viator.com/affiliates) partner id on ticket links. |
+## How the code is laid out
 
-Pooled payments go to the organizer’s Stripe account. Andiamo does not hold a balance, pay hosts, or issue tickets. The organizer books and pays out. Airbnb has no public affiliate programme, so those searches are labeled as not commissioned. Affiliate links that do carry a partner id help fund Andiamo.
-
-## Deploy
-
-### Vercel
-
-The app can run on Vercel with no disk. Set these environment variables on the project (the publishable anon key, not the secret key):
-
-| Variable | Purpose |
-| --- | --- |
-| `SUPABASE_URL` | Supabase project URL. |
-| `SUPABASE_ANON_KEY` | Publishable anon key. Reads and writes `public.andiamo_store`. |
-
-The table is `key text primary key`, `data jsonb not null`, `updated_at timestamptz`. The whole database is one row, `key = 'db'`. If that row is missing, the server seeds it from the committed `data/db.json` (the `nova27` demo) and does not write the file. API routes are dynamic, so trip data is not cached as a static page.
-
-`XAI_API_KEY` is still optional. Leave `SUPABASE_URL` and `SUPABASE_ANON_KEY` unset to keep the JSON file.
-
-### A Node host with a disk
-
-Without those two variables, answers live in `data/db.json`. That file has to survive restarts.
-
-```bash
-npm run build
-npm start
+```
+app/                 Routes, API handlers and styles
+  api/trips/[code]/  One handler per kind of change (members, hearts, polls, wallet, arrivals, reservations…)
+  styles/            Ticket header, feature screens and the home page, on top of globals.css
+  t/[code]/          The trip, its printable itinerary and its link preview image
+components/
+  home/              Home page, hero postcard and the budget chart
+  trip/              The trip shell, ticket header, onboarding survey and invite sheet
+  group/ explore/ plan/ book/ money/   One folder per tab
+  map/               Leaflet maps, loaded on the client only
+  ui/                Small shared pieces: avatar, heart button, who-am-I picker
+lib/
+  store.ts           Reads and writes; every change goes through updateTrip()
+  api.ts             Typed client the components use to call the API
+  logic.ts           Overlap, budgets, the recommended plan and cost estimates
+  catalog.ts         Destinations, cities, routes and legs
+  arrivals.ts, reservations.ts, activity.ts, wallet.ts, polls.ts, packing.ts
+  demo.ts            The sample trip
+test/                Tests for the logic above and the store
 ```
 
-On Render, Railway, Fly.io, or a VPS: set the start command to `npm start` and keep the disk. Set `XAI_API_KEY` in the host’s environment if you want the AI note.
+### Data
 
-The invite link is `/t/<code>`. Send that, not the home page, if the home page is only the sample.
+Everything is one JSON document with a table per kind of row: trips, members, hearts, pools, expenses, polls, votes, plan items, packing, arrivals, reservations and activity. `lib/store.ts` loads it, applies one change inside `updateTrip(code, change)`, records an activity row where it makes sense, and writes it back. Writes are queued in-process so two requests can't overwrite each other, and the file is replaced atomically.
+
+On Supabase the same document is one row in `public.andiamo_store` (`key text primary key`, `data jsonb not null`, `updated_at timestamptz`) with `key = 'db'`. If the sample trip is missing it is added again on the next read.
+
+## Configuration
+
+Copy `.env.example` to `.env.local`. Every value is optional; with none set the app runs on sample fares, demo checkout and the local JSON file.
+
+| Variable                        | Purpose                                                                                                                                                                                         |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `XAI_API_KEY` or `GROK_API_KEY` | Lets **Second opinion** on the plan tab ask Grok. Without it, a built-in rule suggests the change.                                                                                              |
+| `XAI_MODEL`                     | Model name. Defaults to `grok-3`.                                                                                                                                                               |
+| `SUPABASE_URL`                  | Project URL. Together with the anon key, stores trips in Supabase.                                                                                                                              |
+| `SUPABASE_ANON_KEY`             | Publishable anon key. Leave both empty to use the local JSON file.                                                                                                                              |
+| `STRIPE_SECRET_KEY`             | The organizer’s Stripe secret key. Test keys start with `sk_test_`. Checkout charges this account. Leave empty and “Pay my share” records a demo payment with no card.                          |
+| `STRIPE_WEBHOOK_SECRET`         | Signing secret for `POST /api/stripe/webhook`. In test mode, `stripe listen --forward-to localhost:3000/api/stripe/webhook` prints it. The webhook marks a share paid after Checkout completes. |
+| `PLATFORM_FEE_PERCENT`          | Optional percent added as its own line on a pooled payment, so the app can earn on money that still settles in the organizer’s account. Default `0`. Capped at 30.                              |
+| `TRAVELPAYOUTS_TOKEN`           | [Aviasales Data API](https://www.travelpayouts.com/developers/api) token. Without it, flight search shows labeled sample fares.                                                                 |
+| `TRAVELPAYOUTS_MARKER`          | Travelpayouts affiliate marker on Skyscanner deep links.                                                                                                                                        |
+| `BOOKING_AID`                   | Booking.com affiliate `aid` from the [Booking.com affiliate programme](https://www.booking.com/affiliate-program/v2/index.html).                                                                |
+| `EXPEDIA_AFFILIATE`             | Expedia Group / Vrbo `camref` from their affiliate programme. Used on Expedia and Vrbo searches.                                                                                                |
+| `GYG_PARTNER_ID`                | [GetYourGuide partner](https://partner.getyourguide.com/) id on ticket links.                                                                                                                   |
+| `VIATOR_PID`                    | [Viator affiliate](https://www.viator.com/affiliates) partner id on ticket links.                                                                                                               |
+| `ANDIAMO_DB_FILE`               | Where the local JSON store lives. Defaults to `.data/db.json`.                                                                                                                                  |
+
+Pooled payments go to the organizer's Stripe account. Andiamo does not hold a balance, pay hosts or issue tickets. Airbnb has no public affiliate programme, so those searches are marked as not commissioned.
+
+## Deploying
+
+**Vercel or any host without a disk:** set `SUPABASE_URL` and `SUPABASE_ANON_KEY` (the publishable key, never the service key) and create the table above. API routes are dynamic, so trip data is never cached as a static page.
+
+**A Node host with a disk** (Render, Railway, Fly.io, a VPS): `npm run build`, then `npm start`, and keep `.data/` (or `ANDIAMO_DB_FILE`) on a persistent volume.
+
+Send people the trip link, `/t/<code>`, not the home page.
 
 ## Costs
 
@@ -92,18 +116,6 @@ A one-week Italy + Greece estimate at mid-range is about $1,800–$3,000. Portug
 
 Photos are from Unsplash under the Unsplash License, plus a few Wikimedia Commons images. Booking buttons open a prefilled search (Google Flights, Skyscanner, Booking.com, Hostelworld, Airbnb, Expedia, Vrbo, GetYourGuide, Viator, Ferryhopper, Trainline, Italo). They do not book anything. Outbound links go through `/api/out`, which adds an affiliate id only when that env var is set.
 
-## Screenshots
+## Contributing
 
-The sample group, the cost comparison, and the Italy + Greece map:
-
-![Group summary](docs/screenshots/group.png)
-
-![First-run survey](docs/screenshots/survey.png)
-
-![Compare trips](docs/screenshots/compare.png)
-
-![Italy and Greece route](docs/screenshots/route.png)
-
-![Rome](docs/screenshots/city.png)
-
-Later passes: `docs/screenshots/group-v3.png`, `survey-v3.png`, `route-v3.png`, `city-v3.png`, `city-lower-v3.png`, `plan-v3.png`.
+Branch from `main`, keep commits small and focused, and run `npm run check` before opening a pull request. New logic goes in `lib/` with a test beside the others in `test/`; components call the API through `lib/api.ts` rather than `fetch`. Colors come from the tokens at the top of `app/globals.css` (and `lib/palette.ts` for charts and maps), so a new screen should not need a hex value.

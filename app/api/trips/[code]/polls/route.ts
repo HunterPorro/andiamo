@@ -12,7 +12,7 @@ export async function POST(req: Request, { params }: { params: { code: string } 
     return Response.json(bundle);
   }
   const options = Array.isArray(body.options) ? body.options.map(String) : [];
-  const bundle = await createPoll(params.code, { question: body.question, options, deadline: body.deadline });
+  const bundle = await createPoll(params.code, { question: body.question, options, deadline: body.deadline, memberId: body.memberId });
   if (!bundle) return Response.json({ error: "A poll needs a question and two choices." }, { status: 400 });
   return Response.json(bundle);
 }
