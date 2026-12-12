@@ -1,11 +1,10 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import Image from "next/image";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createTrip, errorMessage } from "@/lib/api";
-import { ROUTES, cityById } from "@/lib/catalog";
+import { ROUTES } from "@/lib/catalog";
 import { midpoint, money, nightsWord, quote } from "@/lib/logic";
 import { BudgetOverlap } from "@/components/home/BudgetOverlap";
 import { HeroPostcard } from "@/components/home/HeroPostcard";
@@ -183,7 +182,6 @@ export function Landing() {
         </p>
         <div className="route-cards">
           {ROUTES.map((route) => {
-            const city = cityById(route.stops[0].cityId)!;
             const on = route.id === routeId;
             return (
               <button
@@ -193,13 +191,6 @@ export function Landing() {
                 className={on ? "route-card on" : "route-card"}
                 onClick={() => setRouteId(route.id)}
               >
-                <Image
-                  src={city.image}
-                  alt={`${city.name}, the first stop on ${route.name}`}
-                  width={640}
-                  height={420}
-                  sizes="(max-width: 860px) 100vw, 280px"
-                />
                 <strong>{route.name}</strong>
                 <RouteStripMini stops={route.stops} />
                 <span>{nightsWord(route.stops.reduce((sum, stop) => sum + stop.nights, 0))}</span>

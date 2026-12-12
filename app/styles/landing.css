@@ -556,16 +556,25 @@
   gap: 16px;
   margin: 24px 0;
 }
+/* The hero carries the photos, so these are the map's controls: text and a strip. */
 .route-card {
   display: grid;
+  align-content: start;
   gap: 6px;
-  padding: 0 0 4px;
+  padding: 14px 16px 16px;
   text-align: left;
-  background: none;
-  border: 0;
+  background: var(--paper);
+  border: 1px solid var(--line);
   border-radius: var(--r-card);
   color: var(--ink);
   cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+.route-card.on {
+  border-color: var(--sea);
+  box-shadow: 0 0 0 1px var(--sea);
 }
 .route-card img {
   width: 100%;
