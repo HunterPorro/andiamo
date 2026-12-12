@@ -84,16 +84,16 @@ export function GroupPanel({
         <div className="card">
           <h2>Nobody has answered yet</h2>
           <p>Add your name and take the survey. The date overlap, the budget, and the plan all come from those answers.</p>
+          {onSave && <SurveyPanel me={me} saving={saving} onSave={(input) => onSave(input, { stay: true })} />}
         </div>
       ) : (
         <>
-          <div className="chips" role="tablist" aria-label="Group sections">
+          <div className="chips" aria-label="Group sections">
             {(["overview", "polls", "arrivals", "packing"] as const).map((id) => (
               <button
                 key={id}
                 type="button"
-                role="tab"
-                aria-selected={section === id}
+                aria-pressed={section === id}
                 className={section === id ? "chip on" : "chip"}
                 onClick={() => setSection(id)}
               >
@@ -118,7 +118,8 @@ export function GroupPanel({
                   </button>
                 )}
                 <p>
-                  Answers in by {pretty(addDays(plan.start, -42))}. All {members.length} answered.
+                  Answers in by {pretty(addDays(plan.start, -42))}.{" "}
+                  {members.length === 1 ? "One person has" : `${members.length} people have`} answered so far.
                 </p>
                 {onSave && (
                   <button className="textbtn" type="button" onClick={() => setRedo((open) => !open)}>

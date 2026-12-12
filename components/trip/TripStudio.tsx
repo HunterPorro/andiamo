@@ -342,7 +342,7 @@ export function TripStudio({
         )}
         {tab === "explore" && (
           <div className="stack">
-            <div className="chips" role="tablist" aria-label="Explore">
+            <div className="chips" aria-label="Explore">
               {(
                 [
                   ["compare", "Compare"],
@@ -353,8 +353,7 @@ export function TripStudio({
                 <button
                   key={id}
                   type="button"
-                  role="tab"
-                  aria-selected={explore === id}
+                  aria-pressed={explore === id}
                   className={explore === id ? "chip on" : "chip"}
                   onClick={() => setExplore(id)}
                 >

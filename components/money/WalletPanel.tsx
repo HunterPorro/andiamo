@@ -196,26 +196,21 @@ export function WalletPanel({
             <b>{members.length}</b>
           </div>
         </div>
-        <table className="breakdown">
-          <tbody>
-            {pools.map((pool) => {
-              const paid = poolPaid(pool);
-              const dueNow = poolDue(pool);
+        {pools.length > 0 ? (
+          <div className="pool-meter" role="img" aria-label={`${money(collected)} of ${money(owed)} collected`}>
+            {pools.map((pool, index) => {
+              const due = poolDue(pool);
               return (
-                <tr key={pool.id}>
-                  <td>{pool.title}</td>
-                  <td>Collected {money(paid)}</td>
-                  <td>Still due {money(Math.max(0, dueNow - paid))}</td>
-                </tr>
+                <span key={pool.id} className="pool-meter-part" style={{ flexGrow: Math.max(1, due), ["--i" as string]: index }}>
+                  <i style={{ transform: `scaleX(${due ? Math.min(1, poolPaid(pool) / due) : 0})` }} />
+                  <em>{pool.title}</em>
+                </span>
               );
             })}
-            <tr>
-              <td>All items</td>
-              <td>Collected {money(collected)}</td>
-              <td>Still due {money(Math.max(0, owed - collected))}</td>
-            </tr>
-          </tbody>
-        </table>
+          </div>
+        ) : (
+          <p className="empty-line">Nothing to collect yet. Add the first deposit below and each person sees their share here.</p>
+        )}
         <p className="fine">
           Payments collect to the organizer’s Stripe account{organizer ? ` (${organizer.name.split(" ")[0]})` : ""}. The organizer books the
           flights, the villa, and the ferry, and pays the host. Andiamo does not hold the money.
@@ -226,33 +221,36 @@ export function WalletPanel({
         </p>
         <p>{policy}</p>
         {isOrganizer && (
-          <form
-            className="form-grid"
-            onSubmit={(e) => {
-              e.preventDefault();
-              saveSettings({ policy, passStripeFee: passFee, venmo, zelle });
-            }}
-          >
-            <label>
-              Refund and drop-out note
-              <textarea value={policy} onChange={(e) => setPolicy(e.target.value)} rows={3} aria-label="Refund and drop-out note" />
-            </label>
-            <label className="checkline">
-              <input type="checkbox" checked={passFee} onChange={(e) => setPassFee(e.target.checked)} />
-              Payer pays Stripe processing
-            </label>
-            <label>
-              Venmo handle
-              <input value={venmo} onChange={(e) => setVenmo(e.target.value)} placeholder="@organizer" aria-label="Venmo handle" />
-            </label>
-            <label>
-              Zelle
-              <input value={zelle} onChange={(e) => setZelle(e.target.value)} placeholder="name or email" aria-label="Zelle" />
-            </label>
-            <button className="btn" type="submit" disabled={busy !== null}>
-              Save for the group
-            </button>
-          </form>
+          <details className="org-settings">
+            <summary>Organizer settings</summary>
+            <form
+              className="form-grid"
+              onSubmit={(e) => {
+                e.preventDefault();
+                saveSettings({ policy, passStripeFee: passFee, venmo, zelle });
+              }}
+            >
+              <label>
+                Refund and drop-out note
+                <textarea value={policy} onChange={(e) => setPolicy(e.target.value)} rows={3} aria-label="Refund and drop-out note" />
+              </label>
+              <label className="checkline">
+                <input type="checkbox" checked={passFee} onChange={(e) => setPassFee(e.target.checked)} />
+                Payer pays Stripe processing
+              </label>
+              <label>
+                Venmo handle
+                <input value={venmo} onChange={(e) => setVenmo(e.target.value)} placeholder="@organizer" aria-label="Venmo handle" />
+              </label>
+              <label>
+                Zelle
+                <input value={zelle} onChange={(e) => setZelle(e.target.value)} placeholder="name or email" aria-label="Zelle" />
+              </label>
+              <button className="btn" type="submit" disabled={busy !== null}>
+                Save for the group
+              </button>
+            </form>
+          </details>
         )}
         <p className={paymentsLive ? "mode" : "callout"}>
           {paymentsLive

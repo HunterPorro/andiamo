@@ -296,7 +296,9 @@ export function PlanPanel({
       </section>
       <section className="card no-print">
         <h2>Second opinion</h2>
-        <p className="muted">Get one suggested change to the cities and nights above, with what it does to the cost. Take it or leave it.</p>
+        <p className="muted">
+          Get one suggested change to the cities and nights above, with what it does to the cost. Take it or leave it.
+        </p>
         <button className="btn primary" type="button" onClick={ask} disabled={loading}>
           {loading ? "Looking…" : "Suggest a change"}
         </button>

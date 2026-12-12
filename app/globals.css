@@ -2226,16 +2226,6 @@ select:focus-visible {
   font-weight: 750;
   margin: 8px 0;
 }
-.breakdown {
-  width: 100%;
-  border-collapse: collapse;
-  margin: 8px 0 12px;
-}
-.breakdown td {
-  padding: 6px 8px 6px 0;
-  border-bottom: 1px solid var(--line);
-  font-size: 14px;
-}
 .switcher {
   position: relative;
 }
