@@ -41,13 +41,16 @@ export function WalletPanel({
   const owed = pools.reduce((sum, pool) => sum + poolDue(pool), 0);
   const [title, setTitle] = useState("");
   const [kind, setKind] = useState<PoolKind>("flight");
-  const [amount, setAmount] = useState(650);
+  // Empty, not a sample number: a filled-in amount gets submitted by accident.
+  const [amountText, setAmountText] = useState("");
+  const amount = Number(amountText) || 0;
   const [scope, setScope] = useState<"each" | "total">("each");
   const [due, setDue] = useState("2027-03-15");
   const [custom, setCustom] = useState(false);
   const [shares, setShares] = useState<Record<string, number>>({});
   const [expenseTitle, setExpenseTitle] = useState("");
-  const [expenseAmount, setExpenseAmount] = useState(248);
+  const [expenseText, setExpenseText] = useState("");
+  const expenseAmount = Number(expenseText) || 0;
   const [expenseCurrency, setExpenseCurrency] = useState<Currency>("EUR");
   const [payerId, setPayerId] = useState(organizer?.id || "");
   const [busy, setBusy] = useState<string | null>(null);
@@ -108,6 +111,7 @@ export function WalletPanel({
         }),
       );
       setTitle("");
+      setAmountText("");
       setNote("Added to the wallet.");
     } catch (err) {
       setNote(errorMessage(err, "Could not add that."));
@@ -165,6 +169,7 @@ export function WalletPanel({
     try {
       onChange(await api.addExpense({ payerId, title: expenseTitle, amount: expenseAmount, currency: expenseCurrency }));
       setExpenseTitle("");
+      setExpenseText("");
       setNote("Added to settle-up.");
     } catch (err) {
       setNote(errorMessage(err, "Could not add that expense."));
@@ -407,7 +412,15 @@ export function WalletPanel({
           </label>
           <label>
             Amount, USD
-            <input type="number" min={1} value={amount} onChange={(e) => setAmount(Number(e.target.value))} />
+            <input
+              type="number"
+              min={1}
+              required
+              inputMode="decimal"
+              placeholder="650"
+              value={amountText}
+              onChange={(e) => setAmountText(e.target.value)}
+            />
           </label>
           <label>
             That amount is
@@ -421,8 +434,14 @@ export function WalletPanel({
             <input type="date" value={due} onChange={(e) => setDue(e.target.value)} />
           </label>
           <p className="fine">
-            Pool total {money(total)}
-            {scope === "each" ? `, ${money(amount)} each` : ", split equally unless you set custom amounts"}.
+            {amount > 0 ? (
+              <>
+                Pool total {money(total)}
+                {scope === "each" ? `, ${money(amount)} each` : ", split equally unless you set custom amounts"}.
+              </>
+            ) : (
+              "The pool total shows here once there is an amount."
+            )}
           </p>
           <label className="checkline">
             <input type="checkbox" checked={custom} onChange={(e) => setCustom(e.target.checked)} /> Custom amounts
@@ -494,7 +513,15 @@ export function WalletPanel({
                 <option value="EUR">€</option>
                 <option value="USD">$</option>
               </select>
-              <input type="number" min={1} value={expenseAmount} onChange={(e) => setExpenseAmount(Number(e.target.value))} />
+              <input
+                type="number"
+                min={1}
+                required
+                inputMode="decimal"
+                placeholder="248"
+                value={expenseText}
+                onChange={(e) => setExpenseText(e.target.value)}
+              />
             </span>
           </label>
           <button className="btn" type="submit" disabled={busy !== null}>
