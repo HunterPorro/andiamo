@@ -140,7 +140,7 @@ export function Onboarding({
                 <input
                   className="biginput"
                   autoFocus
-                  placeholder="Maya Chen"
+                  placeholder="Maya"
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                   aria-label="Your name"

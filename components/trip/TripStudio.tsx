@@ -83,10 +83,15 @@ export function TripStudio({
   const api = tripApi(code);
   const tabsRef = useRef<HTMLElement>(null);
   const [mark, setMark] = useState({ x: 0, w: 0 });
-  const depart = overlapInfo(bundle.members).best[0] || "2027-06-05";
+  // No countdown until the group has dates in common: a number of days to a guessed date reads as a fact.
+  const depart = overlapInfo(bundle.members).best[0] || null;
   const [daysOut, setDaysOut] = useState<number | null>(null);
 
   useEffect(() => {
+    if (!depart) {
+      setDaysOut(null);
+      return;
+    }
     const ms = Date.parse(`${depart}T00:00:00Z`) - Date.now();
     setDaysOut(Math.max(0, Math.ceil(ms / 86400000)));
   }, [depart]);
@@ -273,7 +278,7 @@ export function TripStudio({
   return (
     <main className="shell">
       <div className="trip-hero">
-        <TripBackdrop stops={planStops} />
+        <TripBackdrop stops={planStops} tripName={bundle.trip.name} />
         <TripTicket
           tripName={bundle.trip.name}
           stops={planStops}
