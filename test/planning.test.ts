@@ -52,7 +52,7 @@ test("a tied poll nudges the person who has not voted", () => {
     name,
   })) as Member[];
   assert.match(nudgeLine(island, votes, members), /Sam hasn't voted/);
-  assert.match(nudgeLine(island, votes, members), /Apr 24/);
+  assert.doesNotMatch(nudgeLine(island, votes, members), /Apr 24/, "the closing date sits in the card label, not the nudge");
   assert.equal(majority(5), 3);
   assert.equal(resultOpen(2, 5, "2027-04-24", "2026-12-09"), false);
   assert.equal(resultOpen(3, 5, "2027-04-24", "2026-12-09"), true);
