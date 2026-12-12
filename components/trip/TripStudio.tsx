@@ -14,6 +14,7 @@ import { InviteSheet } from "@/components/trip/InviteSheet";
 import { WaitingOnAnswers } from "@/components/trip/WaitingOnAnswers";
 import { TripBackdrop } from "@/components/trip/TripBackdrop";
 import { TripTicket } from "@/components/trip/TripTicket";
+import { Avatar } from "@/components/ui/Avatar";
 import { addDays, budgetOverlap, buildPlan, fitAgainst, initialStops, midpoint, moneyEur, overlapInfo, pretty } from "@/lib/logic";
 import { createTrip as startTrip, errorMessage, tripApi } from "@/lib/api";
 import type { Bundle, DepositItem, HeartType, Member, MemberInput } from "@/lib/types";
@@ -82,6 +83,9 @@ export function TripStudio({
   const code = bundle.trip.code;
   const api = tripApi(code);
   const tabsRef = useRef<HTMLElement>(null);
+  // The section bar sticks to the top once the ticket scrolls away, and takes the trip's name with it.
+  const sentinelRef = useRef<HTMLDivElement>(null);
+  const [stuck, setStuck] = useState(false);
   const [mark, setMark] = useState({ x: 0, w: 0 });
   // No countdown until the group has dates in common: a number of days to a guessed date reads as a fact.
   const depart = overlapInfo(bundle.members).best[0] || null;
@@ -110,6 +114,14 @@ export function TripStudio({
     document.fonts?.ready.then(measure);
     return () => watch.disconnect();
   }, [tab, ready]);
+
+  useEffect(() => {
+    const mark = sentinelRef.current;
+    if (!mark || typeof IntersectionObserver === "undefined") return;
+    const watch = new IntersectionObserver(([entry]) => setStuck(!entry.isIntersecting && entry.boundingClientRect.top < 0));
+    watch.observe(mark);
+    return () => watch.disconnect();
+  }, [ready]);
 
   useEffect(() => {
     setHeartTip(localStorage.getItem("andiamo:heart-tip") !== "1");
@@ -308,20 +320,36 @@ export function TripStudio({
         />
       </div>
 
-      <nav className="tabs" aria-label="Sections" ref={tabsRef}>
-        <span className="tab-mark" style={{ width: mark.w, transform: `translateX(${mark.x}px)` }} />
-        {TABS.map(([id, label]) => (
-          <button
-            key={id}
-            className={tab === id ? "tab on" : "tab"}
-            aria-current={tab === id ? "page" : undefined}
-            onClick={() => setTab(id)}
-            type="button"
-          >
-            {label}
+      <div className="tabs-sentinel" ref={sentinelRef} aria-hidden="true" />
+      <div className={stuck ? "tabs-bar stuck" : "tabs-bar"}>
+        <span className="tabs-trip" aria-hidden={!stuck}>
+          {bundle.trip.name}
+        </span>
+        <nav className="tabs" aria-label="Sections" ref={tabsRef}>
+          <span className="tab-mark" style={{ width: mark.w, transform: `translateX(${mark.x}px)` }} />
+          {TABS.map(([id, label]) => (
+            <button
+              key={id}
+              className={tab === id ? "tab on" : "tab"}
+              aria-current={tab === id ? "page" : undefined}
+              onClick={() => setTab(id)}
+              type="button"
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
+        <div className="tabs-side">
+          <span className="tabs-faces">
+            {bundle.members.slice(0, 5).map((m) => (
+              <Avatar key={m.id} name={m.name} />
+            ))}
+          </span>
+          <button type="button" className="btn" onClick={() => setInviteOpen(true)}>
+            Invite
           </button>
-        ))}
-      </nav>
+        </div>
+      </div>
       {heartTip && !showOnboard && (tab === "group" || (tab === "explore" && explore === "routes")) && (
         <div className="callout heart-tip">
           <p>

@@ -51,7 +51,7 @@ body {
   background: var(--plaster);
   color: var(--ink);
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow-x: clip;
   font-size: 16px;
   line-height: 1.45;
 }
@@ -120,12 +120,61 @@ img {
   letter-spacing: -0.04em;
 }
 
+.tabs-sentinel {
+  height: 1px;
+}
+.tabs-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0 0 20px;
+  border-bottom: 1px solid var(--line);
+  transition:
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.tabs-bar.stuck {
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  padding: 0 max(20px, calc(50vw - 50%));
+  background: rgba(245, 246, 242, 0.92);
+  backdrop-filter: saturate(1.4) blur(12px);
+  box-shadow:
+    0 1px 0 var(--line),
+    0 8px 24px rgba(21, 35, 58, 0.06);
+}
+.tabs-trip {
+  display: none;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.tabs-bar.stuck .tabs-trip {
+  display: block;
+}
+.tabs-side {
+  margin-left: auto;
+  display: none;
+  align-items: center;
+  gap: 12px;
+}
+.tabs-bar.stuck .tabs-side {
+  display: flex;
+}
+.tabs-faces {
+  display: flex;
+}
+.tabs-faces .avatar + .avatar {
+  margin-left: -6px;
+  box-shadow: 0 0 0 2px var(--plaster);
+}
 .tabs {
   position: relative;
   display: flex;
   gap: 4px;
-  margin: 0 0 20px;
-  border-bottom: 1px solid var(--line);
+  margin: 0;
   min-height: 46px;
   overflow-x: auto;
   scrollbar-width: none;
@@ -1054,7 +1103,8 @@ input[type="range"] {
   .mapwrap {
     height: 360px;
   }
-  .tabs {
+  .tabs,
+  .tabs-bar {
     display: none;
   }
 
@@ -2576,6 +2626,7 @@ select:focus-visible {
 
 @media print {
   .no-print,
+  .tabs-bar,
   .tabs,
   .dock,
   .sheet-scrim,
