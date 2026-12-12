@@ -612,16 +612,36 @@ input[type="range"] {
   border: 1px solid var(--line);
   background: var(--paper);
   text-align: left;
-  border-radius: 8px;
-  padding: 4px 8px;
-  font-size: 12px;
+  border-radius: var(--r-pill);
+  padding: 7px 13px;
+  font-size: 13.5px;
   font-weight: 700;
+  white-space: nowrap;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
   display: flex;
   gap: 8px;
   align-items: center;
 }
 .mapkey button.on {
   background: var(--sea-wash);
+  border-color: var(--sea);
+}
+@media (max-width: 640px) {
+  .mapkey {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: -14px;
+    padding-inline: 14px;
+  }
+  .mapkey::-webkit-scrollbar {
+    display: none;
+  }
+  .mapkey button {
+    flex: none;
+  }
 }
 .mapkey i {
   width: 14px;
@@ -1723,14 +1743,6 @@ select:focus-visible {
 
   .tabs {
     display: none;
-  }
-  .mapkey {
-    max-width: calc(100% - 24px);
-  }
-  .mapkey button {
-    font-size: 11px;
-    line-height: 1.25;
-    white-space: normal;
   }
   .facts {
     grid-template-columns: 1fr;
@@ -2844,4 +2856,150 @@ select:focus-visible {
       transform: rotate(var(--r, -6deg)) scale(1.4);
     }
   }
+}
+
+/* Route strip: one bar for the trip, widths are nights */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.route-strip {
+  list-style: none;
+  display: flex;
+  gap: 3px;
+  margin: 14px 0 18px;
+  padding: 0;
+}
+.route-strip li {
+  position: relative;
+  flex-basis: 0;
+  min-width: 76px;
+}
+.route-strip li > button,
+.route-strip li > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  min-height: 58px;
+  padding: 10px 12px 9px;
+  text-align: left;
+  border: 0;
+  border-top: 4px solid var(--olive);
+  background: var(--olive-wash);
+  color: var(--ink);
+  font: inherit;
+  border-radius: 3px;
+  overflow: hidden;
+  transition:
+    background-color 160ms ease,
+    transform 120ms var(--ease-out);
+}
+.route-strip li:first-child > :is(button, div) {
+  border-radius: var(--r-inner) 3px 3px var(--r-inner);
+}
+.route-strip li:last-child > :is(button, div) {
+  border-radius: 3px var(--r-inner) var(--r-inner) 3px;
+}
+.route-strip li.greece > :is(button, div) {
+  border-top-color: var(--sea);
+  background: var(--sea-wash);
+}
+.route-strip li[data-on] > button {
+  background: color-mix(in srgb, var(--olive) 22%, var(--paper));
+}
+.route-strip li.greece[data-on] > button {
+  background: color-mix(in srgb, var(--sea) 20%, var(--paper));
+}
+.route-strip li > button:active {
+  transform: scale(0.98);
+}
+.route-strip strong {
+  font-size: 14px;
+  font-weight: 750;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.route-strip span {
+  font-size: 12px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.route-strip .seam {
+  position: absolute;
+  z-index: 1;
+  top: -11px;
+  left: -12px;
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 1.5px solid var(--line-strong);
+  color: var(--ink);
+}
+.route-strip .seam svg {
+  width: 11px;
+  height: 11px;
+  fill: currentColor;
+}
+.route-strip .seam.ferry {
+  color: var(--sea);
+  border-color: var(--sea);
+}
+.route-strip .seam.flight {
+  color: var(--coral-deep);
+  border-color: var(--coral);
+}
+@media (hover: hover) and (pointer: fine) {
+  .route-strip li > button:hover {
+    background: color-mix(in srgb, var(--olive) 16%, var(--paper));
+  }
+  .route-strip li.greece > button:hover {
+    background: color-mix(in srgb, var(--sea) 14%, var(--paper));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .route-strip li {
+    animation: strip-in 320ms var(--ease-out) both;
+    animation-delay: calc(var(--i) * 45ms);
+  }
+}
+@keyframes strip-in {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+}
+@media (max-width: 520px) {
+  .route-strip {
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 4px -14px 16px;
+    padding: 12px 14px 0;
+  }
+  .route-strip::-webkit-scrollbar {
+    display: none;
+  }
+  .route-strip li {
+    min-width: 66px;
+  }
+  .route-strip strong {
+    font-size: 12.5px;
+  }
+  .route-strip li > button,
+  .route-strip li > div {
+    padding: 8px 7px 7px;
+  }
+}
+.cost-lead .price {
+  color: var(--ink);
 }

@@ -6,6 +6,7 @@ import { addDays, budgetOverlap, flightHref, heartNames, moneyRangeEur, nightsWo
 import type { Bundle, HeartType, Lodging, Member } from "@/lib/types";
 import { COST_COLORS, routeColor } from "@/lib/palette";
 import { CityDetail } from "@/components/explore/CityDetail";
+import { RouteStrip } from "@/components/explore/RouteStrip";
 import { RoutesMap } from "@/components/map/LazyMaps";
 import { CostLead } from "@/components/ui/CostLead";
 import { HeartButton } from "@/components/ui/HeartButton";
@@ -35,9 +36,16 @@ export function RoutePanel({ bundle, me, onHeart }: { bundle: Bundle; me: Member
 
   return (
     <div className="stack">
-      <div className="chips">
+      <div className="mapkey" role="group" aria-label="Sample routes">
         {ROUTES.map((r) => (
-          <button key={r.id} type="button" className={r.id === routeId ? "chip on" : "chip"} onClick={() => setRouteId(r.id)}>
+          <button
+            key={r.id}
+            type="button"
+            aria-pressed={r.id === routeId}
+            className={r.id === routeId ? "on" : ""}
+            onClick={() => setRouteId(r.id)}
+          >
+            <i style={{ background: routeColor(r.id) }} />
             {r.name.split(":")[0]}
           </button>
         ))}
@@ -45,19 +53,12 @@ export function RoutePanel({ bundle, me, onHeart }: { bundle: Bundle; me: Member
       <div className="mapwrap">
         <RoutesMap activeId={routeId} onSelect={setRouteId} />
       </div>
-      <div className="mapkey">
-        {ROUTES.map((r) => (
-          <button key={r.id} type="button" className={r.id === routeId ? "on" : ""} onClick={() => setRouteId(r.id)}>
-            <i style={{ background: routeColor(r.id) }} />
-            {r.name.split(":")[0]}
-          </button>
-        ))}
-      </div>
       <section className="card">
         <p className="kicker">
           {route.stops.length} stops over {nightsWord(route.stops.reduce((n, s) => n + s.nights, 0))}
         </p>
         <h2>{route.name}</h2>
+        <RouteStrip key={route.id} stops={route.stops} focusId={focusId} onFocus={setFocus} />
         <p>{route.summary}</p>
         <p>{route.openJaw}</p>
         <label className="field">
