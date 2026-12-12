@@ -234,7 +234,7 @@ export function BookPanel({
                   <strong>{fare.airline}</strong>
                   <em>
                     {fare.from} → {fare.to}
-                    {fare.returnFrom !== fare.to ? `, home from ${fare.returnFrom}` : ""} ·{" "}
+                    {fare.returnFrom !== fare.to ? `, home from ${fare.returnFrom}` : ""}.{" "}
                     {fare.stops === 0 ? "Nonstop" : fare.stops === 1 ? "1 stop" : `${fare.stops} stops`}, {durationLabel(fare.minutes)}
                   </em>
                   {fare.sample && <span className="badge">Sample fare</span>}

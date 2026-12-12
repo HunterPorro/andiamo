@@ -67,7 +67,8 @@ export function TripStudio({
   const [saving, setSaving] = useState(false);
   const [tripName, setTripName] = useState("June 2027");
   const [inviteOpen, setInviteOpen] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ text: string; id: number } | null>(null);
+  const toastTimer = useRef<number>();
   const [stage, setStage] = useState<{ title: string; kind: string } | null>(null);
   const code = bundle.trip.code;
   const api = tripApi(code);
@@ -102,8 +103,7 @@ export function TripStudio({
       if (cancel || !next) return;
       setBundle(next);
       setTab("money");
-      setToast("Payment recorded");
-      window.setTimeout(() => setToast(null), 1600);
+      flash("Payment recorded", 1600);
     })();
     return () => {
       cancel = true;
@@ -123,6 +123,45 @@ export function TripStudio({
     if (next) setBundle(next);
   }
 
+  /** One message at a time; a new one replaces the old and restarts its clock. */
+  function flash(text: string, ms = 1800) {
+    window.clearTimeout(toastTimer.current);
+    setToast({ text, id: Date.now() });
+    toastTimer.current = window.setTimeout(() => setToast(null), ms);
+  }
+
+  // Other people edit the same trip. Pick up their changes when this tab comes back into view,
+  // and every half minute while it stays open, so nobody plans against a stale copy.
+  useEffect(() => {
+    let stopped = false;
+    const pull = async () => {
+      if (document.visibilityState !== "visible") return;
+      const next = await tripApi(code)
+        .load()
+        .catch(() => null);
+      if (!stopped && next) setBundle(next);
+    };
+    const timer = window.setInterval(pull, 30_000);
+    document.addEventListener("visibilitychange", pull);
+    window.addEventListener("focus", pull);
+    return () => {
+      stopped = true;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", pull);
+      window.removeEventListener("focus", pull);
+    };
+  }, [code]);
+
+  // Keep the open section in the address, so a reload or a shared link lands in the same place.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const value = tab === "explore" ? (explore === "routes" ? "routes" : explore) : tab;
+    if (url.searchParams.get("tab") === value) return;
+    url.searchParams.set("tab", value);
+    url.searchParams.delete("view");
+    window.history.replaceState(window.history.state, "", url);
+  }, [tab, explore]);
+
   async function onSave(input: MemberInput, opts?: { stay?: boolean }) {
     setSaving(true);
     setError(null);
@@ -139,8 +178,7 @@ export function TripStudio({
     localStorage.setItem(`andiamo:${code}:onboarded`, "1");
     setMe(json);
     setShowOnboard(false);
-    setToast("Survey saved");
-    window.setTimeout(() => setToast(null), 1600);
+    flash("Survey saved", 1600);
     await refresh();
     if (!opts?.stay) setTab("group");
     return true;
@@ -161,8 +199,7 @@ export function TripStudio({
       ? bundle.hearts.filter((heart) => heart.id !== existing.id)
       : [...bundle.hearts, { id: `opt-${Date.now()}`, tripId: bundle.trip.id, memberId: me.id, targetType, targetId }];
     setBundle({ ...bundle, hearts });
-    setToast(existing ? "Heart removed" : "Saved for the group");
-    window.setTimeout(() => setToast(null), 1600);
+    flash(existing ? "Heart removed" : "Saved for the group", 1600);
     try {
       setBundle(await api.heart(me.id, targetType, targetId));
     } catch (err) {
@@ -184,8 +221,7 @@ export function TripStudio({
       ? bundle.checks.filter((check) => check.id !== existing.id)
       : [...bundle.checks, { id: `opt-${Date.now()}`, tripId: bundle.trip.id, memberId, item }];
     setBundle({ ...bundle, checks });
-    setToast("Checklist updated");
-    window.setTimeout(() => setToast(null), 1600);
+    flash("Checklist updated", 1600);
     try {
       setBundle(await api.toggleDeposit(memberId, item));
     } catch (err) {
@@ -243,7 +279,13 @@ export function TripStudio({
       <nav className="tabs" aria-label="Sections" ref={tabsRef}>
         <span className="tab-mark" style={{ width: mark.w, transform: `translateX(${mark.x}px)` }} />
         {TABS.map(([id, label]) => (
-          <button key={id} className={tab === id ? "tab on" : "tab"} onClick={() => setTab(id)} type="button">
+          <button
+            key={id}
+            className={tab === id ? "tab on" : "tab"}
+            aria-current={tab === id ? "page" : undefined}
+            onClick={() => setTab(id)}
+            type="button"
+          >
             {label}
           </button>
         ))}
@@ -266,7 +308,14 @@ export function TripStudio({
           </button>
         </div>
       )}
-      {error && !showOnboard && <p className="err">{error}</p>}
+      {error && !showOnboard && (
+        <div className="err-banner" role="alert">
+          <p>{error}</p>
+          <button type="button" className="textbtn" onClick={() => setError(null)}>
+            Dismiss
+          </button>
+        </div>
+      )}
 
       <div className="panel-in" key={tab}>
         {tab === "group" && (
@@ -287,8 +336,7 @@ export function TripStudio({
             onSchedule={(title, kind) => {
               setStage({ title, kind });
               setTab("plan");
-              setToast(`${title} goes on the first morning. Drag it if that is the wrong slot.`);
-              window.setTimeout(() => setToast(null), 2200);
+              flash(`${title} goes on the first morning. Drag it if that is the wrong slot.`, 2200);
             }}
           />
         )}
@@ -323,8 +371,7 @@ export function TripStudio({
                 onSchedule={(title, kind) => {
                   setStage({ title, kind });
                   setTab("plan");
-                  setToast(`${title} goes on the first morning.`);
-                  window.setTimeout(() => setToast(null), 2200);
+                  flash(`${title} goes on the first morning.`, 2200);
                 }}
               />
             )}
@@ -343,8 +390,7 @@ export function TripStudio({
             onSchedule={(title, kind) => {
               setStage({ title, kind });
               setTab("plan");
-              setToast(`${title} goes on the first morning.`);
-              window.setTimeout(() => setToast(null), 2200);
+              flash(`${title} goes on the first morning.`, 2200);
             }}
           />
         )}
@@ -355,14 +401,29 @@ export function TripStudio({
           account. The organizer books and pays hosts.
         </p>
       </footer>
-      {toast && <div className="toast">{toast}</div>}
+      <div className="toast-slot" role="status" aria-live="polite">
+        {toast && (
+          <div className="toast" key={toast.id}>
+            {toast.text}
+          </div>
+        )}
+      </div>
       {inviteOpen && (
         <InviteSheet url={`${window.location.origin}/t/${code}`} tripName={bundle.trip.name} onClose={() => setInviteOpen(false)} />
       )}
 
       <nav className="dock" aria-label="Sections">
         {TABS.map(([id, label]) => (
-          <button key={id} className={tab === id ? "on" : ""} type="button" onClick={() => setTab(id)}>
+          <button
+            key={id}
+            className={tab === id ? "on" : ""}
+            aria-current={tab === id ? "page" : undefined}
+            type="button"
+            onClick={() => {
+              setTab(id);
+              window.scrollTo({ top: 0 });
+            }}
+          >
             <DockIcon id={id} />
             {label}
           </button>

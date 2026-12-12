@@ -184,8 +184,8 @@ export function GroupPanel({
                         <div>
                           <strong>{m.name}</strong>
                           <div className="muted">
-                            {TIER_LABEL[m.lodging]} ·{" "}
-                            {m.length === "either" ? "1 or 2 weeks" : `${m.length} week${m.length === "2" ? "s" : ""}`}
+                            {TIER_LABEL[m.lodging]},{" "}
+                            {m.length === "either" ? "one or two weeks" : m.length === "2" ? "two weeks" : "one week"}
                           </div>
                         </div>
                         <div>
