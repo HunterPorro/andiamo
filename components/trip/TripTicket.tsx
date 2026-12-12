@@ -40,7 +40,9 @@ export function TripTicket({ tripName, stops, dates, travelers, estimate, fit, d
         <h1 className="ticket-title">{tripName}</h1>
         <ol className="ticket-route" aria-label="Route">
           {codes.map((code, index) => (
-            <li key={`${code}-${index}`}>{code}</li>
+            <li key={`${code}-${index}`} style={{ ["--i" as string]: index }}>
+              {code}
+            </li>
           ))}
         </ol>
         <dl className="ticket-fields">

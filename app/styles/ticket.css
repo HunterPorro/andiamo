@@ -136,6 +136,16 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .ticket-route li {
+    animation: code-in 420ms var(--ease-out) backwards;
+    animation-delay: calc(80ms + var(--i) * 70ms);
+  }
+  @keyframes code-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
   .ticket-stamp {
     animation: stamp 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.25) 0.15s both;
   }
