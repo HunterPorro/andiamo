@@ -1,19 +1,9 @@
 "use client";
 
-import { budgetOverlap, money } from "@/lib/logic";
+import { budgetOverlap, budgetScale, money } from "@/lib/logic";
 import { avatarColor } from "@/lib/palette";
 import { useInView } from "@/components/ui/useInView";
 import type { Member } from "@/lib/types";
-
-/** Round the axis out to the nearest $500 so the ends land on clean ticks. */
-function scaleFor(members: Pick<Member, "budgetMin" | "budgetMax">[]) {
-  const low = Math.floor(Math.min(...members.map((m) => m.budgetMin)) / 500) * 500;
-  const high = Math.max(low + 1000, Math.ceil(Math.max(...members.map((m) => m.budgetMax)) / 500) * 500);
-  const step = high - low > 3000 ? 1000 : 500;
-  const ticks: number[] = [];
-  for (let n = Math.ceil(low / step) * step; n <= high; n += step) if (n > low) ticks.push(n);
-  return { low, high, ticks };
-}
 
 /**
  * Each person's budget as a bar on one shared axis, with the stretch that works for all of them
@@ -24,7 +14,7 @@ export function BudgetChart({ members, tone = "dark" }: { members: Member[]; ton
   const [ref, seen] = useInView<HTMLDivElement>();
   const overlap = budgetOverlap(members);
   if (!overlap) return null;
-  const { low, high, ticks } = scaleFor(members);
+  const { low, high, ticks } = budgetScale(members);
   const pct = (n: number) => `${((n - low) / (high - low)) * 100}%`;
   const from = Math.min(overlap.floor, overlap.ceiling);
   const to = Math.max(overlap.floor, overlap.ceiling);

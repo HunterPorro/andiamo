@@ -209,6 +209,16 @@ export function budgetOverlap(members: Member[]) {
   return { floor, ceiling, ok: floor <= ceiling };
 }
 
+/** Round the axis out to the nearest $500 so the ends land on clean ticks. */
+export function budgetScale(members: Pick<Member, "budgetMin" | "budgetMax">[]) {
+  const low = Math.floor(Math.min(...members.map((m) => m.budgetMin)) / 500) * 500;
+  const high = Math.max(low + 1000, Math.ceil(Math.max(...members.map((m) => m.budgetMax)) / 500) * 500);
+  const step = high - low > 3000 ? 1000 : 500;
+  const ticks: number[] = [];
+  for (let n = Math.ceil(low / step) * step; n <= high; n += step) if (n > low) ticks.push(n);
+  return { low, high, ticks };
+}
+
 export function vibeCounts(members: Member[]) {
   const counts = {} as Record<Vibe, number>;
   (Object.keys(VIBE_LABEL) as Vibe[]).forEach((v) => (counts[v] = 0));

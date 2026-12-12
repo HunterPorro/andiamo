@@ -6,7 +6,7 @@ import { PACK_DEFAULTS, isPacked, packedCount } from "../lib/packing";
 import { demoData } from "../lib/demo";
 import { majority, nudgeLine, resultOpen, tally } from "../lib/polls";
 import { budgetLine, rankRecs } from "../lib/recs";
-import { openJawNote } from "../lib/logic";
+import { budgetScale, openJawNote } from "../lib/logic";
 import type { Member } from "../lib/types";
 
 const stops = [
@@ -99,4 +99,22 @@ test("openJawNote follows the route and sends island endings home through Athens
     "Fly into Rome, ferry back from Naxos and home from Athens.",
   );
   assert.equal(openJawNote([{ name: "Lisbon", cityId: null }]), "Fly into Lisbon and home from there.");
+});
+
+test("budgetScale rounds the axis out to $500 and picks a readable tick step", () => {
+  const narrow = budgetScale([
+    { budgetMin: 1600, budgetMax: 2100 },
+    { budgetMin: 1750, budgetMax: 2400 },
+  ]);
+  assert.equal(narrow.low, 1500);
+  assert.equal(narrow.high, 2500);
+  assert.deepEqual(narrow.ticks, [2000, 2500]);
+
+  const wide = budgetScale([
+    { budgetMin: 900, budgetMax: 2000 },
+    { budgetMin: 1500, budgetMax: 4200 },
+  ]);
+  assert.equal(wide.low, 500);
+  assert.equal(wide.high, 4500);
+  assert.deepEqual(wide.ticks, [1000, 2000, 3000, 4000]);
 });
