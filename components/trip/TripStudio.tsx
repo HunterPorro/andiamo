@@ -251,7 +251,7 @@ export function TripStudio({
     ? `${pretty(overlap.best[0])} – ${pretty(overlap.best[overlap.best.length - 1])}`
     : "Early June 2027";
   const plan = buildPlan(bundle.members, bundle.hearts);
-  const estimate = plan.cost ? moneyEur(midpoint(plan.cost.total)) : "Add answers";
+  const estimate = plan.cost ? moneyEur(midpoint(plan.cost.total)) : "After the survey";
   const fit = plan.cost && budget?.ok ? fitAgainst(midpoint(plan.cost.total), budget.ceiling) : null;
 
   return (

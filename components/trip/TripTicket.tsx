@@ -22,7 +22,8 @@ type Props = {
  * so it changes as people answer.
  */
 export function TripTicket({ tripName, stops, dates, travelers, estimate, fit, daysOut, onHome, onInvite, switcher }: Props) {
-  const codes = routeCodes(stops);
+  const pending = stops.length === 0;
+  const codes = pending ? ["PHL", "?", "PHL"] : routeCodes(stops);
   return (
     <header className="ticket">
       <div className="ticket-main">
@@ -38,10 +39,13 @@ export function TripTicket({ tripName, stops, dates, travelers, estimate, fit, d
           </div>
         </div>
         <h1 className="ticket-title">{tripName}</h1>
-        <ol className="ticket-route" aria-label="Route">
+        <ol
+          className={pending ? "ticket-route pending" : "ticket-route"}
+          aria-label={pending ? "Route, picked once people answer the survey" : "Route"}
+        >
           {codes.map((code, index) => (
-            <li key={`${code}-${index}`} style={{ ["--i" as string]: index }}>
-              {code}
+            <li key={`${code}-${index}`} style={{ ["--i" as string]: index }} aria-hidden={code === "?" || undefined}>
+              {code === "?" ? <span className="ticket-blank">?</span> : code}
             </li>
           ))}
         </ol>
@@ -52,7 +56,7 @@ export function TripTicket({ tripName, stops, dates, travelers, estimate, fit, d
           </div>
           <div>
             <dt>Travelers</dt>
-            <dd>{travelers}</dd>
+            <dd>{travelers || "None yet"}</dd>
           </div>
           <div>
             <dt>Each, roughly</dt>

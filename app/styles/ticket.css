@@ -343,3 +343,20 @@
     display: none;
   }
 }
+
+/* Before anyone answers, the stop between the home codes is a blank to fill in. */
+.ticket-route.pending li + li::before {
+  background: none;
+  border-top: 2px dashed var(--line-strong);
+  height: 0;
+}
+.ticket-blank {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 24px;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: var(--r-inner);
+  color: var(--ink-faint);
+  vertical-align: middle;
+}
