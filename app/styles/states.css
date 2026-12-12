@@ -226,3 +226,12 @@
     }
   }
 }
+
+/* A photo that didn't load: hide the broken box and alt text, keep the frame as a soft tint. */
+img[data-broken] {
+  opacity: 0;
+}
+:where(div, figure, button, a, li, span):has(> img[data-broken]) {
+  background-color: var(--sea-wash);
+  background-image: linear-gradient(160deg, var(--sea-wash), var(--lemon-wash));
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { CITIES } from "@/lib/catalog";
 import { durationLabel, type Fare } from "@/lib/fares";
 import { money, overlapInfo, pretty } from "@/lib/logic";
@@ -60,6 +60,11 @@ export function BookPanel({
   const [fares, setFares] = useState<Fare[]>([]);
   const [sample, setSample] = useState(true);
   const [calendar, setCalendar] = useState<{ date: string; price: number }[]>([]);
+  const prices = calendar.map((day) => day.price);
+  const cheapestDay = prices.length ? Math.min(...prices) : 0;
+  const dearestDay = prices.length ? Math.max(...prices) : 0;
+  // Bars run from a third of the cell for the cheapest day to full for the dearest.
+  const barHeight = (price: number) => (dearestDay === cheapestDay ? 60 : 34 + ((price - cheapestDay) / (dearestDay - cheapestDay)) * 66);
   const [links, setLinks] = useState<{ skyscanner: string; google: string } | null>(null);
   const [loading, setLoading] = useState(false);
   const [city, setCity] = useState("Rome");
@@ -176,20 +181,21 @@ export function BookPanel({
               Search
             </button>
           </form>
-          <div className="calstrip" aria-label="Price calendar">
+          <div className="calstrip" aria-label="Lowest fare per person by departure day">
             {calendar.map((day) => (
               <button
                 key={day.date}
                 type="button"
-                className={day.date === depart ? "on" : ""}
+                className={[day.date === depart ? "on" : "", day.price === cheapestDay ? "low" : ""].join(" ").trim()}
+                style={{ "--h": `${barHeight(day.price)}%` } as CSSProperties}
                 onClick={() => {
                   setDepart(day.date);
                   search(day.date);
                 }}
               >
+                <i aria-hidden="true" />
                 <em>{pretty(day.date)}</em>
                 <b>{money(day.price)}</b>
-                <span>per person</span>
               </button>
             ))}
           </div>
@@ -237,8 +243,10 @@ export function BookPanel({
                     {fare.returnFrom !== fare.to ? `, home from ${fare.returnFrom}` : ""}.{" "}
                     {fare.stops === 0 ? "Nonstop" : fare.stops === 1 ? "1 stop" : `${fare.stops} stops`}, {durationLabel(fare.minutes)}
                   </em>
-                  {fare.sample && <span className="badge">Sample fare</span>}
-                  {from === "PHL" && (fare.from === "JFK" || fare.from === "EWR") && <span className="badge">Nearby airport</span>}
+                  {!sample && fare.sample && <span className="badge">Sample fare</span>}
+                  {from === "PHL" && (fare.from === "JFK" || fare.from === "EWR") && (
+                    <span className="badge">Leaves from {fare.from === "JFK" ? "New York" : "Newark"}</span>
+                  )}
                 </div>
                 <b>{money(fare.price)} per person</b>
                 <button

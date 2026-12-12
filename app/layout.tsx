@@ -5,6 +5,7 @@ import "./styles/ticket.css";
 import "./styles/features.css";
 import "./styles/landing.css";
 import "./styles/states.css";
+import { ImageFallback } from "@/components/ui/ImageFallback";
 
 // One family throughout. Schibsted Grotesk was drawn for a newspaper, so it holds up in dense
 // tables of prices and dates as well as at headline sizes.
@@ -29,7 +30,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={sans.variable}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <ImageFallback />
+      </body>
     </html>
   );
 }

@@ -222,13 +222,11 @@ export function GroupPanel({
 
               <section className="card">
                 <h2>Where the group will argue</h2>
-                <div className="stack">
+                <ul className="argue-list">
                   {plan.conflicts.slice(0, 3).map((c) => (
-                    <div key={c} className="callout warn">
-                      {c}
-                    </div>
+                    <li key={c}>{c}</li>
                   ))}
-                </div>
+                </ul>
               </section>
 
               <section className="card">

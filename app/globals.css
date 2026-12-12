@@ -1171,33 +1171,11 @@ select:focus-visible {
   flex: 1;
 }
 .meter,
-.rangebar {
-  height: 10px;
-  background: var(--wash);
-  border-radius: var(--r-pill);
-  overflow: hidden;
-  margin: 8px 0;
-  position: relative;
-}
 .meter i {
   display: block;
   height: 100%;
   background: var(--sea);
   border-radius: var(--r-pill);
-}
-.rangebar .band {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  background: var(--sea-tint);
-}
-.rangebar .mark {
-  position: absolute;
-  top: -3px;
-  width: 4px;
-  height: 16px;
-  background: var(--coral);
-  border-radius: 2px;
 }
 .empty {
   border: 1px dashed var(--line);
@@ -2043,6 +2021,8 @@ select:focus-visible {
   margin: 12px 0;
 }
 .calstrip button {
+  position: relative;
+  overflow: hidden;
   border: 1px solid var(--line);
   background: var(--paper);
   border-radius: var(--r-inner);
@@ -2051,10 +2031,45 @@ select:focus-visible {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  isolation: isolate;
+}
+/* Each day carries a bar as tall as its fare is dear, so the cheap days read at a glance. */
+.calstrip button i {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--h, 50%);
+  background: var(--sea-wash);
+  z-index: -1;
+  transform-origin: bottom;
+}
+.calstrip button.low i {
+  background: var(--olive-wash);
+}
+.calstrip button.low b {
+  color: var(--olive);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .calstrip button i {
+    animation: bar-up 420ms var(--ease-out) both;
+  }
+  .calstrip button:nth-child(2) i { animation-delay: 30ms; }
+  .calstrip button:nth-child(3) i { animation-delay: 60ms; }
+  .calstrip button:nth-child(4) i { animation-delay: 90ms; }
+  .calstrip button:nth-child(5) i { animation-delay: 120ms; }
+  .calstrip button:nth-child(6) i { animation-delay: 150ms; }
+  .calstrip button:nth-child(n + 7) i { animation-delay: 180ms; }
+  @keyframes bar-up {
+    from {
+      transform: scaleY(0);
+    }
+  }
 }
 .calstrip button.on {
   border-color: var(--sea);
   box-shadow: var(--focus-ring);
+}
+.calstrip button:active {
+  transform: scale(0.97);
 }
 .calstrip em {
   color: var(--ink-soft);
@@ -2408,4 +2423,105 @@ select:focus-visible {
   border-radius: 50%;
   background: var(--coral);
   vertical-align: 2px;
+}
+
+/* Points of friction, as one list rather than a stack of alarms. */
+.argue-list {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  max-width: 76ch;
+}
+.argue-list li {
+  position: relative;
+  padding: 10px 0 10px 22px;
+  line-height: 1.5;
+}
+.argue-list li + li {
+  border-top: 1px solid var(--line);
+}
+.argue-list li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 18px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--coral);
+}
+.argue-list + .callout {
+  margin-top: 12px;
+}
+
+/* Plan cost against the group's limit: lemon band is what everyone can manage, the bar is this plan. */
+.fit-meter {
+  margin: 14px 0 6px;
+}
+.fit-track {
+  position: relative;
+  height: 14px;
+  border-radius: var(--r-pill);
+  background: var(--wash);
+}
+.fit-band {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  min-width: 6px;
+  border-radius: 4px;
+  background: var(--lemon-wash);
+  outline: 1px solid var(--lemon);
+}
+.fit-plan {
+  position: absolute;
+  top: 3px;
+  height: 8px;
+  border-radius: var(--r-pill);
+  background: var(--sea);
+  transform-origin: left;
+}
+.fit-plan.over {
+  background: linear-gradient(90deg, var(--sea), var(--coral));
+}
+.fit-mid {
+  position: absolute;
+  top: -5px;
+  width: 3px;
+  height: 24px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: var(--ink);
+}
+.fit-axis {
+  position: relative;
+  height: 22px;
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--ink-soft);
+}
+.fit-axis span {
+  position: absolute;
+  white-space: nowrap;
+  transform: translateX(-100%);
+  padding-right: 6px;
+}
+.fit-axis span + span {
+  transform: none;
+  padding: 0 0 0 6px;
+  color: var(--ink);
+}
+.fit-meter figcaption {
+  margin-top: 4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fit-plan {
+    animation: fit-grow 520ms var(--ease-out) 120ms both;
+  }
+  @keyframes fit-grow {
+    from {
+      transform: scaleX(0);
+    }
+  }
 }

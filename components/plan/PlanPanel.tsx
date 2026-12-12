@@ -10,6 +10,7 @@ import {
   addDays,
   adjustCost,
   budgetOverlap,
+  budgetScale,
   buildIcs,
   buildPlan,
   costImpact,
@@ -228,15 +229,20 @@ export function PlanPanel({
           <p key={line}>{line}</p>
         ))}
       </section>
-      {plan.conflicts.map((c) => (
-        <div key={c} className="callout warn no-print">
-          {c}
-        </div>
-      ))}
-      {alt && (
-        <div className="callout ok no-print">
-          <strong>If nobody stretches: {alt.name}.</strong> {plan.alternativeWhy}
-        </div>
+      {(plan.conflicts.length > 0 || alt) && (
+        <section className="card no-print">
+          <h2>Where the group will argue</h2>
+          <ul className="argue-list">
+            {plan.conflicts.map((c) => (
+              <li key={c}>{c}</li>
+            ))}
+          </ul>
+          {alt && (
+            <div className="callout ok">
+              <strong>If nobody stretches: {alt.name}.</strong> {plan.alternativeWhy}
+            </div>
+          )}
+        </section>
       )}
       <section className="card no-print">
         <h2>Cities</h2>
@@ -404,23 +410,32 @@ export function PlanPanel({
 function BudgetMeter({ planLo, planHi, members }: { planLo: number; planHi: number; members: Member[] }) {
   const budget = budgetOverlap(members);
   if (!budget?.ok) return <p className="muted">The surveys don’t share a budget yet, so this estimate has no band to sit in.</p>;
-  const max = Math.max(planHi, budget.ceiling, 1);
+  const scale = budgetScale(members);
+  const low = Math.min(scale.low, Math.floor(planLo / 500) * 500);
+  const high = Math.max(scale.high, Math.ceil(planHi / 500) * 500);
+  const at = (value: number) => `${((value - low) / (high - low)) * 100}%`;
   const mid = (planLo + planHi) / 2;
-  const overlaps = planLo <= budget.ceiling && planHi >= budget.floor;
+  const over = mid - budget.ceiling;
   return (
-    <div>
-      <div className="rangebar" aria-hidden>
+    <figure className="fit-meter">
+      <div className="fit-track">
+        <i className="fit-band" style={{ left: at(budget.floor), width: `calc(${at(budget.ceiling)} - ${at(budget.floor)})` }} />
         <i
-          className="band"
-          style={{ left: `${(budget.floor / max) * 100}%`, width: `${((budget.ceiling - budget.floor) / max) * 100}%` }}
+          className={over > 0 ? "fit-plan over" : "fit-plan"}
+          style={{ left: at(planLo), width: `calc(${at(planHi)} - ${at(planLo)})` }}
         />
-        <i className="mark" style={{ left: `${Math.min(98, (mid / max) * 100)}%` }} />
+        <i className="fit-mid" style={{ left: at(mid) }} />
       </div>
-      <p className="muted">
-        The group can live with {money(budget.floor)}–{money(budget.ceiling)}. This estimate{" "}
-        {overlaps ? "reaches that band" : "clears the top of that band"}.
-      </p>
-    </div>
+      <div className="fit-axis" aria-hidden="true">
+        <span style={{ left: at(budget.ceiling) }}>Limit {money(budget.ceiling)}</span>
+        <span style={{ left: at(mid) }}>This plan {money(mid)}</span>
+      </div>
+      <figcaption className="muted">
+        {over > 0
+          ? `The middle of this estimate is ${money(over)} above the ${money(budget.ceiling)} everyone can manage. The bar is the full range.`
+          : `The middle of this estimate sits inside the ${money(budget.floor)}–${money(budget.ceiling)} everyone can manage.`}
+      </figcaption>
+    </figure>
   );
 }
 

@@ -10,7 +10,6 @@ export function Photo({ src, label, alt }: { src: string; label?: string; alt: s
         height={800}
         loading="lazy"
         decoding="async"
-        onError={(e) => ((e.target as HTMLImageElement).style.display = "none")}
       />
       {label && <span>{label}</span>}
     </div>

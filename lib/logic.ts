@@ -366,7 +366,6 @@ export function buildPlan(members: Member[], hearts: Heart[]) {
   const saved = italyHearts && winner.d.id === "italy-greece" ? italyHearts : heartCount[winner.d.id] || 0;
   const why = [
     `${winner.d.name} is the trip people saved (${saved} ${saved === 1 ? "heart" : "hearts"}) and it matches the days they asked for.`,
-    `About ${moneyEur(tripMid)} per person. The range is ${moneyRangeEur(winner.cost.total)}. ${PRICE_NOTE}`,
   ];
   if (winner.d.id === "italy-greece") {
     const altMid = midpoint(quote("portugal-spain", weeks, lodging, "none").total);
