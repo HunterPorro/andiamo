@@ -22,7 +22,8 @@ export function BudgetOverlap() {
           under {money(pickiest.budgetMin)}. So the plan aims for that gap and says so plainly when a city or a hotel would break it.
         </p>
         <p>
-          Dates work the same way. Everyone is free from {pretty(dates[0])} to {pretty(dates[dates.length - 1])}, so the trip fits inside that window.
+          Dates work the same way. Everyone is free from {pretty(dates[0])} to {pretty(dates[dates.length - 1])}, so the trip fits inside
+          that window.
         </p>
       </div>
     </div>

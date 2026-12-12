@@ -7,9 +7,9 @@ import { demoData } from "@/lib/demo";
 import { addDays, buildPlan, initialStops, midpoint, money, pretty } from "@/lib/logic";
 
 const PHOTO = {
-  src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Manarola_NW_Cinque_Terre_Sep23_A7C_07233.jpg/1280px-Manarola_NW_Cinque_Terre_Sep23_A7C_07233.jpg",
-  alt: "Manarola in bright daylight above the Ligurian Sea",
-  credit: "Photo: Timothy A. Gonsalves, CC BY-SA 4.0, via Wikimedia Commons",
+  src: "https://images.unsplash.com/photo-1552832230-c0197dd311b5?auto=format&fit=crop&w=1400&q=70",
+  alt: "The Colosseum in Rome, the first stop on the sample trip",
+  credit: "Photo via Unsplash",
 };
 
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
@@ -33,7 +33,7 @@ function sampleTicket() {
 }
 
 /**
- * The hero picture: a postcard from Manarola with the group's ticket laid over it.
+ * The sample trip's postcard from Rome with the group's ticket laid over it.
  * Plays once on load: the card settles, the ticket slides in, the route draws, the postmark lands.
  */
 export function HeroPostcard() {

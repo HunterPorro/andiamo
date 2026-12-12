@@ -9,6 +9,7 @@ import { ROUTES, cityById } from "@/lib/catalog";
 import { midpoint, money, nightsWord, quote } from "@/lib/logic";
 import { BudgetOverlap } from "@/components/home/BudgetOverlap";
 import { HeroPostcard } from "@/components/home/HeroPostcard";
+import { HeroReel } from "@/components/home/HeroReel";
 import { useInView } from "@/components/ui/useInView";
 import { RouteStripMini } from "@/components/explore/RouteStrip";
 
@@ -88,20 +89,22 @@ export function Landing() {
 
   return (
     <div className="landing">
-      <header className="land-nav">
-        <a className="land-brand" href="#start">
-          Andiamo
-        </a>
-        <nav aria-label="Page">
-          <a href="#how">How it works</a>
-          <a href="#routes">Routes</a>
-          <a className="btn" href="/t/nova27">
-            Open the sample trip
-          </a>
-        </nav>
-      </header>
-
-      <section className="land-hero" id="start">
+      <HeroReel
+        nav={
+          <header className="land-nav on-photo">
+            <a className="land-brand" href="#start">
+              Andiamo
+            </a>
+            <nav aria-label="Page">
+              <a href="#how">How it works</a>
+              <a href="#routes">Routes</a>
+              <a className="btn" href="/t/nova27">
+                Open the sample trip
+              </a>
+            </nav>
+          </header>
+        }
+      >
         <div className="land-hero-copy">
           <h1>The group trip, without the group chat.</h1>
           <p className="lede">
@@ -135,6 +138,19 @@ export function Landing() {
               {error}
             </p>
           )}
+        </div>
+      </HeroReel>
+
+      <section className="land-section land-sample">
+        <div>
+          <h2>See a trip that is already planned</h2>
+          <p className="muted">
+            Five friends from Villanova, Rome to Naxos in June. Their answers, polls, bookings and shared costs are all there, so you can
+            see how a plan comes together.
+          </p>
+          <a className="btn primary" href="/t/nova27">
+            Open the sample trip
+          </a>
         </div>
         <HeroPostcard />
       </section>
