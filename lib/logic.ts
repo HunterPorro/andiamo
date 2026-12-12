@@ -416,7 +416,7 @@ function italyDays(routeId: string, start: string, hearts: Heart[], members: Mem
       bits.push(`${act.name}. ${act.note}`);
       if (who) bits.push(`Hearted by ${who}.`);
       days.push({
-        day: `Day ${n} · ${pretty(date)}`,
+        day: `Day ${n}, ${pretty(date)}`,
         title: night === 0 ? city.name : `${city.name}, continued`,
         detail: bits.join(" "),
       });
@@ -425,7 +425,7 @@ function italyDays(routeId: string, start: string, hearts: Heart[], members: Mem
     }
   });
   days.push({
-    day: `Day ${n} · ${pretty(date)}`,
+    day: `Day ${n}, ${pretty(date)}`,
     title: "Fly home",
     detail: "Fly into Rome and home from Athens. Search New York and Philadelphia. New York has been the cheaper sample.",
   });
@@ -546,7 +546,7 @@ export function daysFromStops(stops: PlanStop[], start: string, hearts: Heart[],
       if (who) bits.push(`Hearted by ${who}.`);
       days.push({
         date,
-        day: `Day ${n} · ${pretty(date)}`,
+        day: `Day ${n}, ${pretty(date)}`,
         title: night === 0 ? stop.name : `${stop.name}, continued`,
         detail: bits.join(" "),
       });
@@ -557,7 +557,7 @@ export function daysFromStops(stops: PlanStop[], start: string, hearts: Heart[],
   if (stops.length) {
     days.push({
       date,
-      day: `Day ${n} · ${pretty(date)}`,
+      day: `Day ${n}, ${pretty(date)}`,
       title: "Fly home",
       detail: homeNote,
     });

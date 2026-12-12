@@ -213,7 +213,7 @@ export function PlanPanel({
             </button>
           </span>
         </div>
-        <div className="kicker">Built from the surveys · per person</div>
+        <div className="kicker">Per person, from everyone’s answers</div>
         <h2>{winner.name}</h2>
         <div aria-live="polite">
           <CostLead cost={cost} ceiling={plan.budget?.ok ? plan.budget.ceiling : null} />
@@ -333,10 +333,9 @@ export function PlanPanel({
       </section>
       <section className="card">
         <div className="print-head">
-          <p className="kicker">Andiamo</p>
           <h2>{bundle.trip.name}</h2>
           <p>
-            {winner.name} · {pretty(plan.start)} to {pretty(end)}
+            {winner.name}, {pretty(plan.start)} to {pretty(end)}
           </p>
         </div>
         <div className="split no-print">
@@ -450,7 +449,7 @@ function CostSplit({ cost, people, ceiling }: { cost: Cost; people: number; ceil
     <div className="split-box">
       <h3>Cost split</h3>
       <p>
-        {moneyEur(mid)} per person · {moneyEur(mid * people)} for {people} {people === 1 ? "person" : "people"}.{fit ? ` ${fit}.` : ""}
+        {moneyEur(mid)} per person, {moneyEur(mid * people)} for {people} {people === 1 ? "person" : "people"}.{fit ? ` ${fit}.` : ""}
       </p>
       {rows.map(([label, range]) => (
         <div className="split" key={label}>

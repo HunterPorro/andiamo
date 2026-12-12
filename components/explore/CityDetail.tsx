@@ -20,16 +20,16 @@ const CityMap = dynamic(() => import("@/components/map/RouteMap").then((m) => m.
 });
 
 const JUNE: Record<string, string> = {
-  rome: "75–84°F · dry",
-  florence: "73–86°F · hot by noon",
-  cinque: "70–80°F · swim weather",
-  amalfi: "74–84°F · bright harbors",
-  athens: "77–90°F · hot afternoons",
-  santorini: "73–82°F · dry and windy",
-  naxos: "73–82°F · meltemi",
-  paros: "73–82°F · windy",
-  milos: "72–81°F · boats watch the wind",
-  mykonos: "73–82°F · already peak",
+  rome: "75–84°F, dry",
+  florence: "73–86°F, hot by noon",
+  cinque: "70–80°F, swim weather",
+  amalfi: "74–84°F, bright harbors",
+  athens: "77–90°F, hot afternoons",
+  santorini: "73–82°F, dry and windy",
+  naxos: "73–82°F, the meltemi wind",
+  paros: "73–82°F, windy",
+  milos: "72–81°F, boats depend on the wind",
+  mykonos: "73–82°F, already peak season",
 };
 
 function ShotImg({ shot, eager }: { shot: Shot; eager?: boolean }) {
@@ -104,10 +104,10 @@ export function CityDetail({
 
       <header className="place-head">
         <p className="kicker">
-          {city.country} · {nights} {nights === 1 ? "night" : "nights"} · {pretty(checkin)}–{pretty(checkout)}
+          {city.country}, {nights} {nights === 1 ? "night" : "nights"}, {pretty(checkin)} to {pretty(checkout)}
         </p>
         <h2>{city.name}</h2>
-        {JUNE[city.id] && <p className="wx">Early June · {JUNE[city.id]}</p>}
+        {JUNE[city.id] && <p className="wx">Early June: {JUNE[city.id]}</p>}
         <p className="lede">{place.why}</p>
         <button className={cityMine ? `heart on${pop ? " pop" : ""}` : `heart${pop ? " pop" : ""}`} type="button" onClick={heartCity}>
           {cityMine ? "♥" : "♡"} {cityNames.length || ""} {cityNames.join(", ")}
@@ -154,7 +154,7 @@ export function CityDetail({
       </p>
 
       <section id="map">
-        <p className="kicker">On the map</p>
+        <h3 className="section-label">On the map</h3>
         <div className="mapwrap city">
           <CityMap
             key={city.id}
@@ -172,7 +172,7 @@ export function CityDetail({
       </section>
 
       <section id="stay">
-        <p className="kicker">Where to sleep</p>
+        <h3 className="section-label">Where to sleep</h3>
         <div className="stays">
           {guide.neighborhoods.map((n) => (
             <div key={n.name}>
@@ -197,7 +197,7 @@ export function CityDetail({
       </section>
 
       <section>
-        <p className="kicker">Hidden gems near {city.name}</p>
+        <h3 className="section-label">Worth the detour from {city.name}</h3>
         <div className="gem-row">
           {gemsNear(city.id).map((gem) => (
             <article className="gem" key={gem.id}>
@@ -219,7 +219,7 @@ export function CityDetail({
       </section>
 
       <section id="do">
-        <p className="kicker">Top things</p>
+        <h3 className="section-label">Top things</h3>
         <div className="things">
           {guide.spots.map((spot) => (
             <SpotCard
@@ -236,7 +236,7 @@ export function CityDetail({
       </section>
 
       <section id="eat">
-        <p className="kicker">Food and drink</p>
+        <h3 className="section-label">Food and drink</h3>
         <div className="things">
           {guide.food.map((spot) => (
             <SpotCard
@@ -253,7 +253,6 @@ export function CityDetail({
       </section>
 
       <section id="days" className="card">
-        <p className="kicker">A sample, not a script</p>
         <h2>If you have {guide.days.toLowerCase()}</h2>
         <div className="days rail">
           {guide.plan.map((d) => (

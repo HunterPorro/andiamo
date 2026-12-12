@@ -181,7 +181,6 @@ a.btn {
 .btn,
 .chip,
 .heart,
-.listbtn,
 .textbtn {
   border: 1px solid var(--line-strong);
   background: var(--paper);
@@ -222,8 +221,7 @@ a.btn {
 .btn.primary:disabled {
   opacity: 0.45;
 }
-.chip.on,
-.listbtn.on {
+.chip.on {
   background: var(--sea-wash);
   color: var(--blue-deep);
   border-color: var(--sea-tint);
@@ -270,59 +268,6 @@ a.btn {
   font-weight: 650;
   color: var(--sea);
   margin: 0 0 4px;
-}
-.caption {
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.85);
-  margin: 8px 0 0;
-}
-
-.mast {
-  position: relative;
-  height: 420px;
-  border-radius: var(--r-card);
-  overflow: hidden;
-  box-shadow: var(--shadow);
-  margin: 0;
-}
-.mast img {
-  width: 100%;
-  height: 420px;
-  object-fit: cover;
-  display: block;
-}
-.mast::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgba(21, 35, 58, 0.78), rgba(21, 35, 58, 0.05) 55%, transparent 72%);
-}
-.mast-copy {
-  position: absolute;
-  z-index: 1;
-  left: 28px;
-  right: 28px;
-  bottom: 24px;
-  color: var(--paper);
-  max-width: 640px;
-}
-.mast-copy h2 {
-  color: var(--paper);
-  font-size: clamp(36px, 5vw, 56px);
-  margin: 0 0 8px;
-}
-.mast-copy .lede,
-.mast-copy .kicker {
-  color: var(--paper);
-}
-.mast-copy .kicker {
-  display: inline-block;
-  background: rgba(255, 255, 255, 0.16);
-  border-radius: var(--r-pill);
-  padding: 4px 10px;
-  text-transform: none;
-  letter-spacing: 0;
-  font-size: 13px;
 }
 
 .stats {
@@ -465,9 +410,6 @@ a.btn {
 .callout.ok {
   background: var(--olive-wash);
 }
-.banner {
-  display: none;
-}
 
 .field {
   display: flex;
@@ -478,7 +420,6 @@ a.btn {
 }
 .field input,
 .field select,
-.inline input,
 .biginput {
   border: 1px solid var(--line);
   background: var(--paper);
@@ -708,8 +649,7 @@ input[type="range"] {
   box-shadow: 0 2px 8px rgba(21, 35, 58, 0.16);
 }
 
-.leg,
-.leg-block {
+.leg {
   border-top: 1px solid var(--line);
   padding: 12px 0;
 }
@@ -769,11 +709,7 @@ input[type="range"] {
   background: linear-gradient(transparent, rgba(0, 0, 0, 0.62));
   border-radius: 0 0 16px 16px;
 }
-.place .caption {
-  font-size: 11px;
-  color: var(--muted);
-  margin-top: 4px;
-}
+
 .place-head h2 {
   font-size: clamp(36px, 5vw, 52px);
 }
@@ -1046,11 +982,6 @@ input[type="range"] {
     flex-wrap: wrap;
   }
 
-  .mast,
-  .mast img {
-    height: 260px;
-    min-height: 220px;
-  }
   .gallery {
     grid-template-columns: 1fr;
     grid-template-rows: none;
@@ -1493,9 +1424,6 @@ select:focus-visible {
   }
 }
 
-.caption.dark {
-  color: var(--muted);
-}
 .plan-hero {
   position: relative;
   height: 280px;
@@ -1738,16 +1666,7 @@ select:focus-visible {
     padding-left: 12px;
     padding-right: 12px;
   }
-  .mast {
-    height: 240px;
-  }
-  .mast-copy {
-    left: 14px;
-    right: 14px;
-  }
-  .mast-copy h2 {
-    font-size: 30px;
-  }
+
   .stat b {
     font-size: 13px;
     white-space: normal;
@@ -2173,13 +2092,7 @@ select:focus-visible {
 .wallet-lead .price {
   font-size: 28px;
 }
-.count-big {
-  font-size: clamp(32px, 5vw, 48px);
-  font-weight: 750;
-  letter-spacing: -0.03em;
-  margin: 0 0 6px;
-  color: var(--ink, var(--ink));
-}
+
 .day-board {
   display: flex;
   flex-direction: column;
@@ -2376,4 +2289,9 @@ select:focus-visible {
   .card {
     box-shadow: none;
   }
+}
+
+.section-label {
+  font-size: 17px;
+  margin: 0 0 10px;
 }

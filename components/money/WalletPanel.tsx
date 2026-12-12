@@ -175,7 +175,6 @@ export function WalletPanel({
   return (
     <div className="stack">
       <section className="card wallet-lead">
-        <p className="kicker">Trip wallet</p>
         <h2>Pool the money, then the organizer books</h2>
         {me && youOwe > 0 && youBy && (
           <p className="you-owe">
@@ -273,7 +272,7 @@ export function WalletPanel({
             <div className="split">
               <div>
                 <p className="kicker">
-                  {kindLabel(pool.kind)} · due {pretty(pool.due)}
+                  {kindLabel(pool.kind)}, due {pretty(pool.due)}
                 </p>
                 <h3>{pool.title}</h3>
               </div>
@@ -284,7 +283,7 @@ export function WalletPanel({
               <i style={{ width: `${pct}%` }} />
             </div>
             <p className="fine">
-              {money(paid)} paid · {money(dueNow - paid)} pending
+              {money(paid)} paid, {money(dueNow - paid)} still to come
             </p>
             <ul className="ledger">
               {pool.shares.map((share) => {
@@ -301,7 +300,7 @@ export function WalletPanel({
                       <em>
                         {share.status === "paid"
                           ? `Paid ${share.method === "outside" ? "outside the app" : "in the app"}`
-                          : `Owes · due ${pretty(pool.due)}`}
+                          : `Due ${pretty(pool.due)}`}
                       </em>
                     </span>
                     <b>{money(share.amount)}</b>
@@ -318,7 +317,7 @@ export function WalletPanel({
                         </button>
                         <a
                           className="btn"
-                          href={venmoRequest(share.amount, `${pool.title} · Andiamo`, venmo)}
+                          href={venmoRequest(share.amount, `${pool.title} (Andiamo)`, venmo)}
                           target="_blank"
                           rel="noreferrer"
                         >
@@ -326,11 +325,11 @@ export function WalletPanel({
                         </a>
                         <a
                           className="btn"
-                          href={`https://www.zellepay.com/?amount=${share.amount}&note=${encodeURIComponent(`${pool.title} · Andiamo`)}`}
+                          href={`https://www.zellepay.com/?amount=${share.amount}&note=${encodeURIComponent(`${pool.title} (Andiamo)`)}`}
                           target="_blank"
                           rel="noreferrer"
                         >
-                          Request {money(share.amount)} via Zelle{zelle ? ` · ${zelle}` : ""}
+                          Request {money(share.amount)} by Zelle{zelle ? ` to ${zelle}` : ""}
                         </a>
                       </>
                     )}
@@ -369,7 +368,6 @@ export function WalletPanel({
       })}
 
       <section className="card">
-        <p className="kicker">Activity</p>
         <h3>What the ledger recorded</h3>
         <ul className="ledger">
           {activity.map((row) => (
@@ -392,7 +390,6 @@ export function WalletPanel({
       </section>
 
       <section className="card">
-        <p className="kicker">New pool item</p>
         <h3>Ask the group to chip in</h3>
         <form className="form-grid" onSubmit={createPool}>
           <label>
@@ -453,7 +450,6 @@ export function WalletPanel({
       </section>
 
       <section className="card">
-        <p className="kicker">Settle up</p>
         <h3>Someone already paid</h3>
         <p>These are expenses a person fronted. The wallet pools above are separate. This view only says who should pay whom back.</p>
         <ul className="ledger">

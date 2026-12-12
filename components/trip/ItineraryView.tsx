@@ -42,13 +42,13 @@ export function ItineraryView({ bundle, stopsQuery }: { bundle: Bundle; stopsQue
         <Link className="brand" href={`/t/${bundle.trip.code}`}>
           Andiamo
         </Link>
-        <p className="muted">Locked itinerary · read only</p>
+        <p className="muted">This version is fixed. Changes happen in the trip.</p>
       </header>
       <article className="card">
         <p className="kicker">{bundle.trip.name}</p>
         <h1>{winner?.name || "The plan"}</h1>
         <p>
-          {pretty(plan.start)} to {pretty(end)} · {nightsWord(nights)} · {people} {people === 1 ? "person" : "people"}
+          {pretty(plan.start)} to {pretty(end)}, {nightsWord(nights)}, {people} {people === 1 ? "person" : "people"}
         </p>
         <p>Fly into Rome, home from Athens.</p>
         {cost && <Split cost={cost} people={people} ceiling={ceiling} />}
@@ -95,7 +95,7 @@ function Split({ cost, people, ceiling }: { cost: Cost; people: number; ceiling:
         <div className="split" key={label}>
           <span>{label}</span>
           <span>
-            {moneyEur(midpoint(range))} per person · {moneyEur(midpoint(range) * people)} for the group
+            {moneyEur(midpoint(range))} per person, {moneyEur(midpoint(range) * people)} for the group
           </span>
         </div>
       ))}

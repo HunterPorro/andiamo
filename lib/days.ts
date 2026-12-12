@@ -49,7 +49,7 @@ export function buildDayCards(stops: PlanStop[], start: string, homeNote = "Fly 
     for (let night = 0; night < stop.nights; night += 1) {
       days.push({
         date,
-        label: `Day ${n} · ${pretty(date)}`,
+        label: `Day ${n}, ${pretty(date)}`,
         cityId: stop.cityId,
         city: stop.name,
         stopIndex,
@@ -69,7 +69,7 @@ export function buildDayCards(stops: PlanStop[], start: string, homeNote = "Fly 
   if (stops.length) {
     days.push({
       date,
-      label: `Day ${n} · ${pretty(date)}`,
+      label: `Day ${n}, ${pretty(date)}`,
       cityId: null,
       city: "Fly home",
       stopIndex: -1,

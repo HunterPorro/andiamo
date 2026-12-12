@@ -1,8 +1,6 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useState } from "react";
-import { DEST_SHOTS } from "@/lib/places";
 import { TIER_LABEL, VIBE_LABEL, destById, heartLabel, LODGING_TIERS, VIBE_IDS } from "@/lib/catalog";
 import {
   addDays,
@@ -75,12 +73,6 @@ export function GroupPanel({
   const lane = initialView === "polls" || initialView === "packing" || initialView === "arrivals" ? initialView : "overview";
   const [section, setSection] = useState<"overview" | "polls" | "arrivals" | "packing">(lane);
   const [redo, setRedo] = useState(initialView === "survey");
-  const depart = overlap.best[0] || plan.start;
-  const [daysOut, setDaysOut] = useState<number | null>(null);
-  useEffect(() => {
-    const ms = Date.parse(`${depart}T00:00:00Z`) - Date.now();
-    setDaysOut(Math.max(0, Math.ceil(ms / 86400000)));
-  }, [depart]);
   useEffect(() => {
     if (initialView === "polls" || initialView === "packing" || initialView === "arrivals" || initialView === "overview")
       setSection(initialView);
@@ -88,41 +80,6 @@ export function GroupPanel({
 
   return (
     <div className="stack">
-      {(members.length === 0 || section === "overview") && (
-        <section className="mast">
-          <Image
-            src={DEST_SHOTS["italy-greece"].src}
-            alt={DEST_SHOTS["italy-greece"].alt}
-            fill
-            priority
-            sizes="(max-width: 860px) 100vw, 1120px"
-          />
-          <div className="mast-copy">
-            <p className="kicker">{bundle.trip.demo ? "Five friends, one budget" : bundle.trip.name}</p>
-            <h2>
-              {overlap.best.length
-                ? `${pretty(overlap.best[0])} to ${pretty(overlap.best[overlap.best.length - 1])}.`
-                : "Dates still don’t overlap."}
-            </h2>
-            <p className="lede">
-              {plan.cost
-                ? `${destById(plan.winnerId)?.name || "The trip"} is about ${moneyEur(midpoint(plan.cost.total))} per person.`
-                : "The plan starts once someone answers."}{" "}
-              {budget?.ok ? `The group limit is ${money(budget.ceiling)} per person.` : "The budgets don’t overlap yet."}
-            </p>
-          </div>
-          <span className="credit corner">
-            <button
-              type="button"
-              className="credit-btn light"
-              aria-label={`Photo credit: ${DEST_SHOTS["italy-greece"].credit}`}
-              title={DEST_SHOTS["italy-greece"].credit}
-            >
-              i
-            </button>
-          </span>
-        </section>
-      )}
       {members.length === 0 ? (
         <div className="card">
           <h2>Nobody has answered yet</h2>
@@ -150,10 +107,6 @@ export function GroupPanel({
           {section === "overview" && (
             <>
               <section className="card next-decision">
-                <p className="kicker">Dashboard</p>
-                <p className="count-big" aria-live="polite">
-                  {daysOut === null ? "Counting the days" : `${daysOut} days out`}
-                </p>
                 <h2>
                   {plan.cost && budget?.ok
                     ? `${destById(plan.winnerId)?.name}: ${fitAgainst(midpoint(plan.cost.total), budget.ceiling)}`
@@ -374,7 +327,7 @@ export function GroupPanel({
                     .map((h) => heartLabel(h.targetType, h.targetId))
                     .filter((v, i, a) => a.indexOf(v) === i)
                     .slice(0, 8)
-                    .join(" · ")}
+                    .join(", ")}
                 </p>
               </section>
             </>

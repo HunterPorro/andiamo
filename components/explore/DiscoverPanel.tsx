@@ -53,7 +53,6 @@ export function DiscoverPanel({
   return (
     <div className="stack">
       <section className="card">
-        <p className="kicker">Discover</p>
         <h2>Places that fit this group</h2>
         <p>Places near this route, ranked from the survey. The budget line uses the group limit.</p>
         <form className="ask" onSubmit={ask}>
@@ -89,7 +88,7 @@ export function DiscoverPanel({
             )}
             <div>
               <p className="kicker">
-                {rec.kind} · {rec.country}
+                {rec.kind} in {rec.country}
               </p>
               <h3>{rec.name}</h3>
               <p>{rec.blurb}</p>
@@ -100,7 +99,7 @@ export function DiscoverPanel({
                 ))}
               </ul>
               <p className="price-line">
-                From {money(rec.priceFrom)} · {rec.bestFor}
+                From {money(rec.priceFrom)}. {rec.bestFor}
               </p>
               <div className="links">
                 <button

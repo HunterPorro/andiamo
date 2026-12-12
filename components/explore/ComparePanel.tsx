@@ -82,7 +82,7 @@ export function ComparePanel({
           </button>
         </div>
         <label className="field">
-          Lodging · {TIER_LABEL[lodging]}
+          Lodging: {TIER_LABEL[lodging]}
           <input className="slider" type="range" min={0} max={4} value={tierIndex} onChange={(e) => setTierIndex(Number(e.target.value))} />
         </label>
         <label className="field">
@@ -105,7 +105,7 @@ export function ComparePanel({
         <WorldMap
           selected={selected}
           onSelect={setSelected}
-          labels={Object.fromEntries(rows.map((row) => [row.d.id, `${row.d.name} · ${moneyEur(midpoint(row.cost.total))} per person`]))}
+          labels={Object.fromEntries(rows.map((row) => [row.d.id, `${row.d.name}, ${moneyEur(midpoint(row.cost.total))} per person`]))}
         />
       </div>
       <div className="destgrid rise">
@@ -134,7 +134,7 @@ export function ComparePanel({
             label={current.d.badge}
           />
           <div className="kicker">
-            Estimate · {weeks === 1 ? "1 week" : "2 weeks"} · {TIER_LABEL[lodging]} · per person
+            Per person for {weeks === 1 ? "one week" : "two weeks"} at {TIER_LABEL[lodging].toLowerCase()} comfort
           </div>
           <h2>{current.d.name}</h2>
           <CostLead cost={current.cost} ceiling={Number.isFinite(ceiling) ? ceiling : null} />

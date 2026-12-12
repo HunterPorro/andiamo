@@ -89,22 +89,22 @@ export const DESTINATIONS: Dest[] = [
     total2: R(1000, 1900),
     fareNote: "Spirit stopped flying PHL to SJU in November 2026. Frontier, JetBlue, and American still do.",
     blocks1: [
-      { title: "Days 1–2 · San Juan", detail: "Old San Juan and a swim. Fondas and kioskos run about $8–15 a meal." },
+      { title: "Days 1–2: San Juan", detail: "Old San Juan and a swim. Fondas and kioskos run about $8–15 a meal." },
       {
-        title: "Day 3 · El Yunque",
+        title: "Day 3: El Yunque",
         detail:
           "Rainforest day trip, night back in San Juan. Share a car only for days you leave the city ($40–70 a day before splitting).",
       },
       {
-        title: "Days 4–6 · Culebra",
+        title: "Days 4–6: Culebra",
         detail: "Ferry from Ceiba, about $2.25 each way. Rental cars cannot cross. Flamenco Beach is the point.",
       },
-      { title: "Day 7 · Fly home", detail: "Back through San Juan. One week in the researched range is about $600–$1,200." },
+      { title: "Day 7: Fly home", detail: "Back through San Juan. One week in the researched range is about $600–$1,200." },
     ],
     blocks2: [
-      { title: "Week 1 · San Juan and Culebra", detail: "Same shape as the one-week trip: city, rainforest, ferry to Culebra." },
+      { title: "Week 1: San Juan and Culebra", detail: "Same shape as the one-week trip: city, rainforest, ferry to Culebra." },
       {
-        title: "Week 2 · Rincón",
+        title: "Week 2: Rincón",
         detail: "Add the west coast and a rental car split four ways, then fly home from San Juan. Two weeks lands around $1,000–$1,900.",
       },
     ],
@@ -127,16 +127,16 @@ export const DESTINATIONS: Dest[] = [
     total2: R(950, 1800),
     fareNote: "Sampled PHL–Cancún fares sit roughly in a $350–$600 band. Nonstop exists.",
     blocks1: [
-      { title: "Days 1–3 · Tulum town", detail: "Stay in town, not the hotel zone. Cenotes and the beach. Colectivos run about $1–4." },
-      { title: "Days 4–5 · Valladolid", detail: "Base for Chichén Itzá and cenotes. ADO bus between towns." },
+      { title: "Days 1–3: Tulum town", detail: "Stay in town, not the hotel zone. Cenotes and the beach. Colectivos run about $1–4." },
+      { title: "Days 4–5: Valladolid", detail: "Base for Chichén Itzá and cenotes. ADO bus between towns." },
       {
-        title: "Days 6–7 · Mérida",
+        title: "Days 6–7: Mérida",
         detail: "Evenings in the center, then bus back toward Cancún to fly home. A comida corrida lunch is about $7–9.",
       },
     ],
     blocks2: [
-      { title: "Week 1 · Tulum, Valladolid, Mérida", detail: "The one-week loop by ADO bus. Cancún to Mérida is about $32–54." },
-      { title: "Week 2 · Bacalar or Holbox", detail: "Add Bacalar and Isla Holbox or Isla Mujeres, then fly home from Cancún." },
+      { title: "Week 1: Tulum, Valladolid, Mérida", detail: "The one-week loop by ADO bus. Cancún to Mérida is about $32–54." },
+      { title: "Week 2: Bacalar or Holbox", detail: "Add Bacalar and Isla Holbox or Isla Mujeres, then fly home from Cancún." },
     ],
   },
   {
@@ -157,15 +157,15 @@ export const DESTINATIONS: Dest[] = [
     total2: R(850, 1650),
     fareNote: "PHL–Santo Domingo has averaged about $455 in June samples. NYC to Punta Cana is often $355–$470.",
     blocks1: [
-      { title: "Days 1–3 · Santo Domingo", detail: "Colonial zone. Comedor meals are about $3–6." },
+      { title: "Days 1–3: Santo Domingo", detail: "Colonial zone. Comedor meals are about $3–6." },
       {
-        title: "Days 4–7 · Samaná and Las Terrenas",
+        title: "Days 4–7: Samaná and Las Terrenas",
         detail: "Caribe Tours is about $9 to Samaná. Guaguas run $1–5. Beach days, then back to SDQ.",
       },
     ],
     blocks2: [
-      { title: "Week 1 · Santo Domingo and Samaná", detail: "City plus the peninsula." },
-      { title: "Week 2 · Coast", detail: "Add Punta Cana or Puerto Plata for a straighter beach week." },
+      { title: "Week 1: Santo Domingo and Samaná", detail: "City plus the peninsula." },
+      { title: "Week 2: Coast", detail: "Add Punta Cana or Puerto Plata for a straighter beach week." },
     ],
   },
   {
@@ -187,15 +187,15 @@ export const DESTINATIONS: Dest[] = [
     total2: R(700, 1450),
     fareNote: "No flights in this version. The America the Beautiful pass is $80 per vehicle. Tent sites are about $15–35 a night.",
     blocks1: [
-      { title: "Days 1–3 · Shenandoah", detail: "Skyline Drive and short hikes. Split gas and one campsite four ways." },
+      { title: "Days 1–3: Shenandoah", detail: "Skyline Drive and short hikes. Split gas and one campsite four ways." },
       {
-        title: "Days 4–7 · Great Smoky Mountains",
+        title: "Days 4–7: Great Smoky Mountains",
         detail: "Continue on the Blue Ridge Parkway. Rental cars run about $40–85 a day before the split, if you don't already have a car.",
       },
     ],
     blocks2: [
-      { title: "Week 1 · Virginia and the Smokies", detail: "The one-week drive, slower." },
-      { title: "Week 2 · Acadia, or fly west", detail: "Add Acadia by car, or fly toward Utah. Western flights are not in this estimate." },
+      { title: "Week 1: Virginia and the Smokies", detail: "The one-week drive, slower." },
+      { title: "Week 2: Acadia, or fly west", detail: "Add Acadia by car, or fly toward Utah. Western flights are not in this estimate." },
     ],
   },
   {
@@ -217,13 +217,13 @@ export const DESTINATIONS: Dest[] = [
     fareNote:
       "NYC–Bogotá has averaged about $547 in June, with fares from about $371. Budget airlines often exclude bags, so compare the total.",
     blocks1: [
-      { title: "Days 1–3 · Bogotá", detail: "Altitude, coffee, and the old center. Take the first day slowly." },
-      { title: "Days 4–5 · Medellín", detail: "A cheap domestic hop or bus. Backpacker days here are often reported around $40." },
-      { title: "Days 6–7 · Cartagena", detail: "The Caribbean piece. Bogotá–Cartagena one way is about $50–$180." },
+      { title: "Days 1–3: Bogotá", detail: "Altitude, coffee, and the old center. Take the first day slowly." },
+      { title: "Days 4–5: Medellín", detail: "A cheap domestic hop or bus. Backpacker days here are often reported around $40." },
+      { title: "Days 6–7: Cartagena", detail: "The Caribbean piece. Bogotá–Cartagena one way is about $50–$180." },
     ],
     blocks2: [
-      { title: "Week 1 · Bogotá, Medellín, Cartagena", detail: "The city triangle." },
-      { title: "Week 2 · Coffee region", detail: "Add the coffee axis and another coast day before flying home." },
+      { title: "Week 1: Bogotá, Medellín, Cartagena", detail: "The city triangle." },
+      { title: "Week 2: Coffee region", detail: "Add the coffee axis and another coast day before flying home." },
     ],
   },
   {
@@ -245,9 +245,9 @@ export const DESTINATIONS: Dest[] = [
     fareNote:
       "Sampled Lisbon nonstop was about $818 from JFK and $1,308 from PHL. Madrid from PHL was about $1,190. Price JFK and EWR, not only PHL.",
     blocks1: [
-      { title: "Days 1–3 · Lisbon", detail: "Alfama, a tram, a day at the river or a train to the coast. Dorms are often €18–30." },
+      { title: "Days 1–3: Lisbon", detail: "Alfama, a tram, a day at the river or a train to the coast. Dorms are often €18–30." },
       {
-        title: "Days 4–7 · Madrid",
+        title: "Days 4–7: Madrid",
         detail: "A cheap flight or train over. Neighborhoods, a market lunch, one museum. Fly home from Madrid.",
       },
     ],
@@ -281,19 +281,19 @@ export const DESTINATIONS: Dest[] = [
     fareNote:
       "NYC–Lima has averaged about $780–$850 in June samples. Machu Picchu (entry, bus, and train, about $230–$300) sits inside getting around, which is why that line is large.",
     blocks1: [
-      { title: "Days 1–2 · Lima", detail: "Ceviche and a walk, then the flight to Cusco. Go easy the first afternoon at altitude." },
+      { title: "Days 1–2: Lima", detail: "Ceviche and a walk, then the flight to Cusco. Go easy the first afternoon at altitude." },
       {
-        title: "Days 3–7 · Cusco and Machu Picchu",
+        title: "Days 3–7: Cusco and Machu Picchu",
         detail:
           "Sacred Valley, then the train. Book entry and the train as soon as the dates are real. Lima–Cusco flights are estimated at $100–$200.",
       },
     ],
     blocks2: [
       {
-        title: "Week 1 · Lima and Machu Picchu",
+        title: "Week 1: Lima and Machu Picchu",
         detail: "The classic loop. Copa’s Panama stopover can sit on this ticket if you ask at purchase (about $50 in Panama taxes).",
       },
-      { title: "Week 2 · Arequipa", detail: "More Andes time. Don’t add hiking days you haven’t acclimated for." },
+      { title: "Week 2: Arequipa", detail: "More Andes time. Don’t add hiking days you haven’t acclimated for." },
     ],
   },
   {
@@ -315,8 +315,8 @@ export const DESTINATIONS: Dest[] = [
     fareNote:
       "NYC–Bangkok June medians were about $1,220–$1,240. PHL–Bangkok was about $1,460. Once you're there, days are cheap. The flight is the trip.",
     blocks1: [
-      { title: "Days 1–3 · Bangkok", detail: "Temples and food. Street meals keep the daily cost down." },
-      { title: "Days 4–7 · Hoi An", detail: "Fly via Da Nang. Bangkok–Hanoi is often $60–$100. Hoi An is a better June bet than Phuket." },
+      { title: "Days 1–3: Bangkok", detail: "Temples and food. Street meals keep the daily cost down." },
+      { title: "Days 4–7: Hoi An", detail: "Fly via Da Nang. Bangkok–Hanoi is often $60–$100. Hoi An is a better June bet than Phuket." },
     ],
     blocks2: [
       { title: "Bangkok, then Koh Samui", detail: "Samui is on the drier side of Thailand in June. Skip Phuket if you want sun." },
@@ -382,10 +382,10 @@ export const DESTINATIONS: Dest[] = [
       "Sampled fares ran from about $1,130 up to a June median near $1,570. A 7-day JR Pass is about $330 and only pays off if you ride a lot.",
     blocks1: [
       {
-        title: "Days 1–4 · Tokyo",
+        title: "Days 1–4: Tokyo",
         detail: "Neighborhoods, one big sight, convenience-store breakfasts without shame. Capsule or hostel beds are often ¥4,500–5,500.",
       },
-      { title: "Days 5–7 · Kyoto", detail: "Shinkansen is about $83–$88 one way (¥13,320–14,170). Temples early, before the buses fill." },
+      { title: "Days 5–7: Kyoto", detail: "Shinkansen is about $83–$88 one way (¥13,320–14,170). Temples early, before the buses fill." },
     ],
     blocks2: [
       { title: "Tokyo, Kyoto, Osaka", detail: "The classic triangle. Food budget of ¥3,000–4,000 a day is the cheap-meal version." },
@@ -411,15 +411,15 @@ export const DESTINATIONS: Dest[] = [
     fareNote:
       "Typical sampled fares were about $1,550–$1,900. The flight is most of a one-week trip. Rate used in the research: about R17.4 to the dollar.",
     blocks1: [
-      { title: "Days 1–3 · Cape Town", detail: "Table Mountain on a clear morning, the waterfront, a neighborhood dinner." },
+      { title: "Days 1–3: Cape Town", detail: "Table Mountain on a clear morning, the waterfront, a neighborhood dinner." },
       {
-        title: "Days 4–7 · Peninsula and winelands",
+        title: "Days 4–7: Peninsula and winelands",
         detail: "A shared car for the peninsula and one winelands day. MyCiTi plus the odd Uber is the no-car version in town.",
       },
     ],
     blocks2: [
-      { title: "Week 1 · Cape Town", detail: "City, mountain, peninsula, wine." },
-      { title: "Week 2 · Garden Route", detail: "A rental car split four ways. Distances are longer than they look." },
+      { title: "Week 1: Cape Town", detail: "City, mountain, peninsula, wine." },
+      { title: "Week 2: Garden Route", detail: "A rental car split four ways. Distances are longer than they look." },
     ],
   },
   {
@@ -442,11 +442,11 @@ export const DESTINATIONS: Dest[] = [
     fareNote: "NYC to El Calafate is roughly $1,400–$1,900 round trip via Buenos Aires. Hostel beds can be cheap. The flight is not.",
     blocks1: [
       {
-        title: "Days 1–2 · Buenos Aires connection",
+        title: "Days 1–2: Buenos Aires connection",
         detail: "Most itineraries overnight or connect in Buenos Aires. Don't plan a trek the hour you land in Calafate.",
       },
       {
-        title: "Days 3–7 · El Calafate",
+        title: "Days 3–7: El Calafate",
         detail:
           "Perito Moreno walkways are about $82 with the transfer. The Torres del Paine W and O circuits are closed in June. This is a glacier trip, not a hiking epic.",
       },
@@ -1016,7 +1016,7 @@ export function heartLabel(type: string, id: string) {
   if (type === "itinerary") return destById(id)?.name || id;
   if (type === "city") return cityById(id)?.name || recById(id)?.name || id;
   const found = activityById(id);
-  return found ? `${found.activity.name} · ${found.city.name}` : id;
+  return found ? `${found.activity.name} in ${found.city.name}` : id;
 }
 
 export const VIBE_IDS = Object.keys(VIBE_LABEL) as Vibe[];

@@ -112,7 +112,7 @@ export function PollsPanel({
                         <strong>{row.label}</strong>
                         <em>
                           {row.count} of {bundle.members.length}
-                          {who.length ? ` · ${who.join(", ")}` : ""}
+                          {who.length ? `: ${who.join(", ")}` : ""}
                         </em>
                       </span>
                       <span className="meter" aria-hidden>

@@ -56,11 +56,10 @@ export function PackPanel({
   return (
     <div className="stack">
       <section className="card">
-        <p className="kicker">Before you fly</p>
         <h2>Packing and documents</h2>
         <p>
-          Personal items are yours. Shared items are one check for the whole group. Passport and ETIAS are the ones that actually stop a
-          June 2027 trip.
+          Personal items are yours. Shared items are one check for the whole group. Passport and ETIAS are the two that can stop a June 2027
+          trip.
         </p>
         {!me && onClaim && <WhoPicker members={bundle.members} onClaim={onClaim} />}
         {!me && !onClaim && (

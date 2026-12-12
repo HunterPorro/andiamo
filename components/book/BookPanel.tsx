@@ -140,7 +140,6 @@ export function BookPanel({
 
       {lane === "flights" && (
         <section className="card">
-          <p className="kicker">{sample ? "Sample fares" : "Live fares"}</p>
           <h2>Fly into Rome, home from Athens</h2>
           <p>{sample ? "Sample fares for early June 2027. They are not a quote." : "Live prices. They still change before you book."}</p>
           <form
@@ -236,7 +235,7 @@ export function BookPanel({
                   <em>
                     {fare.from} → {fare.to}
                     {fare.returnFrom !== fare.to ? `, home from ${fare.returnFrom}` : ""} ·{" "}
-                    {fare.stops === 0 ? "Nonstop" : `${fare.stops} stop`} · {durationLabel(fare.minutes)}
+                    {fare.stops === 0 ? "Nonstop" : fare.stops === 1 ? "1 stop" : `${fare.stops} stops`}, {durationLabel(fare.minutes)}
                   </em>
                   {fare.sample && <span className="badge">Sample fare</span>}
                   {from === "PHL" && (fare.from === "JFK" || fare.from === "EWR") && <span className="badge">Nearby airport</span>}
@@ -282,7 +281,6 @@ export function BookPanel({
 
       {lane === "stays" && (
         <section className="card">
-          <p className="kicker">Stays</p>
           <h2>A place in {city}</h2>
           <p>
             Cards open a search with the dates filled in. Booking.com, Expedia, and Vrbo can carry an affiliate id. Airbnb has no public
@@ -309,7 +307,7 @@ export function BookPanel({
           <div className="stay-cards">
             <StayCard
               name="Booking.com"
-              detail={`${stay.label} search · about ${money(stay.nightly)} a night per person`}
+              detail={`${stay.label} stays run about ${money(stay.nightly)} a night per person`}
               href={outPath({ provider: "booking", city, checkin: depart, checkout, adults: String(people) })}
               tag="Affiliate link"
               onAdd={() => addPool(`${city} stay, ${nights} nights`, "stay", stayTotal)}
@@ -349,15 +347,14 @@ export function BookPanel({
 
       {lane === "tickets" && (
         <section className="card">
-          <p className="kicker">Tickets and getting around</p>
-          <h2>The things you actually wait in line for</h2>
+          <h2>Tickets worth booking ahead</h2>
           <ul className="fares">
             {TICKETS.map((ticket) => (
               <li key={ticket.name}>
                 <div>
                   <strong>{ticket.name}</strong>
                   <em>
-                    {ticket.city} · from about {money(ticket.price)} per person
+                    {ticket.city}, from about {money(ticket.price)} per person
                   </em>
                 </div>
                 <a href={outPath({ provider: "gyg", q: `${ticket.name} ${ticket.city}` })} target="_blank" rel="noreferrer">

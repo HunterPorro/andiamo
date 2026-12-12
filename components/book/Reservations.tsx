@@ -11,7 +11,7 @@ function dateSpan(date: string, endDate?: string) {
   return endDate ? `${pretty(date)} – ${pretty(endDate)}` : pretty(date);
 }
 
-/** Everything the group has actually booked, so nobody books the same night twice. */
+/** Everything the group has booked, so nobody books the same night twice. */
 export function Reservations({
   bundle,
   me,

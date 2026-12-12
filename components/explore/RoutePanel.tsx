@@ -38,7 +38,7 @@ export function RoutePanel({ bundle, me, onHeart }: { bundle: Bundle; me: Member
       <div className="chips">
         {ROUTES.map((r) => (
           <button key={r.id} type="button" className={r.id === routeId ? "chip on" : "chip"} onClick={() => setRouteId(r.id)}>
-            {r.weeks === 1 ? "1 week" : "2 weeks"} · {r.name.split(":")[0]}
+            {r.name.split(":")[0]}
           </button>
         ))}
       </div>
@@ -49,20 +49,19 @@ export function RoutePanel({ bundle, me, onHeart }: { bundle: Bundle; me: Member
         {ROUTES.map((r) => (
           <button key={r.id} type="button" className={r.id === routeId ? "on" : ""} onClick={() => setRouteId(r.id)}>
             <i style={{ background: routeColor(r.id) }} />
-            {r.weeks === 1 ? "1 week" : "2 weeks"} · {r.name.split(":")[0]}
+            {r.name.split(":")[0]}
           </button>
         ))}
       </div>
       <section className="card">
         <p className="kicker">
-          {route.weeks === 1 ? "One week" : "Two weeks"} · {route.stops.length} stops ·{" "}
-          {nightsWord(route.stops.reduce((n, s) => n + s.nights, 0))}
+          {route.stops.length} stops over {nightsWord(route.stops.reduce((n, s) => n + s.nights, 0))}
         </p>
         <h2>{route.name}</h2>
         <p>{route.summary}</p>
         <p>{route.openJaw}</p>
         <label className="field">
-          Comfort · {TIER_LABEL[LODGING_TIERS[tierIndex]]}
+          Comfort: {TIER_LABEL[LODGING_TIERS[tierIndex]]}
           <input className="slider" type="range" min={0} max={4} value={tierIndex} onChange={(e) => setTierIndex(Number(e.target.value))} />
         </label>
         <RouteCost weeks={route.weeks} lodging={LODGING_TIERS[tierIndex]} ceiling={budget?.ok ? budget.ceiling : null} />
@@ -133,7 +132,7 @@ export function RoutePanel({ bundle, me, onHeart }: { bundle: Bundle; me: Member
                     {from.name} to {to.name}
                   </strong>
                   <div>
-                    {leg.time} · about {leg.cost}. {leg.tip}{" "}
+                    {leg.time}, about {leg.cost}. {leg.tip}{" "}
                     <a href={leg.href} target="_blank" rel="noreferrer">
                       {leg.link}
                     </a>

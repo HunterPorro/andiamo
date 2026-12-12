@@ -129,7 +129,7 @@ export function Onboarding({
         <div className={`onboard-stage ${dir > 0 ? "forward" : "back"}`} key={step}>
           {step === 0 && (
             <div className="q">
-              <p className="eyebrow">Villanova ’27 · early June</p>
+              <p className="eyebrow">Villanova ’27, early June</p>
               <h1>What should the group call you?</h1>
               <p className="sub">Your name shows on hearts, the date grid, and the plan. First name is enough.</p>
               <input
@@ -175,7 +175,7 @@ export function Onboarding({
           {step === 2 && (
             <div className="q">
               <p className="eyebrow">Dates</p>
-              <h1>Which days can you actually go?</h1>
+              <h1>Which days are you free?</h1>
               <p className="sub">
                 Tap a start day, then an end day. Window is {pretty(WINDOW_START)} through {pretty(WINDOW_END)}. Right now{" "}
                 {pretty(form.freeFrom)} to {pretty(form.freeTo)}.
