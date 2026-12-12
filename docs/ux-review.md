@@ -47,3 +47,11 @@ Hunter asked for the app to be tested on itself with a design review panel. Thes
 | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
 | The survey on a laptop was a form on a mostly white screen.   | A destination photo fills the right side behind the trip pass.                                                                                                                      | 00056fd |
 | There was no way to read about a stop without joining a trip. | Each of the ten stops has its own page with photos, June weather, what to see, where to eat and stay, and how to get in and out. The home page has a photo wall that links to them. | 99e3af7 |
+
+## Round 4
+
+| Finding                                                                                                        | Change                                                                                              | Commit           |
+| -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ---------------- |
+| Once you scrolled, the sections and the trip's name were gone, so moving between them meant scrolling back up. | The section bar sticks to the top with the trip name, the group's faces and Invite.                 | 3f29b24          |
+| Every section repeated the full ticket, so on a phone Plan and Book started below the fold.                    | The full ticket stays on the group's home. Other sections show a short one with the name and route. | 211455c          |
+| Place pages were dead ends.                                                                                    | Each one links to the other nine stops and has a footer. Each stop in the plan links to its page.   | 5d6be16, 8fe9b91 |
