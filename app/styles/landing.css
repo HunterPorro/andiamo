@@ -789,3 +789,26 @@
     transform: scaleY(1);
   }
 }
+
+.route-card .route-mini,
+.route-mini {
+  display: flex;
+  gap: 2px;
+  height: 6px;
+  margin: 2px 0 1px;
+}
+.route-mini i {
+  flex-basis: 0;
+  border-radius: 2px;
+  background: var(--olive);
+}
+.route-mini i.greece {
+  background: var(--sea);
+}
+.route-card.on .route-mini i {
+  opacity: 1;
+}
+.route-card:not(.on) .route-mini i {
+  opacity: 0.55;
+  transition: opacity 160ms ease;
+}

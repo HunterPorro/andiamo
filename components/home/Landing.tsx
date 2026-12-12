@@ -10,6 +10,7 @@ import { midpoint, money, nightsWord, quote } from "@/lib/logic";
 import { BudgetOverlap } from "@/components/home/BudgetOverlap";
 import { HeroPostcard } from "@/components/home/HeroPostcard";
 import { useInView } from "@/components/ui/useInView";
+import { RouteStripMini } from "@/components/explore/RouteStrip";
 
 const RoutesMap = dynamic(() => import("@/components/map/RouteMap").then((m) => m.RoutesMap), {
   ssr: false,
@@ -184,6 +185,7 @@ export function Landing() {
                   sizes="(max-width: 860px) 100vw, 280px"
                 />
                 <strong>{route.name}</strong>
+                <RouteStripMini stops={route.stops} />
                 <span>{nightsWord(route.stops.reduce((sum, stop) => sum + stop.nights, 0))}</span>
                 <em>{route.summary}</em>
               </button>

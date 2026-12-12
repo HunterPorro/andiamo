@@ -35,6 +35,21 @@ export function ModeGlyph({ mode }: { mode: Mode }) {
   );
 }
 
+/** A thin version for small cards: color is the country, width is the nights. */
+export function RouteStripMini({ stops }: { stops: RouteStop[] }) {
+  return (
+    <span className="route-mini" aria-hidden>
+      {stops.map((stop) => (
+        <i
+          key={stop.cityId}
+          className={cityById(stop.cityId)?.country === "Greece" ? "greece" : "italy"}
+          style={{ flexGrow: stop.nights }}
+        />
+      ))}
+    </span>
+  );
+}
+
 /** One bar for the whole trip: each stop's width is its nights, with how you get between them on the seams. */
 export function RouteStrip({ stops, focusId, onFocus }: { stops: RouteStop[]; focusId?: string; onFocus?: (cityId: string) => void }) {
   return (
