@@ -13,7 +13,7 @@ import { Onboarding } from "@/components/trip/Onboarding";
 import { InviteSheet } from "@/components/trip/InviteSheet";
 import { WaitingOnAnswers } from "@/components/trip/WaitingOnAnswers";
 import { TripTicket } from "@/components/trip/TripTicket";
-import { budgetOverlap, buildPlan, fitAgainst, initialStops, midpoint, moneyEur, overlapInfo, pretty } from "@/lib/logic";
+import { addDays, budgetOverlap, buildPlan, fitAgainst, initialStops, midpoint, moneyEur, overlapInfo, pretty } from "@/lib/logic";
 import { createTrip as startTrip, errorMessage, tripApi } from "@/lib/api";
 import type { Bundle, DepositItem, HeartType, Member, MemberInput } from "@/lib/types";
 
@@ -255,10 +255,17 @@ export function TripStudio({
 
   const overlap = overlapInfo(bundle.members);
   const budget = budgetOverlap(bundle.members);
-  const dateLabel = overlap.best.length
-    ? `${pretty(overlap.best[0])} – ${pretty(overlap.best[overlap.best.length - 1])}`
-    : "Early June 2027";
   const plan = buildPlan(bundle.members, bundle.hearts);
+  const planStops = initialStops(plan);
+  const planNights = planStops.reduce((sum, stop) => sum + stop.nights, 0);
+  // The header shows the trip itself (first night to the flight home), the same dates as the
+  // itinerary. Before there is a plan, it falls back to the window everyone is free.
+  const dateLabel =
+    planNights > 0 && overlap.best.length
+      ? `${pretty(plan.start)} – ${pretty(addDays(plan.start, planNights))}`
+      : overlap.best.length
+        ? `${pretty(overlap.best[0])} – ${pretty(overlap.best[overlap.best.length - 1])}`
+        : "Early June 2027";
   const estimate = plan.cost ? moneyEur(midpoint(plan.cost.total)) : "After the survey";
   const fit = plan.cost && budget?.ok ? fitAgainst(midpoint(plan.cost.total), budget.ceiling) : null;
 
@@ -266,7 +273,7 @@ export function TripStudio({
     <main className="shell">
       <TripTicket
         tripName={bundle.trip.name}
-        stops={initialStops(plan)}
+        stops={planStops}
         dates={dateLabel}
         travelers={bundle.members.length}
         estimate={estimate}
