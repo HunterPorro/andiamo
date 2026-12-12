@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import { money, pretty } from "@/lib/logic";
-import { DEFAULT_POLICY, expenseLabel, expenseUsd, firstName, kindLabel, poolDue, poolPaid, settle, venmoRequest } from "@/lib/wallet";
+import { DEFAULT_POLICY, expenseLabel, expenseUsd, firstName, kindLabel, poolDue, poolPaid, venmoRequest } from "@/lib/wallet";
 import { errorMessage, tripApi } from "@/lib/api";
 import type { Bundle, Currency, Member, PoolKind } from "@/lib/types";
 import { WhoPicker } from "@/components/ui/WhoPicker";
 import { avatarColor } from "@/lib/palette";
+import { SettleUp } from "@/components/money/SettleUp";
 
 const KINDS: { id: PoolKind; label: string }[] = [
   { id: "flight", label: "Flights" },
@@ -38,7 +39,6 @@ export function WalletPanel({
   const expenses = bundle.expenses;
   const collected = pools.reduce((sum, pool) => sum + poolPaid(pool), 0);
   const owed = pools.reduce((sum, pool) => sum + poolDue(pool), 0);
-  const transfers = settle(expenses);
   const [title, setTitle] = useState("");
   const [kind, setKind] = useState<PoolKind>("flight");
   const [amount, setAmount] = useState(650);
@@ -472,14 +472,7 @@ export function WalletPanel({
             );
           })}
         </ul>
-        <div className="transfers">
-          {transfers.map((row) => (
-            <p key={`${row.fromId}-${row.toId}`}>
-              {firstName(members, row.fromId)} pays {firstName(members, row.toId)} {money(row.amount)}
-            </p>
-          ))}
-          {!transfers.length && <p className="fine">Nothing to settle.</p>}
-        </div>
+        <SettleUp expenses={expenses} members={members} />
         <form className="form-grid" onSubmit={addFronted}>
           <label>
             Who paid

@@ -295,10 +295,10 @@ export function PlanPanel({
         </div>
       </section>
       <section className="card no-print">
-        <h2>Ask Grok</h2>
-        <p className="muted">A suggested change to the cities and nights you are looking at. Accept it, or keep what you have.</p>
+        <h2>Second opinion</h2>
+        <p className="muted">Get one suggested change to the cities and nights above, with what it does to the cost. Take it or leave it.</p>
         <button className="btn primary" type="button" onClick={ask} disabled={loading}>
-          {loading ? "Asking…" : "Ask Grok"}
+          {loading ? "Looking…" : "Suggest a change"}
         </button>
         {suggestion && (
           <div className="diff">

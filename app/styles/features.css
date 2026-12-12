@@ -318,3 +318,132 @@
     grid-column: 1 / -1;
   }
 }
+
+/* Money: where everyone stands after fronted costs. One scale, zero in the middle. */
+.settle {
+  margin: 16px 0;
+  display: grid;
+  gap: 14px;
+}
+.balance-chart {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.balance-chart li {
+  display: grid;
+  grid-template-columns: minmax(96px, 150px) 1fr minmax(92px, auto);
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+}
+.balance-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 650;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.balance-name .avatar {
+  flex: none;
+  margin: 0;
+}
+.balance-track {
+  position: relative;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--wash);
+}
+.balance-track::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  bottom: -3px;
+  width: 1px;
+  background: var(--line-strong);
+}
+.balance-track i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 4px;
+}
+.owed .balance-track i {
+  background: var(--olive);
+  transform-origin: left center;
+}
+.owes .balance-track i {
+  background: var(--coral);
+  transform-origin: right center;
+}
+.balance-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+}
+.owed .balance-value {
+  color: var(--olive);
+}
+.owes .balance-value {
+  color: var(--coral-deep);
+}
+
+.payments {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.payments li {
+  display: grid;
+  grid-template-columns: auto 48px auto 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--r-inner);
+  background: var(--lemon-wash);
+  font-weight: 700;
+}
+.payments svg {
+  width: 48px;
+  height: 12px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.payments b {
+  justify-self: end;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .balance-track i {
+    animation: balance-grow 520ms var(--ease-out) backwards;
+    animation-delay: calc(var(--i) * 60ms);
+  }
+  @keyframes balance-grow {
+    from {
+      transform: scaleX(0);
+    }
+  }
+}
+
+@media (max-width: 520px) {
+  .balance-chart li {
+    grid-template-columns: 1fr auto;
+    row-gap: 4px;
+  }
+  .balance-track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}

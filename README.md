@@ -79,7 +79,7 @@ Copy `.env.example` to `.env.local`. Every value is optional; with none set the 
 
 | Variable                        | Purpose                                                                                                                                                                                         |
 | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `XAI_API_KEY` or `GROK_API_KEY` | Enables **Ask Grok** on the plan tab.                                                                                                                                                           |
+| `XAI_API_KEY` or `GROK_API_KEY` | Lets **Second opinion** on the plan tab ask Grok. Without it, a built-in rule suggests the change.                                                                                              |
 | `XAI_MODEL`                     | Model name. Defaults to `grok-3`.                                                                                                                                                               |
 | `SUPABASE_URL`                  | Project URL. Together with the anon key, stores trips in Supabase.                                                                                                                              |
 | `SUPABASE_ANON_KEY`             | Publishable anon key. Leave both empty to use the local JSON file.                                                                                                                              |
