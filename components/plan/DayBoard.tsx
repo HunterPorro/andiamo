@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { cityById } from "@/lib/catalog";
+import { weatherLine } from "@/lib/climate";
 import { useRef, useState } from "react";
 import { buildDayCards, nextSlot, SLOT_LABEL, slotNames, type SlotName } from "@/lib/days";
 import type { PlanItem, Reservation } from "@/lib/types";
@@ -93,6 +94,7 @@ export function DayBoard({
                 <div>
                   <p className="kicker">{day.label}</p>
                   <h3>{day.city}</h3>
+                  {weatherLine(day.cityId) && <p className="day-weather">{weatherLine(day.cityId)}</p>}
                 </div>
               </div>
               {editable && day.stopIndex >= 0 && (

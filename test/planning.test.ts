@@ -140,3 +140,9 @@ test("the last day puts the ferry before the flight when the trip ends on an isl
   );
   assert.equal(homeDayNote([{ name: "Lisbon", cityId: "lisbon" }]), "Flight home from Lisbon.");
 });
+
+test("each city on the plan has a June high and a sunset to plan the day around", async () => {
+  const { CITIES } = await import("../lib/catalog");
+  const { juneWeather } = await import("../lib/climate");
+  for (const city of CITIES) assert.ok(juneWeather(city.id), `${city.id} has June weather`);
+});

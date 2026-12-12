@@ -4023,3 +4023,8 @@ select:focus-visible {
     height: 44px;
   }
 }
+.day-weather {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
