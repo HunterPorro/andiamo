@@ -1302,7 +1302,31 @@ select:focus-visible {
 
 @media (prefers-reduced-motion: no-preference) {
   .panel-in {
-    animation: rise 240ms var(--ease-out);
+    animation: panel-next 240ms var(--ease-out);
+  }
+  .panel-in[data-dir="prev"] {
+    animation-name: panel-prev;
+  }
+  @keyframes panel-next {
+    from {
+      opacity: 0;
+      transform: translateX(14px);
+    }
+  }
+  @keyframes panel-prev {
+    from {
+      opacity: 0;
+      transform: translateX(-14px);
+    }
+  }
+  /* The dock icon gives a small press when its section opens. */
+  .dock button.on svg {
+    animation: dock-pop 260ms var(--ease-out);
+  }
+  @keyframes dock-pop {
+    40% {
+      transform: translateY(-2px) scale(1.12);
+    }
   }
   .rise > * {
     animation: fadeup 420ms var(--ease-out) both;

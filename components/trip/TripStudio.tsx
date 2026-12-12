@@ -58,6 +58,13 @@ export function TripStudio({
   const opened = openTab(initialTab);
   const [bundle, setBundle] = useState(initial);
   const [tab, setTab] = useState<Tab>(opened.tab);
+  // Which way the last tab change went, so the new panel slides in from that side.
+  const order = TABS.map(([id]) => id as Tab);
+  const lastTab = useRef<Tab>(opened.tab);
+  const direction = order.indexOf(tab) >= order.indexOf(lastTab.current) ? "next" : "prev";
+  useEffect(() => {
+    lastTab.current = tab;
+  }, [tab]);
   const [explore, setExplore] = useState<ExplorePart>(opened.explore);
   const [me, setMe] = useState<Member | null>(null);
   const [ready, setReady] = useState(false);
@@ -317,7 +324,7 @@ export function TripStudio({
         </div>
       )}
 
-      <div className="panel-in" key={tab}>
+      <div className="panel-in" data-dir={direction} key={tab}>
         {tab === "group" && (
           <GroupPanel
             bundle={bundle}
