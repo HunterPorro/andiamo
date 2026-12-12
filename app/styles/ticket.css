@@ -360,3 +360,135 @@
   color: var(--ink-faint);
   vertical-align: middle;
 }
+
+/* The route in photos behind the header. Full bleed, fading into the page under the ticket. */
+.trip-hero {
+  position: relative;
+  padding-top: 84px;
+}
+.trip-photos {
+  position: absolute;
+  z-index: 0;
+  top: -8px;
+  left: 50%;
+  width: 100vw;
+  height: calc(100% - 40px);
+  min-height: 200px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 2px;
+  background: var(--plaster);
+  overflow: hidden;
+}
+.trip-photos::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(12, 20, 30, 0.45) 0%, rgba(12, 20, 30, 0) 34%),
+    linear-gradient(180deg, transparent 52%, var(--plaster) 100%);
+}
+.trip-photos figure {
+  position: relative;
+  flex-basis: 0;
+  min-width: 0;
+  margin: 0;
+}
+.trip-photos figure.italy {
+  background: linear-gradient(170deg, #b98b54, #7d5a35);
+}
+.trip-photos figure.greece {
+  background: linear-gradient(170deg, #3f7fa8, #1f4f72);
+}
+.trip-photos img {
+  object-fit: cover;
+}
+.trip-photos figcaption {
+  position: absolute;
+  z-index: 1;
+  top: 16px;
+  left: 16px;
+  right: 8px;
+  display: block;
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.2;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.trip-photos figcaption span {
+  display: block;
+  font-size: 12px;
+  font-weight: 550;
+  opacity: 0.85;
+}
+.trip-hero .ticket {
+  z-index: 1;
+  margin-top: 0;
+  box-shadow:
+    0 1px 2px rgba(21, 35, 58, 0.08),
+    0 18px 48px rgba(21, 35, 58, 0.18);
+}
+/* The top notch would show plaster over the photo, so the ticket keeps only its bottom one. */
+.trip-hero .ticket::before {
+  display: none;
+}
+@media (max-width: 520px) {
+  .trip-hero {
+    padding-top: 72px;
+  }
+  .trip-hero .ticket::before {
+    display: block;
+  }
+  .trip-photos figcaption {
+    top: 12px;
+    left: 10px;
+    font-size: 13px;
+  }
+  .trip-photos figcaption span {
+    display: none;
+  }
+  .ticket-route li + li::before {
+    width: 12px;
+    margin: 0 5px 4px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .trip-photos figure {
+    animation: slice-in 700ms var(--ease-out) backwards;
+  }
+  .trip-photos figure:nth-child(2) {
+    animation-delay: 50ms;
+  }
+  .trip-photos figure:nth-child(3) {
+    animation-delay: 100ms;
+  }
+  .trip-photos figure:nth-child(4) {
+    animation-delay: 150ms;
+  }
+  .trip-photos figure:nth-child(5) {
+    animation-delay: 200ms;
+  }
+  .trip-photos figure:nth-child(6) {
+    animation-delay: 250ms;
+  }
+  .trip-photos figure:nth-child(7) {
+    animation-delay: 300ms;
+  }
+  @keyframes slice-in {
+    from {
+      opacity: 0;
+    }
+  }
+}
+@media print {
+  .trip-photos {
+    display: none;
+  }
+  .trip-hero {
+    padding-top: 0;
+  }
+}

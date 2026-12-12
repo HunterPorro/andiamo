@@ -12,6 +12,7 @@ import { WalletPanel } from "@/components/money/WalletPanel";
 import { Onboarding } from "@/components/trip/Onboarding";
 import { InviteSheet } from "@/components/trip/InviteSheet";
 import { WaitingOnAnswers } from "@/components/trip/WaitingOnAnswers";
+import { TripBackdrop } from "@/components/trip/TripBackdrop";
 import { TripTicket } from "@/components/trip/TripTicket";
 import { addDays, budgetOverlap, buildPlan, fitAgainst, initialStops, midpoint, moneyEur, overlapInfo, pretty } from "@/lib/logic";
 import { createTrip as startTrip, errorMessage, tripApi } from "@/lib/api";
@@ -271,33 +272,36 @@ export function TripStudio({
 
   return (
     <main className="shell">
-      <TripTicket
-        tripName={bundle.trip.name}
-        stops={planStops}
-        dates={dateLabel}
-        travelers={bundle.members.length}
-        estimate={estimate}
-        fit={fit}
-        daysOut={daysOut}
-        onHome={() => setTab("group")}
-        onInvite={() => setInviteOpen(true)}
-        switcher={
-          <details className="switcher">
-            <summary>New trip</summary>
-            <form onSubmit={createTrip}>
-              <input
-                aria-label="New trip name"
-                placeholder="Name it, e.g. Lisbon in May"
-                value={tripName}
-                onChange={(e) => setTripName(e.target.value)}
-              />
-              <button className="btn primary" type="submit">
-                Start it
-              </button>
-            </form>
-          </details>
-        }
-      />
+      <div className="trip-hero">
+        <TripBackdrop stops={planStops} />
+        <TripTicket
+          tripName={bundle.trip.name}
+          stops={planStops}
+          dates={dateLabel}
+          travelers={bundle.members.length}
+          estimate={estimate}
+          fit={fit}
+          daysOut={daysOut}
+          onHome={() => setTab("group")}
+          onInvite={() => setInviteOpen(true)}
+          switcher={
+            <details className="switcher">
+              <summary>New trip</summary>
+              <form onSubmit={createTrip}>
+                <input
+                  aria-label="New trip name"
+                  placeholder="Name it, e.g. Lisbon in May"
+                  value={tripName}
+                  onChange={(e) => setTripName(e.target.value)}
+                />
+                <button className="btn primary" type="submit">
+                  Start it
+                </button>
+              </form>
+            </details>
+          }
+        />
+      </div>
 
       <nav className="tabs" aria-label="Sections" ref={tabsRef}>
         <span className="tab-mark" style={{ width: mark.w, transform: `translateX(${mark.x}px)` }} />
