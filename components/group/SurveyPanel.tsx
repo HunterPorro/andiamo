@@ -28,7 +28,8 @@ export function SurveyPanel({
 }) {
   const [form, setForm] = useState<MemberInput>(me ? { ...me } : blank());
   const [msg, setMsg] = useState<string | null>(null);
-  const days = eachDate(WINDOW_START, WINDOW_END);
+  const rangeOk = form.freeFrom && form.freeTo && form.freeFrom <= form.freeTo;
+  const days = rangeOk ? eachDate(form.freeFrom, form.freeTo) : [];
 
   useEffect(() => {
     if (!me) return;
@@ -63,7 +64,7 @@ export function SurveyPanel({
           return;
         }
         setMsg(null);
-        onSave(form);
+        onSave({ ...form, blackouts: form.blackouts.filter((d) => d >= form.freeFrom && d <= form.freeTo) });
       }}
     >
       <div>
@@ -99,32 +100,42 @@ export function SurveyPanel({
         </label>
       </div>
       <div>
-        <div className="muted">Days inside that range you cannot do. Click to mark them.</div>
-        <div className="survey-days">
-          {days.map((day) => {
-            const inside = day >= form.freeFrom && day <= form.freeTo;
-            const on = form.blackouts.includes(day);
-            return (
-              <button
-                type="button"
-                key={day}
-                className={on ? "on" : ""}
-                disabled={!inside}
-                onClick={() =>
-                  patch({
-                    blackouts: on ? form.blackouts.filter((d) => d !== day) : [...form.blackouts, day],
-                  })
-                }
-                title={pretty(day)}
-              >
-                {Number(day.slice(-2))}
-              </button>
-            );
-          })}
-        </div>
+        <div className="field-label">Any days inside that range you can’t do? Tap them.</div>
+        {days.length === 0 ? (
+          <p className="muted">Pick a first day before the last day.</p>
+        ) : (
+          <div className="survey-days">
+            {days.map((day, index) => {
+              const on = form.blackouts.includes(day);
+              const date = new Date(`${day}T12:00:00Z`);
+              const newMonth = index === 0 || day.slice(8) === "01";
+              return (
+                <button
+                  type="button"
+                  key={day}
+                  className={on ? "on" : ""}
+                  aria-pressed={on}
+                  aria-label={`${pretty(day)}${on ? ", can’t do" : ""}`}
+                  onClick={() =>
+                    patch({
+                      blackouts: on ? form.blackouts.filter((d) => d !== day) : [...form.blackouts, day],
+                    })
+                  }
+                >
+                  <small>
+                    {newMonth
+                      ? date.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" })
+                      : date.toLocaleDateString("en-US", { weekday: "narrow", timeZone: "UTC" })}
+                  </small>
+                  {Number(day.slice(-2))}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
       <div>
-        <div className="muted">Trip length</div>
+        <div className="field-label">Trip length</div>
         <div className="chips">
           {(["1", "2", "either"] as const).map((len) => (
             <button type="button" key={len} className={form.length === len ? "chip on" : "chip"} onClick={() => patch({ length: len })}>
@@ -134,7 +145,7 @@ export function SurveyPanel({
         </div>
       </div>
       <div>
-        <div className="muted">Vibe</div>
+        <div className="field-label">Vibe</div>
         <div className="chips">
           {VIBE_IDS.map((v) => (
             <button
@@ -149,7 +160,7 @@ export function SurveyPanel({
         </div>
       </div>
       <div>
-        <div className="muted">How nice should the bed be?</div>
+        <div className="field-label">How nice should the bed be?</div>
         <div className="chips">
           {LODGING_TIERS.map((tier) => (
             <button

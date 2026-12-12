@@ -439,17 +439,37 @@ a.btn {
   gap: 4px;
 }
 .survey-days button {
-  width: 40px;
-  height: 36px;
+  display: grid;
+  place-items: center;
+  gap: 0;
+  width: 44px;
+  height: 46px;
+  padding: 3px 0 4px;
   border-radius: 8px;
   border: 1px solid var(--line);
   background: var(--paper);
   font-weight: 700;
+  line-height: 1.1;
+  transition:
+    background-color 120ms ease,
+    transform 100ms var(--ease-out);
+}
+.survey-days button small {
+  font-size: 10px;
+  font-weight: 650;
+  color: var(--ink-faint);
+}
+.survey-days button:active {
+  transform: scale(0.94);
 }
 .survey-days button.on {
-  background: var(--sea);
-  color: var(--paper);
-  border-color: var(--sea);
+  background: var(--coral-wash);
+  color: var(--coral-deep);
+  border-color: var(--coral);
+  text-decoration: line-through;
+}
+.survey-days button.on small {
+  color: var(--coral-deep);
 }
 .controls {
   display: flex;
@@ -3603,4 +3623,9 @@ select:focus-visible {
     font-weight: 650;
     text-align: left;
   }
+}
+.field-label {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 8px;
 }
