@@ -146,3 +146,13 @@ test("each city on the plan has a June high and a sunset to plan the day around"
   const { juneWeather } = await import("../lib/climate");
   for (const city of CITIES) assert.ok(juneWeather(city.id), `${city.id} has June weather`);
 });
+
+test("every stop has a place page with a guide and photos", async () => {
+  const { CITIES } = await import("../lib/catalog");
+  const { GUIDE } = await import("../lib/guide");
+  const { PLACES } = await import("../lib/places");
+  for (const city of CITIES) {
+    assert.ok(GUIDE[city.id], `${city.id} has a guide`);
+    assert.ok(PLACES[city.id]?.gallery.length, `${city.id} has photos`);
+  }
+});

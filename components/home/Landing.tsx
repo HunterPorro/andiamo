@@ -9,6 +9,7 @@ import { midpoint, money, nightsWord, quote } from "@/lib/logic";
 import { BudgetOverlap } from "@/components/home/BudgetOverlap";
 import { HeroPostcard } from "@/components/home/HeroPostcard";
 import { HeroReel } from "@/components/home/HeroReel";
+import { PlacesGrid } from "@/components/home/PlacesGrid";
 import { useInView } from "@/components/ui/useInView";
 import { RouteStripMini } from "@/components/explore/RouteStrip";
 
@@ -98,6 +99,7 @@ export function Landing() {
             <nav aria-label="Page">
               <a href="#how">How it works</a>
               <a href="#routes">Routes</a>
+              <a href="#places">Places</a>
               <a className="btn" href="/t/nova27">
                 Open the sample trip
               </a>
@@ -203,6 +205,14 @@ export function Landing() {
         <div className="mapwrap teaser">
           <RoutesMap activeId={routeId} onSelect={setRouteId} />
         </div>
+      </section>
+
+      <section className="land-section" id="places">
+        <h2>Where the routes go</h2>
+        <p className="land-lede">
+          Ten stops between Rome and the Cyclades. Each one has a page with what to see, where to stay, and how to get in and out.
+        </p>
+        <PlacesGrid />
       </section>
 
       <section className="land-section">
