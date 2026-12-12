@@ -3523,3 +3523,84 @@ select:focus-visible {
 .providers .badge.good {
   white-space: nowrap;
 }
+.price.ink {
+  color: var(--ink);
+}
+
+/* Transfer day between two cities, on the day board */
+.transfer {
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  gap: 12px;
+  align-items: start;
+  margin: 4px 0 10px;
+  padding: 12px 14px;
+  border-radius: var(--r-card);
+  border: 1px dashed var(--line-strong);
+  background: var(--paper);
+}
+.transfer.ferry {
+  border-color: var(--sea);
+  background: color-mix(in srgb, var(--sea-wash) 55%, var(--paper));
+}
+.transfer.flight {
+  border-color: var(--coral);
+  background: color-mix(in srgb, var(--coral-wash) 50%, var(--paper));
+}
+.transfer.ferry .leg-mark {
+  color: var(--sea);
+  border-color: var(--sea);
+  background: var(--sea-wash);
+}
+.transfer.flight .leg-mark {
+  color: var(--coral-deep);
+  border-color: var(--coral);
+  background: var(--coral-wash);
+}
+.transfer p {
+  margin: 0;
+}
+.transfer-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2px 12px;
+  padding-top: 4px;
+}
+.transfer-head span {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.transfer-time {
+  margin-top: 2px !important;
+}
+.transfer .fine {
+  margin-top: 4px !important;
+}
+@media (max-width: 640px) {
+  .split.board-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .split.board-head h2 {
+    white-space: nowrap;
+  }
+}
+@media (max-width: 520px) {
+  .split-box .split {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  .split-box .split span:first-child {
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+  .split-box .split span:last-child {
+    font-weight: 650;
+    text-align: left;
+  }
+}

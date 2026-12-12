@@ -1,4 +1,7 @@
-import { cityById, legBetween, type RouteStop } from "@/lib/catalog";
+import { cityById, legBetween } from "@/lib/catalog";
+
+/** A stop as the strip needs it. Custom stops have no catalog id, so they carry a name. */
+export type StripStop = { cityId: string | null; nights: number; name?: string; key?: string };
 
 type Mode = "train" | "ferry" | "flight";
 
@@ -36,13 +39,13 @@ export function ModeGlyph({ mode }: { mode: Mode }) {
 }
 
 /** A thin version for small cards: color is the country, width is the nights. */
-export function RouteStripMini({ stops }: { stops: RouteStop[] }) {
+export function RouteStripMini({ stops }: { stops: StripStop[] }) {
   return (
     <span className="route-mini" aria-hidden>
       {stops.map((stop) => (
         <i
-          key={stop.cityId}
-          className={cityById(stop.cityId)?.country === "Greece" ? "greece" : "italy"}
+          key={stop.key ?? stop.cityId ?? stop.name}
+          className={stop.cityId && cityById(stop.cityId)?.country === "Greece" ? "greece" : "italy"}
           style={{ flexGrow: stop.nights }}
         />
       ))}
@@ -51,27 +54,39 @@ export function RouteStripMini({ stops }: { stops: RouteStop[] }) {
 }
 
 /** One bar for the whole trip: each stop's width is its nights, with how you get between them on the seams. */
-export function RouteStrip({ stops, focusId, onFocus }: { stops: RouteStop[]; focusId?: string; onFocus?: (cityId: string) => void }) {
+export function RouteStrip({
+  stops,
+  focusId,
+  onFocus,
+  label = "Nights in each city, in order",
+}: {
+  stops: StripStop[];
+  focusId?: string;
+  onFocus?: (cityId: string) => void;
+  label?: string;
+}) {
   return (
-    <ol className="route-strip" aria-label="Nights in each city, in order">
+    <ol className="route-strip" aria-label={label}>
       {stops.map((stop, index) => {
-        const city = cityById(stop.cityId);
+        const city = stop.cityId ? cityById(stop.cityId) : undefined;
+        const name = stop.name ?? city?.name ?? stop.cityId ?? "";
         const prev = index > 0 ? stops[index - 1] : null;
-        const leg = prev ? legBetween(prev.cityId, stop.cityId) : null;
+        const leg = prev?.cityId && stop.cityId ? legBetween(prev.cityId, stop.cityId) : null;
         const mode = leg ? legMode(leg.mode) : null;
         const greece = city?.country === "Greece";
-        const label = `${city?.name ?? stop.cityId}, ${stop.nights} ${stop.nights === 1 ? "night" : "nights"}`;
+        const label = `${name}, ${stop.nights} ${stop.nights === 1 ? "night" : "nights"}`;
+        const id = stop.cityId ?? name;
         const body = (
           <>
-            <strong>{city?.name ?? stop.cityId}</strong>
+            <strong>{name}</strong>
             <span>{stop.nights === 1 ? "1 night" : `${stop.nights} nights`}</span>
           </>
         );
         return (
           <li
-            key={stop.cityId}
+            key={stop.key ?? id}
             className={greece ? "greece" : "italy"}
-            data-on={focusId === stop.cityId || undefined}
+            data-on={focusId === id || undefined}
             style={{ flexGrow: stop.nights, ["--i" as string]: index }}
           >
             {mode && (
@@ -81,7 +96,7 @@ export function RouteStrip({ stops, focusId, onFocus }: { stops: RouteStop[]; fo
               </i>
             )}
             {onFocus ? (
-              <button type="button" aria-label={label} aria-pressed={focusId === stop.cityId} onClick={() => onFocus(stop.cityId)}>
+              <button type="button" aria-label={label} aria-pressed={focusId === id} onClick={() => onFocus(id)}>
                 {body}
               </button>
             ) : (

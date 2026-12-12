@@ -348,7 +348,7 @@ export function PlanPanel({
             {winner.name}, {pretty(plan.start)} to {pretty(end)}
           </p>
         </div>
-        <div className="split no-print">
+        <div className="split board-head no-print">
           <h2>Day by day</h2>
           <div className="links">
             <button className="btn primary" type="button" onClick={lockPlan}>

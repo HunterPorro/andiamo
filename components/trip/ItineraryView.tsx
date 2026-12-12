@@ -9,7 +9,6 @@ import {
   midpoint,
   moneyEur,
   moneyRangeEur,
-  nightsWord,
   homeDayNote,
   openJawNote,
   pretty,
@@ -20,6 +19,7 @@ import { destById } from "@/lib/catalog";
 import { routeCodes } from "@/lib/codes";
 import type { Bundle } from "@/lib/types";
 import type { Cost } from "@/lib/logic";
+import { RouteStrip } from "@/components/explore/RouteStrip";
 
 export function ItineraryView({ bundle, stopsQuery }: { bundle: Bundle; stopsQuery?: string }) {
   const plan = buildPlan(bundle.members, bundle.hearts);
@@ -95,14 +95,7 @@ export function ItineraryView({ bundle, stopsQuery }: { bundle: Bundle; stopsQue
 
       <section className="journey" aria-label="Nights in each city">
         <p className="journey-note">{jaw}</p>
-        <ol className="journey-bar">
-          {stops.map((stop, index) => (
-            <li key={stop.key} style={{ flexGrow: stop.nights, ["--i" as string]: index }}>
-              <strong>{stop.name}</strong>
-              <span>{nightsWord(stop.nights)}</span>
-            </li>
-          ))}
-        </ol>
+        <RouteStrip stops={stops} />
       </section>
 
       <article className="card">
@@ -134,7 +127,7 @@ function Split({ cost, people, ceiling }: { cost: Cost; people: number; ceiling:
   return (
     <div className="split-box">
       <h2>Cost split</h2>
-      <p className="price">{moneyEur(mid)}</p>
+      <p className="price ink">{moneyEur(mid)}</p>
       <p className="per">per person</p>
       <p>
         {moneyEur(mid * people)} for {people} {people === 1 ? "person" : "people"}.{fit ? ` ${fit}.` : ""} Range {moneyRangeEur(cost.total)}{" "}

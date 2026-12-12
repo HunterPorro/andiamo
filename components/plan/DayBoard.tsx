@@ -5,6 +5,7 @@ import { buildDayCards, nextSlot, SLOT_LABEL, slotNames, type SlotName } from "@
 import type { PlanItem, Reservation } from "@/lib/types";
 import { RESERVATION_LABEL, reservationsOn, stayClash } from "@/lib/reservations";
 import type { PlanStop } from "@/lib/logic";
+import { ModeGlyph, legMode } from "@/components/explore/RouteStrip";
 
 export function DayBoard({
   stops,
@@ -36,14 +37,22 @@ export function DayBoard({
       {days.map((day) => (
         <div key={day.date}>
           {day.transfer && (
-            <article className="leg-card">
-              <p className="kicker">{day.transfer.mode}</p>
-              <strong>
-                {day.transfer.fromName} to {day.transfer.toName}
-              </strong>
-              <p>{day.transfer.time}</p>
-              <p className="price-line">{day.transfer.cost} per person</p>
-              <p className="fine">{day.transfer.tip}</p>
+            <article className={`transfer ${legMode(day.transfer.mode)}`}>
+              <i className="leg-mark" aria-hidden>
+                <ModeGlyph mode={legMode(day.transfer.mode)} />
+              </i>
+              <div>
+                <p className="transfer-head">
+                  <strong>
+                    {day.transfer.fromName} to {day.transfer.toName}
+                  </strong>
+                  <span>
+                    {day.transfer.mode}, {day.transfer.cost} per person
+                  </span>
+                </p>
+                <p className="transfer-time">{day.transfer.time}</p>
+                <p className="fine">{day.transfer.tip}</p>
+              </div>
             </article>
           )}
           <article
