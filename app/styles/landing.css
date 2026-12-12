@@ -105,7 +105,32 @@
 }
 .land-join input {
   width: 120px;
-  min-height: 38px;
+  min-height: 40px;
+  padding: 0 12px;
+}
+.land-start-row input,
+.land-join input {
+  border: 1px solid var(--line-strong, var(--line));
+  border-radius: var(--r-inner);
+  background: var(--paper);
+  transition: border-color 150ms ease;
+}
+.land-start-row input:hover,
+.land-join input:hover {
+  border-color: var(--ink-faint);
+}
+@media (max-width: 520px) {
+  .land-join {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+  .land-join label {
+    grid-column: 1 / -1;
+  }
+  .land-join input {
+    width: 100%;
+  }
 }
 
 /* Postcard and ticket */
@@ -498,8 +523,13 @@
 .overlap-axis span {
   position: absolute;
   transform: translateX(-50%);
+  white-space: nowrap;
   font-size: 12px;
   color: rgba(245, 246, 242, 0.5);
+}
+/* The last tick sits on the right edge; hang it inward so it isn't cut off. */
+.overlap-axis span:last-child {
+  transform: translateX(-100%);
 }
 @media (prefers-reduced-motion: no-preference) {
   .overlap-bar {

@@ -329,6 +329,10 @@ export function TripStudio({
               setExplore("compare");
               setTab("explore");
             }}
+            onOpenTab={(next) => {
+              setTab(next);
+              window.scrollTo({ top: 0 });
+            }}
             onClaim={claim}
             onSave={onSave}
             saving={saving}
@@ -342,7 +346,7 @@ export function TripStudio({
         )}
         {tab === "explore" && (
           <div className="stack">
-            <div className="chips" aria-label="Explore">
+            <div className="chips views" aria-label="Explore">
               {(
                 [
                   ["compare", "Compare"],

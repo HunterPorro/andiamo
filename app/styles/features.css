@@ -17,6 +17,7 @@
 
 /* The arrivals board borrows from the airport hall: dark panel, bright times. */
 .board {
+  font-variant-numeric: tabular-nums;
   list-style: none;
   margin: 16px 0 0;
   padding: 6px 0;
@@ -24,7 +25,6 @@
   color: var(--plaster);
   border-radius: var(--r-inner);
   overflow: hidden;
-  font-variant-numeric: tabular-nums;
 }
 .board-row {
   display: grid;
@@ -384,7 +384,6 @@
 }
 .balance-value {
   text-align: right;
-  font-variant-numeric: tabular-nums;
   color: var(--ink-soft);
 }
 .owed .balance-value {
@@ -422,7 +421,6 @@
 }
 .payments b {
   justify-self: end;
-  font-variant-numeric: tabular-nums;
 }
 
 @media (prefers-reduced-motion: no-preference) {

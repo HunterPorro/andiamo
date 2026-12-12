@@ -15,7 +15,6 @@ import {
   moneyRange,
   overlapInfo,
   pretty,
-  PRICE_NOTE,
   quote,
   vibeCounts,
 } from "@/lib/logic";
@@ -25,6 +24,7 @@ import { ArrivalsPanel } from "@/components/group/ArrivalsPanel";
 import { PackPanel } from "@/components/group/PackPanel";
 import { PollsPanel } from "@/components/group/PollsPanel";
 import { SurveyPanel } from "@/components/group/SurveyPanel";
+import { UpNext } from "@/components/group/UpNext";
 import { Avatar } from "@/components/ui/Avatar";
 import { CostLead } from "@/components/ui/CostLead";
 import { HeartButton } from "@/components/ui/HeartButton";
@@ -47,6 +47,7 @@ export function GroupPanel({
   onChange,
   onSchedule,
   onSeeFits,
+  onOpenTab,
   onClaim,
   onSave,
   saving = false,
@@ -59,6 +60,7 @@ export function GroupPanel({
   onChange: (bundle: Bundle) => void;
   onSchedule: (title: string, kind: string) => void;
   onSeeFits?: () => void;
+  onOpenTab?: (tab: "book" | "money") => void;
   onClaim?: (id: string) => void;
   onSave?: (input: MemberInput, opts?: { stay?: boolean }) => Promise<boolean>;
   saving?: boolean;
@@ -89,7 +91,7 @@ export function GroupPanel({
         </div>
       ) : (
         <>
-          <div className="chips" aria-label="Group sections">
+          <div className="chips views" aria-label="Group sections">
             {(["overview", "polls", "arrivals", "packing"] as const).map((id) => (
               <button
                 key={id}
@@ -138,6 +140,17 @@ export function GroupPanel({
                   ))}
                 </ul>
               </section>
+
+              <UpNext
+                bundle={bundle}
+                me={me}
+                onOpen={(target) => {
+                  if (target.tab === "group") {
+                    setSection(target.view || "overview");
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  } else onOpenTab?.(target.tab);
+                }}
+              />
 
               <ActivityFeed bundle={bundle} me={me} />
 
@@ -242,7 +255,7 @@ export function GroupPanel({
                 <section className="card">
                   <h2>What each person is looking at</h2>
                   <p className="muted">
-                    Same trip, per person. Mid-range is the researched total. Other beds scale lodging and food only. {PRICE_NOTE}
+                    Same trip, per person. Mid-range is the researched total. Other beds scale lodging and food only.
                   </p>
                   {plan.cost && <CostLead cost={plan.cost} ceiling={budget?.ok ? budget.ceiling : null} />}
                   <div className="tier-table">

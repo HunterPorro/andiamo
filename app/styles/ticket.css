@@ -182,29 +182,62 @@
 }
 
 @media (max-width: 520px) {
+  /* On a phone the stub tears off along the bottom instead of the side. */
   .ticket {
     grid-template-columns: 1fr;
   }
   .ticket::before,
   .ticket::after {
-    display: none;
+    right: auto;
+    top: auto;
+    bottom: 31px;
+    clip-path: none;
+  }
+  .ticket::before {
+    left: -10px;
+    clip-path: inset(0 0 0 50%);
+  }
+  .ticket::after {
+    right: -10px;
+    left: auto;
+    clip-path: inset(0 50% 0 0);
   }
   .ticket-stub {
-    position: absolute;
-    top: 46px;
-    right: 10px;
-    border: 0;
-    padding: 0;
+    display: flex;
+    justify-content: flex-end;
+    border-left: 0;
+    border-top: 2px dashed var(--line);
+    padding: 0 16px;
+    height: 40px;
+    overflow: visible;
   }
   .ticket-stamp {
-    width: 64px;
-    height: 64px;
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    width: auto;
+    height: auto;
+    margin-top: -14px;
+    padding: 6px 12px;
+    border-radius: 10px;
+    border-width: 2px;
+    background: var(--lemon-wash);
+    transform: rotate(-4deg);
   }
   .ticket-stamp b {
-    font-size: 20px;
+    font-size: 22px;
   }
-  .ticket-title {
-    padding-right: 72px;
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes stamp {
+      from {
+        opacity: 0;
+        transform: rotate(-4deg) scale(1.35);
+      }
+      to {
+        opacity: 1;
+        transform: rotate(-4deg) scale(1);
+      }
+    }
   }
 }
 

@@ -48,7 +48,6 @@ body {
 }
 body {
   font-family: var(--font-sans), system-ui, sans-serif;
-  font-variant-numeric: tabular-nums;
   background: var(--plaster);
   color: var(--ink);
   min-height: 100vh;
@@ -56,6 +55,9 @@ body {
   font-size: 16px;
   line-height: 1.45;
 }
+/* No tabular figures here: in this face the feature also widens commas and full stops, so
+   "$2,400" reads as "$2 ,400". Only the arrivals board, which has times and no commas, uses it. */
+
 h1,
 h2,
 h3,
@@ -504,7 +506,6 @@ input[type="range"] {
   color: var(--ink);
   font-weight: 750;
   font-size: 15px;
-  font-variant-numeric: tabular-nums;
 }
 .fit-tag {
   display: flex;
@@ -1853,6 +1854,31 @@ select:focus-visible {
   align-items: center;
   justify-content: space-between;
 }
+.heart-tip .textbtn {
+  white-space: nowrap;
+}
+/* Section switchers stay on one line and scroll sideways on a phone. */
+@media (max-width: 640px) {
+  .chips.views {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: -14px;
+    padding: 2px 14px;
+    scrollbar-width: none;
+  }
+  .chips.views::-webkit-scrollbar {
+    display: none;
+  }
+  .chips.views .chip {
+    flex: none;
+  }
+}
+@media (max-width: 420px) {
+  .chips.views {
+    margin-inline: -12px;
+    padding-inline: 12px;
+  }
+}
 .poi-pin {
   background: transparent !important;
   border: 0 !important;
@@ -2316,4 +2342,70 @@ select:focus-visible {
 .section-label {
   font-size: 17px;
   margin: 0 0 10px;
+}
+
+/* Up next: what's waiting on the person looking, each row a way in. */
+.todo-list {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+}
+.todo-list li + li {
+  border-top: 1px solid var(--line);
+}
+.todo-list button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 16px;
+  width: 100%;
+  padding: 12px 8px;
+  margin: 0 -8px;
+  box-sizing: content-box;
+  border: 0;
+  border-radius: var(--r-inner);
+  background: transparent;
+  text-align: left;
+  transition: background-color 150ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .todo-list button:hover {
+    background: var(--sea-wash);
+  }
+}
+.todo-list button:active {
+  transform: scale(0.99);
+}
+.todo-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.todo-text strong {
+  font-weight: 650;
+}
+.todo-text small {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+.todo-due,
+.todo-who {
+  justify-self: end;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--ink-soft);
+}
+.todo-list li.late .todo-due {
+  color: var(--coral-deep);
+}
+.todo-list li.late strong::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--coral);
+  vertical-align: 2px;
 }

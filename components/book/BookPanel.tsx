@@ -129,7 +129,7 @@ export function BookPanel({
   return (
     <div className="stack">
       <Reservations bundle={bundle} me={me} onChange={onAdded} onClaim={onClaim} />
-      <div className="chips" aria-label="Search">
+      <div className="chips views" aria-label="Search">
         {(["flights", "stays", "tickets"] as Lane[]).map((id) => (
           <button key={id} className={lane === id ? "chip on" : "chip"} type="button" onClick={() => setLane(id)}>
             {id === "flights" ? "Flights" : id === "stays" ? "Stays" : "Tickets and tours"}
