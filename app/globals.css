@@ -3078,3 +3078,178 @@ select:focus-visible {
   margin-top: 4px;
   font-size: 14px;
 }
+
+/* Price ladder on Compare */
+.compare-top {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+@media (min-width: 1100px) {
+  .compare-top {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    align-items: stretch;
+  }
+  .compare-top .mapwrap.short {
+    height: auto;
+    min-height: 280px;
+  }
+}
+.ladder {
+  margin: 0;
+  padding: 16px 18px 14px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  --name-w: 148px;
+}
+.ladder figcaption {
+  font-weight: 700;
+  margin-bottom: 12px;
+  max-width: 60ch;
+}
+.ladder-plot {
+  position: relative;
+  padding: 20px 0 22px;
+  margin-right: 16px;
+}
+.ladder-band {
+  position: absolute;
+  top: 18px;
+  bottom: 18px;
+  left: calc(var(--name-w) + (100% - var(--name-w)) * var(--a));
+  width: calc((100% - var(--name-w)) * (var(--b) - var(--a)));
+  min-width: 2px;
+  background: var(--lemon-wash);
+  border-inline: 1.5px solid var(--lemon);
+}
+.ladder-band span {
+  position: absolute;
+  top: -19px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  font-weight: 750;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.ladder ol {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ladder li button {
+  display: grid;
+  grid-template-columns: var(--name-w) 1fr;
+  align-items: center;
+  width: 100%;
+  padding: 3px 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  border-radius: 4px;
+}
+.ladder-name {
+  font-size: 13px;
+  font-weight: 650;
+  padding-right: 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink-soft);
+}
+.ladder button[aria-pressed="true"] .ladder-name {
+  color: var(--ink);
+  font-weight: 800;
+}
+.ladder-track {
+  position: relative;
+  height: 16px;
+}
+.ladder-range {
+  position: absolute;
+  top: 7px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--olive);
+  opacity: 0.55;
+}
+.ladder-dot {
+  position: absolute;
+  top: 3px;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  background: var(--olive);
+  box-shadow: 0 0 0 2px var(--paper);
+  transition: transform 160ms var(--ease-out);
+}
+.ladder button.over .ladder-range,
+.ladder button.over .ladder-dot {
+  background: var(--coral);
+}
+.ladder button[aria-pressed="true"] .ladder-dot {
+  transform: scale(1.35);
+  box-shadow:
+    0 0 0 2px var(--paper),
+    0 0 0 4px var(--ink);
+}
+.ladder button[aria-pressed="true"] .ladder-range {
+  opacity: 1;
+  height: 3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ladder li button:hover .ladder-name {
+    color: var(--ink);
+  }
+  .ladder li button:hover .ladder-dot {
+    transform: scale(1.25);
+  }
+}
+.ladder-axis {
+  position: absolute;
+  left: var(--name-w);
+  right: 0;
+  bottom: 0;
+  height: 14px;
+}
+.ladder-axis span {
+  position: absolute;
+  left: calc(var(--a) * 100%);
+  transform: translateX(-50%);
+  font-size: 11px;
+  color: var(--ink-faint);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ladder-range {
+    animation: ladder-grow 420ms var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 30ms);
+    transform-origin: left center;
+  }
+}
+@keyframes ladder-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@media (max-width: 520px) {
+  .ladder {
+    --name-w: 104px;
+    padding: 14px 12px 12px;
+  }
+  .ladder-name {
+    font-size: 12px;
+  }
+  .ladder-axis .half {
+    display: none;
+  }
+}
+@media (max-width: 1099px) {
+  .compare-top .ladder {
+    order: -1;
+  }
+}

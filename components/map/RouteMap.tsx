@@ -94,8 +94,16 @@ function FitRoute({ activeId }: { activeId: string }) {
 function FitWorld() {
   const map = useMap();
   useEffect(() => {
-    const pts = Object.values(DEST_GEO).map(([lat, lng]) => L.latLng(lat, lng));
-    map.fitBounds(L.latLngBounds(pts), { padding: [24, 24] });
+    const bounds = L.latLngBounds(Object.values(DEST_GEO).map(([lat, lng]) => L.latLng(lat, lng)));
+    const fit = () => {
+      map.invalidateSize();
+      map.fitBounds(bounds, { padding: [28, 28] });
+    };
+    fit();
+    // The map shares a row with the price ladder, so its size settles after first paint.
+    const observer = new ResizeObserver(fit);
+    observer.observe(map.getContainer());
+    return () => observer.disconnect();
   }, [map]);
   return null;
 }
@@ -206,7 +214,15 @@ export function WorldMap({
   labels: Record<string, string>;
 }) {
   return (
-    <MapContainer center={[20, 10]} zoom={2} scrollWheelZoom={false} style={{ height: "100%", width: "100%" }} minZoom={2}>
+    <MapContainer
+      center={[20, 10]}
+      zoom={2}
+      scrollWheelZoom={false}
+      style={{ height: "100%", width: "100%" }}
+      minZoom={1}
+      zoomSnap={0.25}
+      worldCopyJump
+    >
       <TileLayer attribution={ATTR} url={TILES} />
       <FitWorld />
       {Object.entries(DEST_GEO).map(([id, [lat, lng]]) => {

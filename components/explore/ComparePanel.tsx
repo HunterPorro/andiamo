@@ -23,6 +23,7 @@ import { COST_COLORS } from "@/lib/palette";
 import { WorldMap } from "@/components/map/LazyMaps";
 import { CostLead } from "@/components/ui/CostLead";
 import { HeartButton } from "@/components/ui/HeartButton";
+import { PriceLadder } from "@/components/explore/PriceLadder";
 import { Photo } from "@/components/ui/Photo";
 
 export function ComparePanel({
@@ -102,11 +103,20 @@ export function ComparePanel({
         researched total. The other lodging steps scale lodging and food from that baseline. Flights and getting around stay put. Not
         quotes. Sightseeing tickets, bags, insurance, and nightlife are mostly extra.
       </p>
-      <div className="mapwrap short">
-        <WorldMap
-          selected={selected}
+      <div className="compare-top">
+        <div className="mapwrap short">
+          <WorldMap
+            selected={selected}
+            onSelect={setSelected}
+            labels={Object.fromEntries(rows.map((row) => [row.d.id, `${row.d.name}, ${moneyEur(midpoint(row.cost.total))} per person`]))}
+          />
+        </div>
+        <PriceLadder
+          rows={rows.map((row) => ({ id: row.d.id, name: row.d.name, cost: row.cost }))}
+          floor={budget?.ok ? budget.floor : null}
+          ceiling={budget?.ok ? budget.ceiling : null}
+          selected={current.d.id}
           onSelect={setSelected}
-          labels={Object.fromEntries(rows.map((row) => [row.d.id, `${row.d.name}, ${moneyEur(midpoint(row.cost.total))} per person`]))}
         />
       </div>
       <div className="destgrid rise">
