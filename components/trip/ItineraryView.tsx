@@ -10,11 +10,13 @@ import {
   moneyEur,
   moneyRangeEur,
   nightsWord,
+  openJawNote,
   pretty,
   PRICE_NOTE,
   stopsFromQuery,
 } from "@/lib/logic";
 import { destById } from "@/lib/catalog";
+import { routeCodes } from "@/lib/codes";
 import type { Bundle } from "@/lib/types";
 import type { Cost } from "@/lib/logic";
 
@@ -36,38 +38,84 @@ export function ItineraryView({ bundle, stopsQuery }: { bundle: Bundle; stopsQue
   const people = Math.max(1, bundle.members.length);
   const ceiling = plan.budget?.ok ? plan.budget.ceiling : null;
 
+  const fit = cost && ceiling != null ? fitAgainst(midpoint(cost.total), ceiling) : null;
+  const jaw = openJawNote(stops);
+
   return (
     <main className="shell itinerary">
-      <header className="masthead">
-        <Link className="brand" href={`/t/${bundle.trip.code}`}>
-          Andiamo
-        </Link>
-        <p className="muted">This version is fixed. Changes happen in the trip.</p>
+      <header className="ticket itin-ticket">
+        <div className="ticket-main">
+          <div className="ticket-top">
+            <Link className="brand" href={`/t/${bundle.trip.code}`}>
+              Andiamo
+            </Link>
+            <Link className="btn" href={`/t/${bundle.trip.code}?tab=plan`}>
+              Open the trip
+            </Link>
+          </div>
+          <p className="itin-trip">{bundle.trip.name}</p>
+          <h1 className="ticket-title">{winner?.name || "The plan"}</h1>
+          <ol className="ticket-route" aria-label="Route">
+            {routeCodes(stops).map((code, index) => (
+              <li key={`${code}-${index}`} style={{ ["--i" as string]: index }}>
+                {code}
+              </li>
+            ))}
+          </ol>
+          <dl className="ticket-fields">
+            <div>
+              <dt>Dates</dt>
+              <dd>
+                {pretty(plan.start)} – {pretty(end)}
+              </dd>
+            </div>
+            <div>
+              <dt>Travelers</dt>
+              <dd>{people}</dd>
+            </div>
+            {cost && (
+              <div>
+                <dt>Each, roughly</dt>
+                <dd>
+                  {moneyEur(midpoint(cost.total))}
+                  {fit && <small className="ticket-fit">{fit}</small>}
+                </dd>
+              </div>
+            )}
+          </dl>
+        </div>
+        <div className="ticket-stub">
+          <span className="ticket-stamp">
+            <b>{nights}</b>
+            <span>nights</span>
+          </span>
+        </div>
       </header>
-      <article className="card">
-        <p className="kicker">{bundle.trip.name}</p>
-        <h1>{winner?.name || "The plan"}</h1>
-        <p>
-          {pretty(plan.start)} to {pretty(end)}, {nightsWord(nights)}, {people} {people === 1 ? "person" : "people"}
-        </p>
-        <p>Fly into Rome, home from Athens.</p>
-        {cost && <Split cost={cost} people={people} ceiling={ceiling} />}
-        <ol className="itin-stops">
-          {stops.map((stop) => (
-            <li key={stop.key}>
+
+      <section className="journey" aria-label="Nights in each city">
+        <p className="journey-note">{jaw}</p>
+        <ol className="journey-bar">
+          {stops.map((stop, index) => (
+            <li key={stop.key} style={{ flexGrow: stop.nights, ["--i" as string]: index }}>
               <strong>{stop.name}</strong>
               <span>{nightsWord(stop.nights)}</span>
             </li>
           ))}
         </ol>
+      </section>
+
+      <article className="card">
+        {cost && <Split cost={cost} people={people} ceiling={ceiling} />}
         <DayBoard
           stops={stops}
           start={plan.start}
-          homeNote="Fly into Rome, home from Athens. Search New York and Philadelphia."
+          homeNote={`${jaw} Search New York and Philadelphia.`}
           items={bundle.planItems}
           reservations={bundle.reservations}
         />
-        <p className="muted">Share this page in the group chat. The cities and nights on this link stay put.</p>
+        <p className="muted">
+          This page is a fixed copy for the group chat. The cities and nights on this link stay put; changes happen in the trip.
+        </p>
       </article>
     </main>
   );

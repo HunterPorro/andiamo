@@ -6,6 +6,7 @@ import { PACK_DEFAULTS, isPacked, packedCount } from "../lib/packing";
 import { demoData } from "../lib/demo";
 import { majority, nudgeLine, resultOpen, tally } from "../lib/polls";
 import { budgetLine, rankRecs } from "../lib/recs";
+import { openJawNote } from "../lib/logic";
 import type { Member } from "../lib/types";
 
 const stops = [
@@ -79,4 +80,23 @@ test("packing list covers the passport rule and ETIAS", () => {
   assert.equal(PACK_DEFAULTS.filter((item) => item.scope === "shared").length > 0, true);
   assert.equal(isPacked([{ id: "1", tripId: "t", itemId: "passport", memberId: "maya" }], "passport", "personal", "maya"), true);
   assert.equal(packedCount([{ id: "1", tripId: "t", itemId: "passport", memberId: "maya" }], "passport", ["maya", "sam"]), 1);
+});
+
+test("openJawNote follows the route and sends island endings home through Athens", () => {
+  assert.equal(openJawNote([]), "Fly in and home from the same airport.");
+  assert.equal(
+    openJawNote([
+      { name: "Rome", cityId: "rome" },
+      { name: "Athens", cityId: "athens" },
+    ]),
+    "Fly into Rome, home from Athens.",
+  );
+  assert.equal(
+    openJawNote([
+      { name: "Rome", cityId: "rome" },
+      { name: "Naxos", cityId: "naxos" },
+    ]),
+    "Fly into Rome, ferry back from Naxos and home from Athens.",
+  );
+  assert.equal(openJawNote([{ name: "Lisbon", cityId: null }]), "Fly into Lisbon and home from there.");
 });

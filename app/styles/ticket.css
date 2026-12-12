@@ -213,3 +213,100 @@
     display: none;
   }
 }
+
+/* The read-only itinerary reuses the ticket, with the stub counting nights instead of days. */
+.itin-ticket .brand {
+  text-decoration: none;
+}
+.itin-trip {
+  margin: 12px 0 0;
+  font-weight: 650;
+  color: var(--ink-soft);
+}
+.itin-ticket .ticket-title {
+  margin-top: 2px;
+}
+
+/* Each city as a slice of the trip, as wide as the nights spent there. */
+.journey {
+  margin: 0 0 18px;
+}
+.journey-note {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+.journey-bar {
+  display: flex;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.journey-bar li {
+  flex-basis: 0;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  background: var(--sea-wash);
+  border-top: 3px solid var(--sea);
+  font-size: 14px;
+}
+.journey-bar li:first-child {
+  border-radius: var(--r-inner) 0 0 var(--r-inner);
+}
+.journey-bar li:last-child {
+  border-radius: 0 var(--r-inner) var(--r-inner) 0;
+}
+.journey-bar li:nth-child(even) {
+  background: var(--lemon-wash);
+  border-top-color: var(--lemon);
+}
+.journey-bar strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.journey-bar span {
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .journey-bar li {
+    animation: code-in 420ms var(--ease-out) backwards;
+    animation-delay: calc(240ms + var(--i) * 60ms);
+  }
+}
+@media (max-width: 640px) {
+  .journey-bar {
+    flex-direction: column;
+  }
+  .journey-bar li,
+  .journey-bar li:first-child,
+  .journey-bar li:last-child {
+    border-radius: 0;
+    border-top: 0;
+    border-left: 3px solid var(--sea);
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+  }
+  .journey-bar li:nth-child(even) {
+    border-left-color: var(--lemon);
+  }
+  .journey-bar li:first-child {
+    border-radius: var(--r-inner) var(--r-inner) 0 0;
+  }
+  .journey-bar li:last-child {
+    border-radius: 0 0 var(--r-inner) var(--r-inner);
+  }
+}
+@media print {
+  .itin-ticket {
+    display: grid;
+    box-shadow: none;
+  }
+  .itin-ticket .btn {
+    display: none;
+  }
+}

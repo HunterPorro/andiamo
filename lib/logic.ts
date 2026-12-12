@@ -525,6 +525,22 @@ export function stopsFromQuery(raw: string | undefined, fallback: PlanStop[]): P
   return stops.length ? stops : fallback;
 }
 
+/**
+ * The open-jaw sentence for a route: in at the first city, home from the last. A Greek island
+ * at the end goes home through Athens, since the ferry back is simpler and cheaper than flying
+ * out of the island. Follows the route once someone reorders it.
+ */
+export function openJawNote(stops: Pick<PlanStop, "name" | "cityId">[]) {
+  if (!stops.length) return "Fly in and home from the same airport.";
+  const first = stops[0].name;
+  const lastStop = stops[stops.length - 1];
+  const lastCity = lastStop.cityId ? cityById(lastStop.cityId) : null;
+  const island = lastCity?.country === "Greece" && lastCity.id !== "athens";
+  const last = island ? "Athens" : lastStop.name;
+  if (first === last) return `Fly into ${first} and home from there.`;
+  return island ? `Fly into ${first}, ferry back from ${lastStop.name} and home from Athens.` : `Fly into ${first}, home from ${last}.`;
+}
+
 export function daysFromStops(stops: PlanStop[], start: string, hearts: Heart[], members: Member[], homeNote: string): ItineraryDay[] {
   const days: ItineraryDay[] = [];
   let date = start;

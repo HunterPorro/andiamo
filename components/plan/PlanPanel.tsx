@@ -22,6 +22,7 @@ import {
   moneyEur,
   moneyRangeEur,
   nightsWord,
+  openJawNote,
   pretty,
   PRICE_NOTE,
   stayHref,
@@ -108,7 +109,7 @@ export function PlanPanel({
   );
   const cost = plan.cost ? adjustCost(plan.cost, nights / baseNights, Math.max(1, stops.length) / Math.max(1, baseStops.length)) : null;
   const end = addDays(plan.start, nights);
-  const home = "Fly into Rome, home from Athens. Search New York and Philadelphia. New York has been the cheaper sample.";
+  const home = `${openJawNote(stops)} Search New York and Philadelphia. New York has been the cheaper sample.`;
   const days = daysFromStops(stops, plan.start, bundle.hearts, bundle.members, `${home} Search JFK, EWR, and PHL.`);
 
   function move(index: number, dir: -1 | 1) {
