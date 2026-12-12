@@ -6,8 +6,7 @@ import { DEFAULT_POLICY, expenseLabel, expenseUsd, firstName, kindLabel, poolDue
 import { errorMessage, tripApi } from "@/lib/api";
 import type { Bundle, Currency, Member, PoolKind } from "@/lib/types";
 import { WhoPicker } from "./WhoPicker";
-
-const COLORS = ["#003580", "#006ce4", "#0f766e", "#e8590c", "#7c3aed", "#b45309"];
+import { avatarColor } from "@/lib/palette";
 
 const KINDS: { id: PoolKind; label: string }[] = [
   { id: "flight", label: "Flights" },
@@ -290,12 +289,11 @@ export function WalletPanel({
             <ul className="ledger">
               {pool.shares.map((share) => {
                 const person = members.find((member) => member.id === share.memberId);
-                const index = members.findIndex((member) => member.id === share.memberId);
                 const mine = Boolean(me && me.id === share.memberId);
                 const key = `${pool.id}-${share.memberId}`;
                 return (
                   <li key={share.memberId}>
-                    <span className="avatar" style={{ background: COLORS[index % COLORS.length] }}>
+                    <span className="avatar" style={{ background: avatarColor(person?.name || "") }}>
                       {(person?.name || "?").slice(0, 1)}
                     </span>
                     <span>

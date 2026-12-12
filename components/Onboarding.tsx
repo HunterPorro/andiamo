@@ -4,6 +4,9 @@ import { useState } from "react";
 import { TIER_LABEL, VIBE_LABEL, WINDOW_END, WINDOW_START } from "@/lib/catalog";
 import { eachDate, money, pretty } from "@/lib/logic";
 import type { Lodging, MemberInput, Vibe } from "@/lib/types";
+import { palette } from "@/lib/palette";
+
+const CONFETTI = [palette.sea, palette.coral, palette.lemon, palette.olive];
 
 const VIBES = Object.keys(VIBE_LABEL) as Vibe[];
 const TIERS: Lodging[] = ["hostel", "budget", "mid", "boutique", "luxury"];
@@ -287,7 +290,7 @@ export function Onboarding({
                     style={{
                       left: `${(i * 53) % 100}%`,
                       animationDelay: `${(i % 6) * 0.08}s`,
-                      background: ["#006ce4", "#e8590c", "#0ca678", "#003580"][i % 4],
+                      background: CONFETTI[i % CONFETTI.length],
                     }}
                   />
                 ))}

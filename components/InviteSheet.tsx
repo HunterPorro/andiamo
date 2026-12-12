@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState } from "react";
 import QRCode from "qrcode";
+import { palette } from "@/lib/palette";
 
 export function InviteSheet({ url, tripName, onClose }: { url: string; tripName: string; onClose: () => void }) {
   const titleId = useId();
@@ -13,7 +14,7 @@ export function InviteSheet({ url, tripName, onClose }: { url: string; tripName:
 
   useEffect(() => {
     let live = true;
-    QRCode.toDataURL(url, { margin: 1, width: 320, color: { dark: "#003580", light: "#ffffff" } }).then((data) => {
+    QRCode.toDataURL(url, { margin: 1, width: 320, color: { dark: palette.ink, light: palette.white } }).then((data) => {
       if (live) setQr(data);
     });
     return () => {

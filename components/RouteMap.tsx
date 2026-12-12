@@ -5,16 +5,10 @@ import { MapContainer, Marker, Polyline, TileLayer, Tooltip, useMap } from "reac
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { ROUTES, cityById, legBetween } from "@/lib/catalog";
+import { palette, routeColor } from "@/lib/palette";
 
 const TILES = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}";
 const ATTR = '&copy; <a href="https://www.esri.com/">Esri</a>, HERE, Garmin, USGS, OpenStreetMap contributors';
-
-export const ROUTE_COLORS: Record<string, string> = {
-  "week-value": "#006ce4",
-  "week-classic": "#e8590c",
-  "two-openjaw": "#0ca678",
-  "two-classic": "#9c36b5",
-};
 
 const DEST_GEO: Record<string, [number, number]> = {
   "puerto-rico": [18.47, -66.11],
@@ -113,7 +107,7 @@ export function RoutesMap({ activeId, onSelect }: { activeId: string; onSelect: 
       <TileLayer attribution={ATTR} url={TILES} />
       <FitRoute activeId={activeId} />
       {ordered.map((route) => {
-        const color = ROUTE_COLORS[route.id] || "#006ce4";
+        const color = routeColor(route.id);
         const active = route.id === activeId;
         const positions = route.stops.map((s) => {
           const city = cityById(s.cityId)!;
@@ -124,7 +118,7 @@ export function RoutesMap({ activeId, onSelect }: { activeId: string; onSelect: 
             key={active ? `${route.id}-draw` : route.id}
             positions={positions}
             pathOptions={{
-              color: active ? color : "#9aa8b8",
+              color: active ? color : palette.stone,
               weight: active ? 6 : 2,
               opacity: active ? 1 : 0.55,
               className: active ? "route-draw" : "",
@@ -135,7 +129,7 @@ export function RoutesMap({ activeId, onSelect }: { activeId: string; onSelect: 
       })}
       {(ROUTES.find((r) => r.id === activeId)?.stops || []).map((stop, index) => {
         const city = cityById(stop.cityId)!;
-        const color = ROUTE_COLORS[activeId] || "#006ce4";
+        const color = routeColor(activeId);
         return (
           <Marker key={`${activeId}-${stop.cityId}`} position={[city.lat, city.lng]} icon={pin(index + 1, color)} zIndexOffset={500}>
             <Tooltip>{city.name}</Tooltip>
@@ -148,7 +142,7 @@ export function RoutesMap({ activeId, onSelect }: { activeId: string; onSelect: 
         const city = cityById(stop.cityId)!;
         const from = cityById(prev.cityId)!;
         const leg = legBetween(prev.cityId, stop.cityId);
-        const color = ROUTE_COLORS[activeId] || "#006ce4";
+        const color = routeColor(activeId);
         if (!leg) return null;
         return (
           <Marker
@@ -186,7 +180,7 @@ export function CityMap({
     <MapContainer center={[lat, lng]} zoom={13} scrollWheelZoom={false} style={{ height: "100%", width: "100%" }}>
       <TileLayer attribution={ATTR} url={TILES} />
       <FocusPoi activeId={activeId} pois={pois} />
-      <Marker position={[lat, lng]} icon={pin("●", "#003580")}>
+      <Marker position={[lat, lng]} icon={pin("●", palette.seaDeep)}>
         <Tooltip permanent>{name}</Tooltip>
       </Marker>
       {pois.map((p) => (
@@ -221,7 +215,7 @@ export function WorldMap({
           <Marker
             key={id}
             position={[lat, lng]}
-            icon={pin(on ? "●" : "", on ? "#006ce4" : "#5c6b7a")}
+            icon={pin(on ? "●" : "", on ? palette.sea : palette.inkSoft)}
             zIndexOffset={on ? 600 : 100}
             eventHandlers={{ click: () => onSelect(id) }}
           >

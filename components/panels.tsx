@@ -56,6 +56,7 @@ import {
 } from "@/lib/logic";
 import type { Bundle, DepositItem, HeartType, Lodging, Member, MemberInput, Stopover, Vibe } from "@/lib/types";
 import { tripApi } from "@/lib/api";
+import { COST_COLORS, avatarColor, routeColor } from "@/lib/palette";
 
 const RoutesMap = dynamic(() => import("./RouteMap").then((m) => m.RoutesMap), {
   ssr: false,
@@ -75,12 +76,6 @@ const WorldMap = dynamic(() => import("./RouteMap").then((m) => m.WorldMap), {
 });
 
 const TIERS: Lodging[] = ["hostel", "budget", "mid", "boutique", "luxury"];
-const ROUTE_COLORS: Record<string, string> = {
-  "week-value": "#006ce4",
-  "week-classic": "#e8590c",
-  "two-openjaw": "#0ca678",
-  "two-classic": "#9c36b5",
-};
 const VIBES = Object.keys(VIBE_LABEL) as Vibe[];
 
 function Photo({ src, label, alt }: { src: string; label?: string; alt: string }) {
@@ -93,10 +88,8 @@ function Photo({ src, label, alt }: { src: string; label?: string; alt: string }
 }
 
 function Avatar({ name }: { name: string }) {
-  const colors = ["#006ce4", "#e8590c", "#0ca678", "#9c36b5", "#003580"];
-  const i = name.split("").reduce((sum, c) => sum + c.charCodeAt(0), 0) % colors.length;
   return (
-    <span className="avatar" style={{ background: colors[i] }} title={name}>
+    <span className="avatar" style={{ background: avatarColor(name) }} title={name}>
       {name.slice(0, 1)}
     </span>
   );
@@ -742,10 +735,10 @@ export function ComparePanel({
   const mine = !!me && bundle.hearts.some((h) => h.memberId === me.id && h.targetType === "itinerary" && h.targetId === current.d.id);
 
   const parts = [
-    ["Flights", current.cost.flights, "#1c1915"],
-    ["Lodging", current.cost.lodging, "#c24b24"],
-    ["Food", current.cost.food, "#e0a34a"],
-    ["Getting around", current.cost.transport, "#0f6e78"],
+    ["Flights", current.cost.flights, COST_COLORS.flights],
+    ["Lodging", current.cost.lodging, COST_COLORS.lodging],
+    ["Food", current.cost.food, COST_COLORS.food],
+    ["Getting around", current.cost.transport, COST_COLORS.transport],
   ] as const;
   const extra = current.cost.stopover;
   const mids = parts.map((p) => (p[1].lo + p[1].hi) / 2);
@@ -825,23 +818,23 @@ export function ComparePanel({
             {parts.map((p, i) => (
               <i key={p[0]} style={{ width: `${(mids[i] / sum) * 100}%`, background: p[2] }} />
             ))}
-            {extra && <i style={{ width: `${(extraMid / sum) * 100}%`, background: "#3e6848" }} />}
+            {extra && <i style={{ width: `${(extraMid / sum) * 100}%`, background: COST_COLORS.extra }} />}
           </div>
           <div className="legend">
             <span>
-              <b style={{ background: "#1b1612" }} />
+              <b style={{ background: COST_COLORS.flights }} />
               Flights
             </span>
             <span>
-              <b style={{ background: "#9c3b24" }} />
+              <b style={{ background: COST_COLORS.lodging }} />
               Lodging
             </span>
             <span>
-              <b style={{ background: "#c4843a" }} />
+              <b style={{ background: COST_COLORS.food }} />
               Food
             </span>
             <span>
-              <b style={{ background: "#163e48" }} />
+              <b style={{ background: COST_COLORS.transport }} />
               Getting around
             </span>
           </div>
@@ -959,7 +952,7 @@ export function RoutePanel({ bundle, me, onHeart }: { bundle: Bundle; me: Member
       <div className="mapkey">
         {ROUTES.map((r) => (
           <button key={r.id} type="button" className={r.id === routeId ? "on" : ""} onClick={() => setRouteId(r.id)}>
-            <i style={{ background: ROUTE_COLORS[r.id] }} />
+            <i style={{ background: routeColor(r.id) }} />
             {r.weeks === 1 ? "1 week" : "2 weeks"} · {r.name.split(":")[0]}
           </button>
         ))}
@@ -1082,11 +1075,11 @@ function RouteCost({ weeks, lodging, ceiling }: { weeks: 1 | 2; lodging: Lodging
   const cost = quote("italy-greece", weeks, lodging, "none");
   const tickets = weeks === 1 ? { lo: 70, hi: 180 } : { lo: 120, hi: 280 };
   const parts: [string, { lo: number; hi: number }, string][] = [
-    ["Flights", cost.flights, "#1b1612"],
-    ["Lodging", cost.lodging, "#9c3b24"],
-    ["Food", cost.food, "#c4843a"],
-    ["Getting around", cost.transport, "#163e48"],
-    ["Tickets", tickets, "#0ca678"],
+    ["Flights", cost.flights, COST_COLORS.flights],
+    ["Lodging", cost.lodging, COST_COLORS.lodging],
+    ["Food", cost.food, COST_COLORS.food],
+    ["Getting around", cost.transport, COST_COLORS.transport],
+    ["Tickets", tickets, COST_COLORS.tickets],
   ];
   const mids = parts.map((p) => (p[1].lo + p[1].hi) / 2);
   const sum = mids.reduce((a, b) => a + b, 0) || 1;
