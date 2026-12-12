@@ -34,8 +34,7 @@ export function PlaceGuide({ cityId }: { cityId: string }) {
   if (!city) return null;
   const weather = juneWeather(cityId);
   const country = city.country === "Greece" ? "greece" : "italy";
-  const index = CITIES.findIndex((c) => c.id === cityId);
-  const next = CITIES[(index + 1) % CITIES.length];
+  const others = CITIES.filter((c) => c.id !== cityId);
   const hero = place?.gallery[0];
 
   return (
@@ -163,6 +162,24 @@ export function PlaceGuide({ cityId }: { cityId: string }) {
         </>
       ) : null}
 
+      <section className="pg-section pg-more" aria-label="Other stops">
+        <h2>Other stops on the routes</h2>
+        <div className="pg-more-row">
+          {others.map((c) => {
+            const shot = PLACES[c.id]?.gallery[0];
+            return (
+              <a key={c.id} href={`/places/${c.id}`} className={`place-tile ${c.country === "Greece" ? "greece" : "italy"}`}>
+                <Image src={shot?.src || c.image} alt={shot?.alt || ""} fill sizes="(max-width: 760px) 50vw, 20vw" />
+                <span className="place-tile-copy">
+                  <strong>{c.name}</strong>
+                  <span>{c.country}</span>
+                </span>
+              </a>
+            );
+          })}
+        </div>
+      </section>
+
       <section className="pg-section pg-cta">
         <h2>Plan it with your group</h2>
         <p>Start a trip, send the link, and everyone answers the same short survey. The route and the budget come from their answers.</p>
@@ -170,11 +187,16 @@ export function PlaceGuide({ cityId }: { cityId: string }) {
           <a className="btn primary" href="/#start">
             Start a trip
           </a>
-          <a className="btn" href={`/places/${next.id}`}>
-            Next: {next.name}
-          </a>
         </div>
       </section>
+
+      <footer className="land-foot">
+        <div>
+          <strong>Andiamo</strong>
+          <p>Group trips to Italy and Greece, planned from everyone’s answers.</p>
+        </div>
+        <p className="fine">Prices and times are estimates researched in December 2026 and will move. Check them before you book.</p>
+      </footer>
     </main>
   );
 }
