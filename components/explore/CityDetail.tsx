@@ -9,6 +9,7 @@ import { pretty } from "@/lib/logic";
 import { outPath } from "@/lib/links";
 import { gemsNear } from "@/lib/recs";
 import type { Heart, Member } from "@/lib/types";
+import { useDialog } from "@/components/ui/useDialog";
 
 const CityMap = dynamic(() => import("@/components/map/RouteMap").then((m) => m.CityMap), {
   ssr: false,
@@ -336,19 +337,19 @@ function SpotCard({
 }
 
 function Lightbox({ shots, index, onClose, onIndex }: { shots: Shot[]; index: number; onClose: () => void; onIndex: (n: number) => void }) {
+  const dialog = useDialog<HTMLDivElement>(onClose);
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose();
       if (e.key === "ArrowRight") onIndex((index + 1) % shots.length);
       if (e.key === "ArrowLeft") onIndex((index - 1 + shots.length) % shots.length);
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [index, onClose, onIndex, shots.length]);
+  }, [index, onIndex, shots.length]);
 
   const shot = shots[index];
   return (
-    <div className="lightbox" role="dialog" aria-modal="true" aria-label={shot.alt} onClick={onClose}>
+    <div className="lightbox" role="dialog" aria-modal="true" aria-label={shot.alt} onClick={onClose} ref={dialog} tabIndex={-1}>
       <button type="button" className="btn lightbox-x" onClick={onClose}>
         Close
       </button>
@@ -360,7 +361,7 @@ function Lightbox({ shots, index, onClose, onIndex }: { shots: Shot[]; index: nu
           onIndex((index - 1 + shots.length) % shots.length);
         }}
       >
-        Prev
+        Previous
       </button>
       <img src={shot.src} alt={shot.alt} onClick={(e) => e.stopPropagation()} />
       <button

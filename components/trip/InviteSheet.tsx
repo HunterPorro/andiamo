@@ -1,14 +1,26 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
+import { useDialog } from "@/components/ui/useDialog";
 import QRCode from "qrcode";
 import { palette } from "@/lib/palette";
 
-export function InviteSheet({ url, tripName, onClose }: { url: string; tripName: string; onClose: () => void }) {
+export function InviteSheet({
+  url,
+  tripName,
+  dates,
+  onClose,
+}: {
+  url: string;
+  tripName: string;
+  dates: string | null;
+  onClose: () => void;
+}) {
   const titleId = useId();
+  const dialog = useDialog<HTMLDivElement>(onClose);
   const [qr, setQr] = useState("");
   const [copied, setCopied] = useState(false);
-  const text = `Join ${tripName} on Andiamo. Early June 2027, one shared plan: ${url}`;
+  const text = `Join ${tripName} on Andiamo${dates ? `, ${dates}` : ""}. Tell us your budget and dates, then heart what you want to do: ${url}`;
   const whatsapp = `https://wa.me/?text=${encodeURIComponent(text)}`;
   const imessage = `sms:?&body=${encodeURIComponent(text)}`;
 
@@ -22,22 +34,28 @@ export function InviteSheet({ url, tripName, onClose }: { url: string; tripName:
     };
   }, [url]);
 
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose();
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
-
   async function copy() {
-    await navigator.clipboard.writeText(url);
-    setCopied(true);
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard access can be refused (insecure origin, permissions). Select the field instead.
+      document.querySelector<HTMLInputElement>(".sheet input[readonly]")?.select();
+    }
   }
 
   return (
     <div className="sheet-scrim invite" role="presentation" onClick={onClose}>
-      <div className="sheet" role="dialog" aria-modal="true" aria-labelledby={titleId} onClick={(e) => e.stopPropagation()}>
+      <div
+        className="sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        ref={dialog}
+        tabIndex={-1}
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="sheet-handle" aria-hidden />
         <div className="sheet-head">
           <h2 id={titleId}>Invite the group</h2>
@@ -51,7 +69,7 @@ export function InviteSheet({ url, tripName, onClose }: { url: string; tripName:
           <input readOnly value={url} aria-label="Invite link" onFocus={(e) => e.currentTarget.select()} />
         </label>
         <div className="sheet-actions">
-          <button className="btn primary" type="button" onClick={copy}>
+          <button className="btn primary" type="button" onClick={copy} data-autofocus>
             {copied ? "Copied" : "Copy link"}
           </button>
           <a className="btn" href={whatsapp} target="_blank" rel="noreferrer">

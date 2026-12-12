@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useDialog } from "@/components/ui/useDialog";
 import { TIER_LABEL, VIBE_LABEL, WINDOW_END, WINDOW_START } from "@/lib/catalog";
 import { eachDate, money, pretty } from "@/lib/logic";
 import type { Lodging, MemberInput, Vibe } from "@/lib/types";
@@ -58,16 +59,19 @@ const BED: Record<Lodging, string> = {
 const STEPS = 8;
 
 export function Onboarding({
+  tripName,
   onDone,
   onLater,
   saving,
   error,
 }: {
+  tripName: string;
   onDone: (input: MemberInput) => void;
   onLater: () => void;
   saving: boolean;
   error?: string | null;
 }) {
+  const dialog = useDialog<HTMLDivElement>(onLater);
   const [step, setStep] = useState(0);
   const [dir, setDir] = useState<1 | -1>(1);
   const [form, setForm] = useState<MemberInput>({
@@ -116,7 +120,7 @@ export function Onboarding({
 
   return (
     <div className="sheet-scrim onboard-scrim">
-      <div className="onboard" role="dialog" aria-modal="true" aria-label="Trip survey">
+      <div className="onboard" role="dialog" aria-modal="true" aria-label={`Survey for ${tripName}`} ref={dialog} tabIndex={-1}>
         <header className="onboard-top">
           <div className="progress" aria-hidden>
             <i style={{ width: `${((step + 1) / STEPS) * 100}%` }} />
@@ -129,7 +133,7 @@ export function Onboarding({
         <div className={`onboard-stage ${dir > 0 ? "forward" : "back"}`} key={step}>
           {step === 0 && (
             <div className="q">
-              <p className="eyebrow">Villanova ’27, early June</p>
+              <p className="eyebrow">{tripName}</p>
               <h1>What should the group call you?</h1>
               <p className="sub">Your name shows on hearts, the date grid, and the plan. First name is enough.</p>
               <input

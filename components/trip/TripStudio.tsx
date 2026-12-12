@@ -409,7 +409,12 @@ export function TripStudio({
         )}
       </div>
       {inviteOpen && (
-        <InviteSheet url={`${window.location.origin}/t/${code}`} tripName={bundle.trip.name} onClose={() => setInviteOpen(false)} />
+        <InviteSheet
+          url={`${window.location.origin}/t/${code}`}
+          tripName={bundle.trip.name}
+          dates={overlap.best.length ? dateLabel : null}
+          onClose={() => setInviteOpen(false)}
+        />
       )}
 
       <nav className="dock" aria-label="Sections">
@@ -432,6 +437,7 @@ export function TripStudio({
 
       {ready && showOnboard && (
         <Onboarding
+          tripName={bundle.trip.name}
           saving={saving}
           error={error}
           onLater={() => {
