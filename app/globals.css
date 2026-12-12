@@ -2159,27 +2159,170 @@ select:focus-visible {
   flex-direction: column;
   gap: 10px;
 }
-.fares li {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+.fares li.fare {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto auto;
+  grid-template-areas: "mark main price actions";
+  gap: 6px 16px;
   align-items: center;
   border: 1px solid var(--line);
   border-radius: var(--r-card);
-  padding: 12px;
+  padding: 14px 16px;
+  background: var(--paper);
 }
-.fares li > div {
-  flex: 1;
-  min-width: 180px;
+.fares li.fare.cheapest {
+  border-color: var(--olive);
+  box-shadow: inset 3px 0 0 var(--olive);
+}
+.fare-mark {
+  grid-area: mark;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--wash);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.fare-main {
+  grid-area: main;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
   gap: 4px;
+  min-width: 0;
 }
-.fares em {
-  color: var(--ink-soft);
-  font-style: normal;
+.fare-main > strong {
+  font-size: 15px;
+}
+.fare-route {
+  display: grid;
+  grid-template-columns: 34px minmax(90px, 260px) auto;
+  justify-content: start;
+  align-items: center;
+  gap: 10px;
   font-size: 13px;
+}
+.fare-route b {
+  font-weight: 750;
+}
+.fare-line {
+  position: relative;
+  height: 30px;
+}
+.fare-line::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  border-top: 1.5px solid var(--line-strong);
+}
+.fare-line::after {
+  content: "";
+  position: absolute;
+  right: -2px;
+  top: calc(50% - 3.5px);
+  border: 4px solid transparent;
+  border-left: 6px solid var(--line-strong);
+  border-right: 0;
+}
+.fare-line i {
+  position: absolute;
+  top: calc(50% - 4px);
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 1.5px solid var(--coral);
+}
+.fare-time,
+.fare-stops {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--ink-soft);
+}
+.fare-time {
+  top: 0;
+}
+.fare-stops {
+  bottom: 0;
+}
+.fare-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.fare-tags:empty {
+  display: none;
+}
+.badge.quiet {
+  background: var(--wash);
+  color: var(--ink-soft);
+}
+.badge.good {
+  background: var(--olive-wash);
+  color: var(--olive);
+}
+.fare-tags .badge {
+  white-space: nowrap;
+}
+.fare-price {
+  grid-area: price;
+  margin: 0;
+  text-align: right;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.fare-price small {
+  display: block;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--ink-soft);
+}
+.fare-actions {
+  grid-area: actions;
+  display: flex;
+  gap: 8px;
+}
+@media (max-width: 760px) {
+  .fares li.fare {
+    grid-template-columns: 34px minmax(0, 1fr) auto;
+    column-gap: 12px;
+    grid-template-areas:
+      "mark main price"
+      "actions actions actions";
+    padding: 12px;
+  }
+  .fare-actions {
+    padding-top: 6px;
+  }
+  .fare-actions .btn {
+    flex: 1;
+    white-space: nowrap;
+  }
+  .fare-mark {
+    align-self: start;
+    width: 34px;
+    height: 34px;
+    font-size: 11.5px;
+  }
+  .fare-route {
+    grid-template-columns: 34px minmax(70px, 1fr) auto;
+  }
+  .fare-price {
+    font-size: 19px;
+    align-self: start;
+  }
 }
 .stay-cards,
 .rec-grid,

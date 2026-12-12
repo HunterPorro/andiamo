@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { CITIES } from "@/lib/catalog";
-import { durationLabel, type Fare } from "@/lib/fares";
+import { airlineMark, durationLabel, stopsLabel, type Fare } from "@/lib/fares";
 import { money, overlapInfo, pretty } from "@/lib/logic";
 import { outPath } from "@/lib/links";
 import type { Bundle, Member, PoolKind } from "@/lib/types";
@@ -115,6 +115,7 @@ export function BookPanel({
     else copy.sort((a, b) => a.price - b.price);
     return copy;
   }, [fares, sort, stops]);
+  const cheapestId = shown.length > 1 ? shown.reduce((a, b) => (b.price < a.price ? b : a)).id : null;
 
   async function addPool(title: string, kind: PoolKind, total: number, link?: string) {
     setNote(null);
@@ -235,40 +236,61 @@ export function BookPanel({
           )}
           <ul className="fares">
             {shown.map((fare) => (
-              <li key={fare.id}>
-                <div>
+              <li key={fare.id} className={fare.id === cheapestId ? "fare cheapest" : "fare"}>
+                <span className="fare-mark" aria-hidden>
+                  {airlineMark(fare.airline)}
+                </span>
+                <div className="fare-main">
                   <strong>{fare.airline}</strong>
-                  <em>
-                    {fare.from} → {fare.to}
-                    {fare.returnFrom !== fare.to ? `, home from ${fare.returnFrom}` : ""}.{" "}
-                    {fare.stops === 0 ? "Nonstop" : fare.stops === 1 ? "1 stop" : `${fare.stops} stops`}, {durationLabel(fare.minutes)}
-                  </em>
-                  {!sample && fare.sample && <span className="badge">Sample fare</span>}
-                  {from === "PHL" && (fare.from === "JFK" || fare.from === "EWR") && (
-                    <span className="badge">Leaves from {fare.from === "JFK" ? "New York" : "Newark"}</span>
-                  )}
+                  <span
+                    className="fare-route"
+                    aria-label={`${fare.from} to ${fare.to}, ${stopsLabel(fare.stops)}, ${durationLabel(fare.minutes)}`}
+                  >
+                    <b>{fare.from}</b>
+                    <span className="fare-line" aria-hidden>
+                      <span className="fare-time">{durationLabel(fare.minutes)}</span>
+                      {Array.from({ length: fare.stops }, (_, i) => (
+                        <i key={i} style={{ left: `${((i + 1) / (fare.stops + 1)) * 100}%` }} />
+                      ))}
+                      <span className="fare-stops">{stopsLabel(fare.stops)}</span>
+                    </span>
+                    <b>{fare.to}</b>
+                  </span>
+                  <span className="fare-tags">
+                    {fare.id === cheapestId && <span className="badge good">Cheapest here</span>}
+
+                    {!sample && fare.sample && <span className="badge">Sample fare</span>}
+                    {from === "PHL" && (fare.from === "JFK" || fare.from === "EWR") && (
+                      <span className="badge">Leaves from {fare.from === "JFK" ? "New York" : "Newark"}</span>
+                    )}
+                  </span>
                 </div>
-                <b>{money(fare.price)} per person</b>
-                <button
-                  className="btn"
-                  type="button"
-                  aria-label={`Propose ${fare.airline} to the group`}
-                  onClick={() =>
-                    addPool(`${fare.airline} ${fare.from} to Rome`, "flight", fare.price * Number(adults || 1), links?.skyscanner)
-                  }
-                >
-                  Propose to group
-                </button>
-                {onSchedule && (
+                <p className="fare-price">
+                  {money(fare.price)}
+                  <small>per person</small>
+                </p>
+                <div className="fare-actions">
                   <button
                     className="btn"
                     type="button"
-                    aria-label={`Add ${fare.airline} to a day`}
-                    onClick={() => onSchedule(`${fare.airline} ${fare.from} to Rome`, "flight")}
+                    aria-label={`Propose ${fare.airline} to the group`}
+                    onClick={() =>
+                      addPool(`${fare.airline} ${fare.from} to Rome`, "flight", fare.price * Number(adults || 1), links?.skyscanner)
+                    }
                   >
-                    Add to a day
+                    Propose to group
                   </button>
-                )}
+                  {onSchedule && (
+                    <button
+                      className="btn"
+                      type="button"
+                      aria-label={`Add ${fare.airline} to a day`}
+                      onClick={() => onSchedule(`${fare.airline} ${fare.from} to Rome`, "flight")}
+                    >
+                      Add to a day
+                    </button>
+                  )}
+                </div>
               </li>
             ))}
           </ul>
