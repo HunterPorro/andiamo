@@ -12,6 +12,7 @@
 import fs from "fs";
 import path from "path";
 import { DEMO_CODE, demoData } from "./demo";
+import { RESERVATION_KINDS } from "./reservations";
 import type {
   ActivityEvent,
   ActivityVerb,
@@ -79,7 +80,6 @@ const DEPOSITS: DepositItem[] = ["flights", "first-night", "ferries"];
 const VIBES = ["beaches", "nightlife", "history", "food", "islands", "hiking"] as const;
 const LODGINGS = ["hostel", "budget", "mid", "boutique", "luxury"] as const;
 const SLOTS: SlotName[] = ["morning", "afternoon", "evening"];
-const RESERVATION_KINDS: ReservationKind[] = ["stay", "flight", "train", "ferry", "tour", "meal", "other"];
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const LOCAL_DATETIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
 /** Older activity rolls off so the document does not grow forever. */
