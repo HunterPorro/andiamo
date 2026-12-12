@@ -501,12 +501,30 @@ input[type="range"] {
 }
 .price-line {
   display: inline-flex;
-  background: var(--coral-wash);
-  color: var(--coral);
+  color: var(--ink);
   font-weight: 750;
-  border-radius: var(--r-pill);
-  padding: 4px 10px;
-  font-size: 14px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.fit-tag {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.fit-tag::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.fit-tag.fits {
+  color: var(--olive);
+}
+.fit-tag.over {
+  color: var(--coral-deep);
 }
 .mix {
   display: flex;

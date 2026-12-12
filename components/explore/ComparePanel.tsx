@@ -9,6 +9,7 @@ import {
   flightHref,
   heartNames,
   midpoint,
+  money,
   moneyEur,
   moneyRangeEur,
   quote,
@@ -122,6 +123,13 @@ export function ComparePanel({
               <p className="kicker">{row.d.badge}</p>
               <h3>{row.d.name}</h3>
               <p className="price-line">{moneyEur(midpoint(row.cost.total))} per person</p>
+              {Number.isFinite(ceiling) && (
+                <p className={midpoint(row.cost.total) <= ceiling ? "fit-tag fits" : "fit-tag over"}>
+                  {midpoint(row.cost.total) <= ceiling
+                    ? "Inside the group’s limit"
+                    : `${money(midpoint(row.cost.total) - ceiling)} over the limit`}
+                </p>
+              )}
             </button>
           );
         })}
