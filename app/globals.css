@@ -2639,3 +2639,44 @@ select:focus-visible {
       border-color 200ms var(--ease-out);
   }
 }
+
+/* Discover cards: actions sit on the same baseline across a row, side by side. */
+.rec > div {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.rec > div > p {
+  margin: 0 0 8px;
+}
+.rec ul {
+  list-style: none;
+  padding: 0;
+  font-size: 14px;
+}
+.rec ul li + li {
+  margin-top: 4px;
+}
+.rec .price-line {
+  font-style: italic;
+  font-weight: 600;
+}
+.rec .links {
+  margin-top: auto;
+  padding-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rec .links .btn {
+  padding: 8px 12px;
+  font-size: 14px;
+}
+.rec > img,
+.rec > .rec-ph {
+  flex: none;
+}
+.rec > .rec-ph {
+  display: grid;
+  place-items: center;
+}

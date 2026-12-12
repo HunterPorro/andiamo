@@ -61,7 +61,8 @@ test("a tied poll nudges the person who has not voted", () => {
     picks.some((pick) => pick.id === "como"),
     false,
   );
-  assert.match(budgetLine(35, 600), /adds ~\$35; group is already \$600 over/);
+  assert.equal(budgetLine(35, 600), "Adds about $35 a person. The plan is already $600 over the limit.");
+  assert.equal(budgetLine(35, 0), "Adds about $35 a person.");
   assert.doesNotMatch(picks.map((pick) => pick.reasons.join(" ")).join(" "), /tight week|tightest/);
 });
 

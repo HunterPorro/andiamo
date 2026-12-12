@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { budgetOverlap, buildPlan, midpoint, money } from "@/lib/logic";
-import { rankRecs, type Rec } from "@/lib/recs";
+import { budgetOverlap, buildPlan, midpoint } from "@/lib/logic";
+import { rankRecs, REC_KIND_LABEL, type Rec } from "@/lib/recs";
 import type { Bundle, HeartType } from "@/lib/types";
 import { errorMessage } from "@/lib/api";
 
@@ -88,7 +88,7 @@ export function DiscoverPanel({
             )}
             <div>
               <p className="kicker">
-                {rec.kind} in {rec.country}
+                {REC_KIND_LABEL[rec.kind]}, {rec.country}
               </p>
               <h3>{rec.name}</h3>
               <p>{rec.blurb}</p>
@@ -98,9 +98,7 @@ export function DiscoverPanel({
                   <li key={reason}>{reason}</li>
                 ))}
               </ul>
-              <p className="price-line">
-                From {money(rec.priceFrom)}. {rec.bestFor}
-              </p>
+              <p className="price-line">{rec.bestFor}</p>
               <div className="links">
                 <button
                   className={saved(rec.id) ? "btn primary" : "btn"}

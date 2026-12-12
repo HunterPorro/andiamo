@@ -157,9 +157,11 @@ export function gemsNear(cityId: string) {
 }
 
 export function budgetLine(priceFrom: number, overage: number) {
-  const add = `adds ~$${priceFrom}`;
-  return overage > 0 ? `${add}; group is already $${overage} over` : add;
+  const add = `Adds about $${priceFrom} a person.`;
+  return overage > 0 ? `${add} The plan is already $${overage} over the limit.` : add;
 }
+
+export const REC_KIND_LABEL: Record<Rec["kind"], string> = { city: "City", island: "Island", day: "Day trip" };
 
 export function rankRecs(members: Member[], hearts: Heart[], ceiling: number, overage = 0) {
   const vibes = {} as Record<Vibe, number>;
