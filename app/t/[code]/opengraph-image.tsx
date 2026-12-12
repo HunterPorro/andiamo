@@ -39,7 +39,9 @@ export default async function Image({ params }: { params: { code: string } }) {
           </div>
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ fontSize: 84, fontWeight: 800, letterSpacing: "-0.045em", color: palette.ink, lineHeight: 1 }}>{name}</div>
-            <div style={{ display: "flex", alignItems: "center", gap: 18, marginTop: 30, fontSize: 34, fontWeight: 700, color: palette.sea }}>
+            <div
+              style={{ display: "flex", alignItems: "center", gap: 18, marginTop: 30, fontSize: 34, fontWeight: 700, color: palette.sea }}
+            >
               {codes.map((code, i) => (
                 <div key={`${code}-${i}`} style={{ display: "flex", alignItems: "center", gap: 18 }}>
                   {i > 0 && <div style={{ width: 44, height: 3, background: palette.sea, opacity: 0.4 }} />}

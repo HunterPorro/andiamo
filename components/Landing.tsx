@@ -14,7 +14,7 @@ const HERO = {
   credit: "Timothy A. Gonsalves, CC BY-SA 4.0, via Wikimedia Commons",
 };
 
-const RoutesMap = dynamic(() => import("./RouteMap").then((m) => m.RoutesMap), {
+const RoutesMap = dynamic(() => import("@/components/map/RouteMap").then((m) => m.RoutesMap), {
   ssr: false,
   loading: () => (
     <div className="map-fallback skel" role="status">

@@ -2,13 +2,16 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ComparePanel, GroupPanel, PlanPanel, RoutePanel } from "./panels";
-import { BookPanel } from "./BookPanel";
-import { DiscoverPanel } from "./DiscoverPanel";
-import { WalletPanel } from "./WalletPanel";
-import { Onboarding } from "./Onboarding";
-import { InviteSheet } from "./InviteSheet";
-import { TripTicket } from "./trip/TripTicket";
+import { ComparePanel } from "@/components/explore/ComparePanel";
+import { RoutePanel } from "@/components/explore/RoutePanel";
+import { GroupPanel } from "@/components/group/GroupPanel";
+import { PlanPanel } from "@/components/plan/PlanPanel";
+import { BookPanel } from "@/components/book/BookPanel";
+import { DiscoverPanel } from "@/components/explore/DiscoverPanel";
+import { WalletPanel } from "@/components/money/WalletPanel";
+import { Onboarding } from "@/components/trip/Onboarding";
+import { InviteSheet } from "@/components/trip/InviteSheet";
+import { TripTicket } from "@/components/trip/TripTicket";
 import { budgetOverlap, buildPlan, fitAgainst, initialStops, midpoint, moneyEur, overlapInfo, pretty } from "@/lib/logic";
 import { createTrip as startTrip, errorMessage, tripApi } from "@/lib/api";
 import type { Bundle, DepositItem, HeartType, Member, MemberInput } from "@/lib/types";

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ItineraryView } from "@/components/ItineraryView";
+import { ItineraryView } from "@/components/trip/ItineraryView";
 import { getBundle } from "@/lib/store";
 
 export const dynamic = "force-dynamic";

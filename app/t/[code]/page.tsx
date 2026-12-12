@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { TripStudio } from "@/components/TripStudio";
+import { TripStudio } from "@/components/trip/TripStudio";
 import { feePercent } from "@/lib/affiliate";
 import { getBundle } from "@/lib/store";
 

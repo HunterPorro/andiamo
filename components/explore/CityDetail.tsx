@@ -10,7 +10,7 @@ import { outPath } from "@/lib/links";
 import { gemsNear } from "@/lib/recs";
 import type { Heart, Member } from "@/lib/types";
 
-const CityMap = dynamic(() => import("./RouteMap").then((m) => m.CityMap), {
+const CityMap = dynamic(() => import("@/components/map/RouteMap").then((m) => m.CityMap), {
   ssr: false,
   loading: () => (
     <div className="map-fallback skel" role="status">

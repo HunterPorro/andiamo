@@ -5,7 +5,7 @@ import { money, pretty } from "@/lib/logic";
 import { DEFAULT_POLICY, expenseLabel, expenseUsd, firstName, kindLabel, poolDue, poolPaid, settle, venmoRequest } from "@/lib/wallet";
 import { errorMessage, tripApi } from "@/lib/api";
 import type { Bundle, Currency, Member, PoolKind } from "@/lib/types";
-import { WhoPicker } from "./WhoPicker";
+import { WhoPicker } from "@/components/ui/WhoPicker";
 import { avatarColor } from "@/lib/palette";
 
 const KINDS: { id: PoolKind; label: string }[] = [

@@ -1,4 +1,4 @@
-import type { Range, Vibe } from "./types";
+import type { Lodging, Range, Vibe } from "./types";
 import { recById } from "./recs";
 
 export type Block = { title: string; detail: string };
@@ -958,6 +958,8 @@ export const LEGS: Leg[] = [
   },
 ];
 
+export const LODGING_TIERS: Lodging[] = ["hostel", "budget", "mid", "boutique", "luxury"];
+
 export const VIBE_LABEL: Record<Vibe, string> = {
   beaches: "Beaches",
   nightlife: "Nightlife",
@@ -1016,3 +1018,5 @@ export function heartLabel(type: string, id: string) {
   const found = activityById(id);
   return found ? `${found.activity.name} · ${found.city.name}` : id;
 }
+
+export const VIBE_IDS = Object.keys(VIBE_LABEL) as Vibe[];

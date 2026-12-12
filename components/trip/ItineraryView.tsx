@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { DayBoard } from "./DayBoard";
+import { DayBoard } from "@/components/plan/DayBoard";
 import {
   addDays,
   adjustCost,

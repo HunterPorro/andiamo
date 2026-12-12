@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { isPacked, packList, packedCount } from "@/lib/packing";
 import type { Bundle, Member } from "@/lib/types";
-import { WhoPicker } from "./WhoPicker";
+import { WhoPicker } from "@/components/ui/WhoPicker";
 import { errorMessage, tripApi } from "@/lib/api";
 
 export function PackPanel({
