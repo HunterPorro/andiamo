@@ -1,4 +1,3 @@
-import { pretty } from "./logic";
 import type { Member, Poll, Vote } from "./types";
 
 export function tally(poll: Poll, votes: Vote[]) {
@@ -31,5 +30,5 @@ export function nudgeLine(poll: Poll, votes: Vote[], members: Member[]) {
   const names = missing.map((member) => member.name.split(" ")[0]);
   const who = names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
   const verb = names.length === 1 ? "hasn't" : "haven't";
-  return `${who} ${verb} voted. Deadline ${pretty(poll.deadline)}.`;
+  return `${who} ${verb} voted.`;
 }

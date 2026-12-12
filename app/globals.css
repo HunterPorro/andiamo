@@ -3725,3 +3725,51 @@ select:focus-visible {
     opacity: 1;
   }
 }
+
+/* Poll rows: the choice on the left, who picked it on the right. */
+.poll-option {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+}
+.poll-option.on {
+  box-shadow: none;
+  border-color: var(--sea);
+}
+.poll-label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.poll-count {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+}
+.poll-count .avatars {
+  padding-right: 6px;
+}
+.poll-count .avatar {
+  width: 24px;
+  height: 24px;
+  font-size: 11px;
+}
+.poll-option .poll-count em {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.form-grid .form-actions {
+  grid-column: 1 / -1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .poll-option.on .badge {
+    animation: pop 220ms var(--ease-out);
+  }
+}
+.poll-count .avatar {
+  margin-right: -3px;
+}

@@ -7,6 +7,17 @@ import { missingVoters, nudgeLine, resultOpen, tally } from "@/lib/polls";
 import { recById } from "@/lib/recs";
 import type { Bundle, Member } from "@/lib/types";
 import { errorMessage, tripApi } from "@/lib/api";
+import { Avatar } from "@/components/ui/Avatar";
+
+/** "Closes Feb 20", "Closes tomorrow", "Closed Feb 20": read against today, in the trip's calendar dates. */
+function closesLabel(deadline: string, today = new Date().toISOString().slice(0, 10)) {
+  if (deadline < today) return `Closed ${pretty(deadline)}`;
+  if (deadline === today) return "Closes today";
+  const days = Math.round((Date.parse(deadline) - Date.parse(today)) / 86400000);
+  if (days === 1) return "Closes tomorrow";
+  if (days <= 6) return `Closes in ${days} days`;
+  return `Closes ${pretty(deadline)}`;
+}
 
 export function PollsPanel({
   bundle,
@@ -88,17 +99,18 @@ export function PollsPanel({
           const breaker = missing[0]?.name.split(" ")[0];
           return (
             <section className="card" key={poll.id} aria-labelledby={`poll-${poll.id}`}>
-              <p className="kicker">Deadline {pretty(poll.deadline)}</p>
+              <p className="kicker">{closesLabel(poll.deadline)}</p>
               <h2 id={`poll-${poll.id}`}>{poll.question}</h2>
               <p className="fine">{nudgeLine(poll, votes, bundle.members)}</p>
               <div className="poll-options" role="group" aria-label={poll.question}>
                 {result.rows.map((row) => {
                   const pct = bundle.members.length ? Math.round((row.count / bundle.members.length) * 100) : 0;
                   const selected = mine?.optionId === row.id;
-                  const who = votes
+                  const voters = votes
                     .filter((vote) => vote.pollId === poll.id && vote.optionId === row.id)
-                    .map((vote) => bundle.members.find((member) => member.id === vote.memberId)?.name.split(" ")[0])
-                    .filter(Boolean);
+                    .map((vote) => bundle.members.find((member) => member.id === vote.memberId))
+                    .filter((member): member is Member => Boolean(member));
+                  const who = voters.map((member) => member.name.split(" ")[0]);
                   return (
                     <button
                       key={row.id}
@@ -108,11 +120,19 @@ export function PollsPanel({
                       disabled={busy}
                       onClick={() => vote(poll.id, row.id)}
                     >
-                      <span>
+                      <span className="poll-label">
                         <strong>{row.label}</strong>
+                        {selected && <span className="badge good">Your vote</span>}
+                      </span>
+                      <span className="poll-count">
+                        <span className="avatars" aria-hidden>
+                          {voters.map((member) => (
+                            <Avatar key={member.id} name={member.name} />
+                          ))}
+                        </span>
                         <em>
                           {row.count} of {bundle.members.length}
-                          {who.length ? `: ${who.join(", ")}` : ""}
+                          <span className="visually-hidden">{who.length ? `: ${who.join(", ")}` : ""}</span>
                         </em>
                       </span>
                       <span className="meter" aria-hidden>
@@ -168,9 +188,11 @@ export function PollsPanel({
             Choice B
             <input value={b} onChange={(e) => setB(e.target.value)} required placeholder="Second choice" aria-label="Second choice" />
           </label>
-          <button className="btn primary" type="submit" disabled={busy}>
-            Create poll
-          </button>
+          <div className="form-actions">
+            <button className="btn primary" type="submit" disabled={busy}>
+              Create poll
+            </button>
+          </div>
         </form>
       </section>
     </div>
