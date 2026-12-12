@@ -20,6 +20,7 @@ import { routeCodes } from "@/lib/codes";
 import type { Bundle } from "@/lib/types";
 import type { Cost } from "@/lib/logic";
 import { RouteStrip } from "@/components/explore/RouteStrip";
+import { TripBackdrop } from "@/components/trip/TripBackdrop";
 
 export function ItineraryView({ bundle, stopsQuery }: { bundle: Bundle; stopsQuery?: string }) {
   const plan = buildPlan(bundle.members, bundle.hearts);
@@ -44,54 +45,57 @@ export function ItineraryView({ bundle, stopsQuery }: { bundle: Bundle; stopsQue
 
   return (
     <main className="shell itinerary">
-      <header className="ticket itin-ticket">
-        <div className="ticket-main">
-          <div className="ticket-top">
-            <Link className="brand" href={`/t/${bundle.trip.code}`}>
-              Andiamo
-            </Link>
-            <Link className="btn" href={`/t/${bundle.trip.code}?tab=plan`}>
-              Open the trip
-            </Link>
-          </div>
-          <p className="itin-trip">{bundle.trip.name}</p>
-          <h1 className="ticket-title">{winner?.name || "The plan"}</h1>
-          <ol className="ticket-route" aria-label="Route">
-            {routeCodes(stops).map((code, index) => (
-              <li key={`${code}-${index}`} style={{ ["--i" as string]: index }}>
-                {code}
-              </li>
-            ))}
-          </ol>
-          <dl className="ticket-fields">
-            <div>
-              <dt>Dates</dt>
-              <dd>
-                {pretty(plan.start)} – {pretty(end)}
-              </dd>
+      <div className="trip-hero">
+        <TripBackdrop stops={stops} />
+        <header className="ticket itin-ticket">
+          <div className="ticket-main">
+            <div className="ticket-top">
+              <Link className="brand" href={`/t/${bundle.trip.code}`}>
+                Andiamo
+              </Link>
+              <Link className="btn" href={`/t/${bundle.trip.code}?tab=plan`}>
+                Open the trip
+              </Link>
             </div>
-            <div>
-              <dt>Travelers</dt>
-              <dd>{people}</dd>
-            </div>
-            {cost && (
+            <p className="itin-trip">{bundle.trip.name}</p>
+            <h1 className="ticket-title">{winner?.name || "The plan"}</h1>
+            <ol className="ticket-route" aria-label="Route">
+              {routeCodes(stops).map((code, index) => (
+                <li key={`${code}-${index}`} style={{ ["--i" as string]: index }}>
+                  {code}
+                </li>
+              ))}
+            </ol>
+            <dl className="ticket-fields">
               <div>
-                <dt>Each, roughly</dt>
+                <dt>Dates</dt>
                 <dd>
-                  {moneyEur(midpoint(cost.total))}
-                  {fit && <small className="ticket-fit">{fit}</small>}
+                  {pretty(plan.start)} – {pretty(end)}
                 </dd>
               </div>
-            )}
-          </dl>
-        </div>
-        <div className="ticket-stub">
-          <span className="ticket-stamp">
-            <b>{nights}</b>
-            <span>nights</span>
-          </span>
-        </div>
-      </header>
+              <div>
+                <dt>Travelers</dt>
+                <dd>{people}</dd>
+              </div>
+              {cost && (
+                <div>
+                  <dt>Each, roughly</dt>
+                  <dd>
+                    {moneyEur(midpoint(cost.total))}
+                    {fit && <small className="ticket-fit">{fit}</small>}
+                  </dd>
+                </div>
+              )}
+            </dl>
+          </div>
+          <div className="ticket-stub">
+            <span className="ticket-stamp">
+              <b>{nights}</b>
+              <span>nights</span>
+            </span>
+          </div>
+        </header>
+      </div>
 
       <section className="journey" aria-label="Nights in each city">
         <p className="journey-note">{jaw}</p>

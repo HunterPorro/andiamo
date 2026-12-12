@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+import { cityById } from "@/lib/catalog";
 import { useRef, useState } from "react";
 import { buildDayCards, nextSlot, SLOT_LABEL, slotNames, type SlotName } from "@/lib/days";
 import type { PlanItem, Reservation } from "@/lib/types";
@@ -82,9 +84,16 @@ export function DayBoard({
             }}
           >
             <div className="split">
-              <div>
-                <p className="kicker">{day.label}</p>
-                <h3>{day.city}</h3>
+              <div className="day-head">
+                {day.cityId && cityById(day.cityId)?.image && (
+                  <span className={cityById(day.cityId)?.country === "Greece" ? "day-thumb greece" : "day-thumb italy"}>
+                    <Image src={cityById(day.cityId)!.image} alt="" width={112} height={112} />
+                  </span>
+                )}
+                <div>
+                  <p className="kicker">{day.label}</p>
+                  <h3>{day.city}</h3>
+                </div>
               </div>
               {editable && day.stopIndex >= 0 && (
                 <div className="stop-move">
