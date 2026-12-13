@@ -10,7 +10,8 @@ export const PACK_DEFAULTS: Omit<PackItem, "tripId">[] = [
   {
     id: "etias",
     title: "ETIAS note for 2027",
-    detail: "US travelers are expected to need an ETIAS travel authorization before this trip. It is not a visa. Check the official EU site closer to departure.",
+    detail:
+      "US travelers are expected to need an ETIAS travel authorization before this trip. It is not a visa. Check the official EU site closer to departure.",
     scope: "personal",
   },
   {
@@ -45,25 +46,10 @@ export const PACK_DEFAULTS: Omit<PackItem, "tripId">[] = [
   },
 ];
 
-export function demoPackChecks(tripId: string): PackCheck[] {
-  const row = (id: string, itemId: string, memberId: string): PackCheck => ({ id, tripId, itemId, memberId });
-  return [
-    row("pc1", "passport", "maya"),
-    row("pc2", "passport", "jordan"),
-    row("pc3", "etias", "maya"),
-    row("pc4", "confirmations", "group"),
-  ];
-}
-
 export function packList(tripId: string, extra: PackItem[]): PackItem[] {
   const defaults = PACK_DEFAULTS.map((item) => ({ ...item, tripId }));
   const ids = new Set(defaults.map((item) => item.id));
   return [...defaults, ...extra.filter((item) => !ids.has(item.id))];
-}
-
-export function displayPackChecks(demo: boolean | undefined, tripId: string, checks: PackCheck[]) {
-  if (checks.length) return checks;
-  return demo ? demoPackChecks(tripId) : [];
 }
 
 export function isPacked(checks: PackCheck[], itemId: string, scope: PackScope, memberId: string | null) {

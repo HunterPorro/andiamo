@@ -5,10 +5,12 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 function verified(payload: string, header: string, secret: string) {
-  const parts = Object.fromEntries(header.split(",").map((part) => {
-    const index = part.indexOf("=");
-    return [part.slice(0, index), part.slice(index + 1)];
-  }));
+  const parts = Object.fromEntries(
+    header.split(",").map((part) => {
+      const index = part.indexOf("=");
+      return [part.slice(0, index), part.slice(index + 1)];
+    }),
+  );
   if (!parts.t || !parts.v1) return false;
   const expected = crypto.createHmac("sha256", secret).update(`${parts.t}.${payload}`).digest("hex");
   const a = Buffer.from(expected);

@@ -87,3 +87,26 @@ export function faresFromTravelpayouts(rows: LiveRow[], depart: string, ret: str
       sample: false,
     }));
 }
+
+const AIRLINE_CODES: Record<string, string> = {
+  Norse: "N0",
+  American: "AA",
+  Delta: "DL",
+  United: "UA",
+  "ITA Airways": "AZ",
+  Lufthansa: "LH",
+  "Air France": "AF",
+  "British Airways": "BA",
+};
+
+/** Two-letter mark for the fare row. Live results may already be a code. */
+export function airlineMark(airline: string) {
+  if (AIRLINE_CODES[airline]) return AIRLINE_CODES[airline];
+  if (/^[A-Z0-9]{2}$/.test(airline)) return airline;
+  const words = airline.split(/\s+/).filter(Boolean);
+  return (words.length > 1 ? words[0][0] + words[1][0] : airline.slice(0, 2)).toUpperCase();
+}
+
+export function stopsLabel(stops: number) {
+  return stops === 0 ? "Nonstop" : stops === 1 ? "1 stop" : `${stops} stops`;
+}

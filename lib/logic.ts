@@ -9,6 +9,7 @@ import {
   destById,
   legBetween,
   routeById,
+  type RouteStop,
 } from "./catalog";
 import type { Heart, Lodging, Member, Range, Stopover, Vibe } from "./types";
 
@@ -209,6 +210,16 @@ export function budgetOverlap(members: Member[]) {
   return { floor, ceiling, ok: floor <= ceiling };
 }
 
+/** Round the axis out to the nearest $500 so the ends land on clean ticks. */
+export function budgetScale(members: Pick<Member, "budgetMin" | "budgetMax">[]) {
+  const low = Math.floor(Math.min(...members.map((m) => m.budgetMin)) / 500) * 500;
+  const high = Math.max(low + 1000, Math.ceil(Math.max(...members.map((m) => m.budgetMax)) / 500) * 500);
+  const step = high - low > 3000 ? 1000 : 500;
+  const ticks: number[] = [];
+  for (let n = Math.ceil(low / step) * step; n <= high; n += step) if (n > low) ticks.push(n);
+  return { low, high, ticks };
+}
+
 export function vibeCounts(members: Member[]) {
   const counts = {} as Record<Vibe, number>;
   (Object.keys(VIBE_LABEL) as Vibe[]).forEach((v) => (counts[v] = 0));
@@ -277,11 +288,37 @@ function scoreDest(destId: string, weeks: 1 | 2, lodging: Lodging, ceiling: numb
   return score;
 }
 
-export function buildPlan(members: Member[], hearts: Heart[]) {
+/** Stops a trip was started with, checked against the catalog. */
+function presetStops(route?: string | null): RouteStop[] | null {
+  if (!route) return null;
+  const stops: RouteStop[] = [];
+  for (const part of route.split(",")) {
+    const [cityId, raw] = part.split(":");
+    const nights = Math.round(Number(raw));
+    if (!cityById(cityId) || !Number.isFinite(nights)) return null;
+    stops.push({ cityId, nights: Math.max(1, Math.min(6, nights)) });
+  }
+  return stops.length ? stops : null;
+}
+
+function asPlanStops(stops: RouteStop[]): PlanStop[] {
+  return stops.map((stop) => {
+    const city = cityById(stop.cityId)!;
+    return { key: stop.cityId, cityId: stop.cityId, name: city.name, nights: stop.nights, detail: city.blurb };
+  });
+}
+
+/**
+ * The group's plan from everyone's answers. `route` is the set of stops the trip was started
+ * with, when someone picked one on the map; the plan then keeps those stops and prices them.
+ */
+export function buildPlan(members: Member[], hearts: Heart[], route?: string | null) {
+  const preset = presetStops(route);
   const overlap = overlapInfo(members);
   const budget = budgetOverlap(members);
   const lodging = lodgingMode(members);
-  const weeks = chooseWeeks(members, overlap.best.length);
+  const presetNights = preset ? preset.reduce((sum, stop) => sum + stop.nights, 0) : 0;
+  const weeks: 1 | 2 = preset ? (presetNights >= 10 ? 2 : 1) : chooseWeeks(members, overlap.best.length);
   const vibes = vibeCounts(members);
   const ceiling = budget ? budget.ceiling : 0;
   const floor = budget ? budget.floor : 0;
@@ -291,10 +328,10 @@ export function buildPlan(members: Member[], hearts: Heart[]) {
   });
 
   const start = overlap.best.length >= 7 ? overlap.best[0] : "2027-06-05";
-  const end = addDays(start, weeks === 1 ? 7 : 14);
+  const end = addDays(start, preset ? presetNights : weeks === 1 ? 7 : 14);
 
   if (members.length === 0) {
-    return emptyPlan();
+    return { ...emptyPlan(), customStops: preset ? asPlanStops(preset) : null };
   }
 
   const ranked = DESTINATIONS.map((d) => ({
@@ -307,7 +344,7 @@ export function buildPlan(members: Member[], hearts: Heart[]) {
   const topHearts = Math.max(0, ...Object.values(heartCount));
   const italyHearts = heartCount["italy-greece"] || 0;
   const italyFitsLow = italy.cost.total.lo <= ceiling;
-  const useItaly = italyHearts > 0 && italyHearts >= topHearts && italyFitsLow;
+  const useItaly = Boolean(preset) || (italyHearts > 0 && italyHearts >= topHearts && italyFitsLow);
   const winner = useItaly ? italy : ranked[0];
 
   const safePool = ranked.filter((r) => r.cost.total.hi <= ceiling && r.d.id !== winner.d.id);
@@ -339,10 +376,12 @@ export function buildPlan(members: Member[], hearts: Heart[]) {
   });
   if (tiers.size >= 3) {
     const bits = [...tiers.entries()].map(([tier, people]) => `${TIER_LABEL[tier]} (${namesOf(people)})`);
-    conflicts.push(`Lodging votes are split: ${bits.join(", ")}. Costs here use ${TIER_LABEL[lodging]}, the researched baseline when that is the middle setting.`);
+    conflicts.push(
+      `Lodging votes are split: ${bits.join(", ")}. Costs here use ${TIER_LABEL[lodging]}, the researched baseline when that is the middle setting.`,
+    );
   }
   const pricey = hearts.filter((h) => h.targetId === "santorini" || h.targetId === "mykonos");
-  if (winner.d.id === "italy-greece" && pricey.length && ceiling <= 2200) {
+  if (!preset && winner.d.id === "italy-greece" && pricey.length && ceiling <= 2200) {
     const who = namesOf(members.filter((m) => pricey.some((h) => h.memberId === m.id)));
     conflicts.push(
       `${who} hearted Santorini or Mykonos. In June those beds are the line item that pushes Plan A over a tight budget. The route below uses Naxos unless you all agree to spend more.`,
@@ -354,20 +393,23 @@ export function buildPlan(members: Member[], hearts: Heart[]) {
   const saved = italyHearts && winner.d.id === "italy-greece" ? italyHearts : heartCount[winner.d.id] || 0;
   const why = [
     `${winner.d.name} is the trip people saved (${saved} ${saved === 1 ? "heart" : "hearts"}) and it matches the days they asked for.`,
-    `About ${moneyEur(tripMid)} per person. The range is ${moneyRangeEur(winner.cost.total)}. ${PRICE_NOTE}`,
   ];
   if (winner.d.id === "italy-greece") {
     const altMid = midpoint(quote("portugal-spain", weeks, lodging, "none").total);
     why.push(
-      `${fitAgainst(tripMid, ceiling)}. A New York flight, instead of Philadelphia, is the realistic way to get closer to that max. Portugal and Spain is the similar trip for less, about ${moneyEur(altMid)} per person.`,
+      tripMid > ceiling
+        ? `To close the gap, fly out of New York instead of Philadelphia, or look at Portugal and Spain, the similar trip for about ${moneyEur(altMid)} per person.`
+        : `Portugal and Spain is the similar trip for less, about ${moneyEur(altMid)} per person.`,
     );
   }
 
   let routeId: string | null = null;
   let days: PlanDay[] = [];
-  if (winner.d.id === "italy-greece") {
+  if (preset) {
+    days = italyDays(preset, start, hearts, members);
+  } else if (winner.d.id === "italy-greece") {
     routeId = weeks === 2 ? (ceiling < 2800 ? "two-openjaw" : "two-classic") : ceiling < 2200 ? "week-value" : "week-classic";
-    days = italyDays(routeId, start, hearts, members);
+    days = italyDays(routeById(routeId)!.stops, start, hearts, members);
   } else {
     const blocks = weeks === 2 ? winner.d.blocks2 : winner.d.blocks1;
     days = blocks.map((b) => ({ day: b.title, title: b.title, detail: b.detail }));
@@ -393,11 +435,19 @@ export function buildPlan(members: Member[], hearts: Heart[]) {
     conflicts,
     routeId,
     days,
+    customStops: preset ? asPlanStops(preset) : null,
   };
 }
 
-function italyDays(routeId: string, start: string, hearts: Heart[], members: Member[]): PlanDay[] {
-  const route = routeById(routeId)!;
+function homeLine(stops: RouteStop[]) {
+  const first = cityById(stops[0]?.cityId || "")?.name || "Rome";
+  const last = cityById(stops[stops.length - 1]?.cityId || "");
+  const out = !last ? "Athens" : last.country === "Greece" && !["santorini", "mykonos"].includes(last.id) ? "Athens" : last.name;
+  return `Fly into ${first === "Cinque Terre" ? "Pisa" : first} and home from ${out}. Search New York and Philadelphia. New York has been the cheaper sample.`;
+}
+
+function italyDays(stops: RouteStop[], start: string, hearts: Heart[], members: Member[]): PlanDay[] {
+  const route = { stops };
   const days: PlanDay[] = [];
   let date = start;
   let n = 1;
@@ -414,7 +464,7 @@ function italyDays(routeId: string, start: string, hearts: Heart[], members: Mem
       bits.push(`${act.name}. ${act.note}`);
       if (who) bits.push(`Hearted by ${who}.`);
       days.push({
-        day: `Day ${n} · ${pretty(date)}`,
+        day: `Day ${n}, ${pretty(date)}`,
         title: night === 0 ? city.name : `${city.name}, continued`,
         detail: bits.join(" "),
       });
@@ -423,9 +473,9 @@ function italyDays(routeId: string, start: string, hearts: Heart[], members: Mem
     }
   });
   days.push({
-    day: `Day ${n} · ${pretty(date)}`,
+    day: `Day ${n}, ${pretty(date)}`,
     title: "Fly home",
-    detail: "Fly into Rome and home from Athens. Search New York and Philadelphia. New York has been the cheaper sample.",
+    detail: homeLine(stops),
   });
   return days;
 }
@@ -446,6 +496,7 @@ function emptyPlan() {
     conflicts: [] as string[],
     routeId: null,
     days: [] as PlanDay[],
+    customStops: null as PlanStop[] | null,
   };
 }
 
@@ -462,6 +513,7 @@ export type PlanStop = {
 export type ItineraryDay = { date: string; day: string; title: string; detail: string };
 
 export function initialStops(plan: BuiltPlan): PlanStop[] {
+  if (plan.customStops?.length) return plan.customStops;
   if (plan.routeId) {
     const route = routeById(plan.routeId);
     if (!route) return [];
@@ -523,13 +575,33 @@ export function stopsFromQuery(raw: string | undefined, fallback: PlanStop[]): P
   return stops.length ? stops : fallback;
 }
 
-export function daysFromStops(
-  stops: PlanStop[],
-  start: string,
-  hearts: Heart[],
-  members: Member[],
-  homeNote: string,
-): ItineraryDay[] {
+/**
+ * The open-jaw sentence for a route: in at the first city, home from the last. A Greek island
+ * at the end goes home through Athens, since the ferry back is simpler and cheaper than flying
+ * out of the island. Follows the route once someone reorders it.
+ */
+export function openJawNote(stops: Pick<PlanStop, "name" | "cityId">[]) {
+  if (!stops.length) return "Fly in and home from the same airport.";
+  const first = stops[0].name;
+  const lastStop = stops[stops.length - 1];
+  const lastCity = lastStop.cityId ? cityById(lastStop.cityId) : null;
+  const island = lastCity?.country === "Greece" && lastCity.id !== "athens";
+  const last = island ? "Athens" : lastStop.name;
+  if (first === last) return `Fly into ${first} and home from there.`;
+  return island ? `Fly into ${first}, ferry back from ${lastStop.name} and home from Athens.` : `Fly into ${first}, home from ${last}.`;
+}
+
+/** What the last afternoon looks like: the boat back first when the trip ends on an island. */
+export function homeDayNote(stops: Pick<PlanStop, "name" | "cityId">[]) {
+  if (!stops.length) return "Fly home.";
+  const lastStop = stops[stops.length - 1];
+  const lastCity = lastStop.cityId ? cityById(lastStop.cityId) : null;
+  if (lastCity?.country === "Greece" && lastCity.id !== "athens")
+    return `Morning ferry from ${lastStop.name} to Piraeus, then the flight home from Athens. Leave a few hours between them.`;
+  return `Flight home from ${lastStop.name}.`;
+}
+
+export function daysFromStops(stops: PlanStop[], start: string, hearts: Heart[], members: Member[], homeNote: string): ItineraryDay[] {
   const days: ItineraryDay[] = [];
   let date = start;
   let n = 1;
@@ -550,7 +622,7 @@ export function daysFromStops(
       if (who) bits.push(`Hearted by ${who}.`);
       days.push({
         date,
-        day: `Day ${n} · ${pretty(date)}`,
+        day: `Day ${n}, ${pretty(date)}`,
         title: night === 0 ? stop.name : `${stop.name}, continued`,
         detail: bits.join(" "),
       });
@@ -561,7 +633,7 @@ export function daysFromStops(
   if (stops.length) {
     days.push({
       date,
-      day: `Day ${n} · ${pretty(date)}`,
+      day: `Day ${n}, ${pretty(date)}`,
       title: "Fly home",
       detail: homeNote,
     });
