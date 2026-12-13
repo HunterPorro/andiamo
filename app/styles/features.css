@@ -311,9 +311,6 @@
   .arrival-form {
     grid-template-columns: 1fr 1fr;
   }
-  .booked-list li {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
   .booked-kind {
     grid-column: 1 / -1;
   }
@@ -555,5 +552,99 @@
   }
   .board-time {
     font-size: 16px;
+  }
+}
+
+/* Each booking reads like a pass: a coloured band naming the kind, the details, and the
+   booking reference on a stub past a torn edge, where it is easy to find at a check-in desk. */
+.booked-list {
+  gap: 12px;
+}
+.booked-list li {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr) 140px;
+  grid-template-areas:
+    "kind kind"
+    "body ref"
+    "act ref";
+  align-items: start;
+  gap: 0;
+  padding: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(21, 35, 58, 0.05);
+}
+.booked-list li:not(:has(.booked-ref)) {
+  grid-template-areas:
+    "kind kind"
+    "body body"
+    "act act";
+}
+.booked-kind {
+  grid-area: kind;
+  padding: 8px 16px;
+  background: linear-gradient(120deg, #12346b, #1d5bb8);
+  color: #fff;
+}
+.booked-list li[data-kind="stay"] .booked-kind {
+  background: linear-gradient(120deg, #3d5520, #5c7d33);
+  color: #fff;
+}
+.booked-list li[data-kind="tour"] .booked-kind,
+.booked-list li[data-kind="meal"] .booked-kind {
+  background: linear-gradient(120deg, #8a2a1d, #b7442f);
+  color: #fff;
+}
+.booked-body {
+  grid-area: body;
+  padding: 12px 16px 4px;
+  gap: 4px;
+}
+.booked-body strong {
+  font-size: 17px;
+}
+.booked-list li > .textbtn {
+  grid-area: act;
+  justify-self: start;
+  margin: 0 16px 12px;
+}
+.booked-list li > :last-child:not(.textbtn):not(.booked-ref) {
+  padding-bottom: 12px;
+}
+.booked-body {
+  padding-bottom: 14px;
+}
+.booked-ref {
+  grid-area: ref;
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  padding: 12px 8px;
+  border: 0;
+  border-left: 2px dashed var(--line-strong);
+  border-radius: 0;
+  background: var(--sea-wash);
+  color: var(--sea-deep);
+  font-size: 15px;
+  text-align: center;
+  word-break: break-all;
+}
+@media (max-width: 860px) {
+  .booked-list li {
+    grid-template-columns: minmax(0, 1fr) 118px;
+  }
+  .booked-ref {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .booked-list li {
+    animation: fadeup 320ms var(--ease-out) backwards;
+  }
+  .booked-list li:nth-child(2) {
+    animation-delay: 60ms;
+  }
+  .booked-list li:nth-child(3) {
+    animation-delay: 120ms;
   }
 }

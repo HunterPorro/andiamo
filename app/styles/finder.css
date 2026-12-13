@@ -998,3 +998,33 @@
   color: var(--ink-soft, #4a4a4a);
   font-size: 0.95rem;
 }
+
+/* The picked route draws itself from the first city to the last, and its numbered stops land in order. */
+@media (prefers-reduced-motion: no-preference) {
+  path.route-draw {
+    stroke-dasharray: 2400;
+    stroke-dashoffset: 0;
+    animation: route-trace 1100ms cubic-bezier(0.65, 0, 0.35, 1) both;
+  }
+  path.route-draw.halo {
+    animation-duration: 1150ms;
+  }
+  @keyframes route-trace {
+    from {
+      stroke-dashoffset: 2400;
+    }
+  }
+  .fpin.on b {
+    animation: pin-land 420ms cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
+  }
+  @keyframes pin-land {
+    from {
+      opacity: 0;
+      transform: translateY(-10px) scale(0.6);
+    }
+  }
+}
+
+.status-chip.plan-gap {
+  margin: 2px 0 12px;
+}

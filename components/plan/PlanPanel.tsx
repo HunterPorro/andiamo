@@ -33,6 +33,7 @@ import {
 import type { Bundle, Member } from "@/lib/types";
 import { tripApi } from "@/lib/api";
 import { DayBoard } from "@/components/plan/DayBoard";
+import { useTween } from "@/components/ui/useTween";
 
 const FinderMap = dynamic(() => import("@/components/map/FinderMap").then((m) => m.FinderMap), {
   ssr: false,
@@ -183,6 +184,7 @@ export function PlanPanel({
     URL.revokeObjectURL(href);
   }
 
+  const shownMid = useTween(cost ? midpoint(cost.total) : 0);
   if (!winner || !plan.cost || !cost) {
     return (
       <div className="card">
@@ -242,17 +244,17 @@ export function PlanPanel({
             {nightsWord(nights)}, {pretty(plan.start)} to {pretty(end)}, {TIER_LABEL[plan.lodging].toLowerCase()} stays
           </p>
           <div className="plan-price" aria-live="polite">
-            <strong>{moneyEur(mid)}</strong>
+            <strong>{moneyEur(shownMid)}</strong>
             <span>per person, roughly. Range {moneyRangeEur(cost.total)}.</span>
           </div>
-          <BudgetMeter planLo={cost.total.lo} planHi={cost.total.hi} members={bundle.members} />
           {gap != null && (
-            <p className="plan-gap">
+            <p className={gap > 0 ? "status-chip warn plan-gap" : "status-chip ok plan-gap"}>
               {gap > 0
-                ? `About ${money(gap)} a person more than the group's limit of ${money(ceiling!)}.`
-                : `Inside the group's limit of ${money(ceiling!)}.`}
+                ? `About ${money(gap)} a person over the group's limit of ${money(ceiling!)}`
+                : `Inside the group's limit of ${money(ceiling!)}`}
             </p>
           )}
+          <BudgetMeter planLo={cost.total.lo} planHi={cost.total.hi} members={bundle.members} />
           <div className="plan-parts">
             <div className="fdetail-bar" aria-hidden="true">
               {parts.map(([key, , r]) => (

@@ -4154,3 +4154,82 @@ select:focus-visible {
   font-weight: 600;
   color: var(--sea-deep);
 }
+
+/* Phone section bar: a floating glass bar, with a filled pill that slides to the open section. */
+@media (max-width: 860px) {
+  .dock {
+    left: 12px;
+    right: 12px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    padding: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 26px;
+    background: rgba(255, 255, 255, 0.72);
+    -webkit-backdrop-filter: blur(18px) saturate(1.6);
+    backdrop-filter: blur(18px) saturate(1.6);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.8) inset,
+      0 10px 30px rgba(21, 35, 58, 0.18),
+      0 2px 6px rgba(21, 35, 58, 0.08);
+  }
+  .dock-pill {
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    left: 6px;
+    width: calc((100% - 12px) / var(--n));
+    border-radius: 20px;
+    background: linear-gradient(160deg, #163f86, #1d5bb8);
+    box-shadow: 0 4px 12px rgba(18, 52, 107, 0.35);
+    transform: translateX(calc(var(--at) * 100%));
+    transition: transform 420ms cubic-bezier(0.32, 1.28, 0.5, 1);
+  }
+  .dock button {
+    position: relative;
+    z-index: 1;
+    min-height: 50px;
+    justify-content: center;
+    border-radius: 20px;
+    transition:
+      color 200ms ease,
+      transform 120ms ease;
+  }
+  .dock button.on {
+    color: #fff;
+  }
+  .dock button:active {
+    transform: scale(0.94);
+  }
+  .shell {
+    padding-bottom: calc(110px + env(safe-area-inset-bottom));
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .dock {
+    background: rgba(255, 255, 255, 0.96);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dock-pill {
+    transition: none;
+  }
+}
+@media (min-width: 861px) {
+  .dock-pill {
+    display: none;
+  }
+}
+
+/* Press feedback: buttons and chips give a little under the finger. */
+@media (prefers-reduced-motion: no-preference) {
+  .btn,
+  .chip {
+    transition-property: background-color, border-color, color, box-shadow, transform;
+    transition-duration: 150ms;
+    transition-timing-function: ease;
+  }
+  .btn:active:not(:disabled),
+  .chip:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+}

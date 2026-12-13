@@ -110,7 +110,7 @@ export function FinderMap({
             key={`${active.id}-halo`}
             positions={points(active)}
             interactive={false}
-            pathOptions={{ color: "#ffffff", weight: 9, opacity: 0.9, lineCap: "round", lineJoin: "round" }}
+            pathOptions={{ color: "#ffffff", weight: 9, opacity: 0.9, className: "route-draw halo", lineCap: "round", lineJoin: "round" }}
           />
           <Polyline
             key={`${active.id}-line`}
