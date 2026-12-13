@@ -828,7 +828,7 @@
 }
 
 /* Stays on the Book tab: places with their own photos, each handing off to a booking site */
-.stays {
+.stays-lane {
   display: grid;
   gap: 14px;
   margin-top: 16px;
@@ -908,6 +908,7 @@
 }
 .stay-actions {
   display: flex;
+  flex-direction: row;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
@@ -942,4 +943,7 @@
 }
 .stays-other a {
   font-weight: 650;
+}
+.stays-grid .stay-card {
+  padding: 0;
 }

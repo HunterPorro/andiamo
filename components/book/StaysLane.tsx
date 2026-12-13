@@ -67,7 +67,7 @@ export function StaysLane({ city, tier, checkin, checkout, people, nights, group
   const nightsLabel = nights === 1 ? "1 night" : `${nights} nights`;
 
   return (
-    <div className="stays">
+    <div className="stays-lane">
       {hoods.length > 0 && (
         <div className="stays-areas" role="group" aria-label="Neighborhood">
           <button type="button" className={area ? "chip" : "chip on"} aria-pressed={!area} onClick={() => setArea("")}>
@@ -125,7 +125,7 @@ export function StaysLane({ city, tier, checkin, checkout, people, nights, group
                   <p className="stay-tip">{hood.tip}</p>
                   <div className="stay-actions">
                     <a className="btn primary" href={bookingFor(`${hood.name}, ${city.name}`)} target="_blank" rel="noreferrer">
-                      See places in {hood.name}
+                      See stays
                     </a>
                     <button
                       type="button"
