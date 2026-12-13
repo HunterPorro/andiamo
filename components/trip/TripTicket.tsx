@@ -10,6 +10,7 @@ type Props = {
   travelers: number;
   estimate: string;
   fit: string | null;
+  budgetKnown: boolean;
   onHome: () => void;
   onInvite: () => void;
   switcher: React.ReactNode;
@@ -20,11 +21,11 @@ type Props = {
  * work for everyone, and the rough cost. Everything on it is derived from the surveys,
  * so it changes as people answer.
  */
-export function TripTicket({ tripName, stops, dates, travelers, estimate, fit, onHome, onInvite, switcher }: Props) {
+export function TripTicket({ tripName, stops, dates, travelers, estimate, fit, budgetKnown, onHome, onInvite, switcher }: Props) {
   const pending = stops.length === 0;
   const codes = pending ? ["PHL", "?", "PHL"] : routeCodes(stops);
   return (
-    <header className="ticket no-stub">
+    <header className="ticket no-stub boarding">
       <div className="ticket-main">
         <div className="ticket-top">
           <button className="brand" type="button" onClick={onHome}>
@@ -39,12 +40,13 @@ export function TripTicket({ tripName, stops, dates, travelers, estimate, fit, o
         </div>
         <h1 className="ticket-title">{tripName}</h1>
         <ol
-          className={pending ? "ticket-route pending" : "ticket-route"}
-          aria-label={pending ? "Route, picked once people answer the survey" : "Route"}
+          className={pending ? "pass-route pending" : "pass-route"}
+          aria-label={pending ? "Route, picked once people answer the survey" : `Route: ${codes.join(", ")}`}
         >
           {codes.map((code, index) => (
-            <li key={`${code}-${index}`} style={{ ["--i" as string]: index }} aria-hidden={code === "?" || undefined}>
-              {code === "?" ? <span className="ticket-blank">?</span> : code}
+            <li key={`${code}-${index}`} style={{ ["--i" as string]: index }} aria-hidden="true">
+              {index > 0 && <span className="pass-leg">{index === Math.ceil((codes.length - 1) / 2) && <PlaneMark />}</span>}
+              <b>{code === "?" ? <span className="ticket-blank">?</span> : code}</b>
             </li>
           ))}
         </ol>
@@ -59,13 +61,33 @@ export function TripTicket({ tripName, stops, dates, travelers, estimate, fit, o
           </div>
           <div>
             <dt>Each, roughly</dt>
+            <dd>{estimate}</dd>
+          </div>
+          <div className="pass-status">
+            <dt className="sr-only">Budget</dt>
             <dd>
-              {estimate}
-              {fit && <small className="ticket-fit">{fit}</small>}
+              {fit && !fit.startsWith("Fits") ? (
+                <span className="status-chip warn">{fit}</span>
+              ) : budgetKnown ? (
+                <span className="status-chip ok">{fit ? fit.replace("your", "the group’s") : "Fits the group budget"}</span>
+              ) : (
+                <span className="status-chip">Budget once people answer</span>
+              )}
             </dd>
           </div>
         </dl>
       </div>
     </header>
+  );
+}
+
+function PlaneMark() {
+  return (
+    <svg className="pass-plane" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path
+        fill="currentColor"
+        d="M21.5 12c0-.8-.7-1.4-1.5-1.4h-5.3L10 3.5H8.2l2.4 7.1H5.8L4.2 8.5H2.7l1 3.5-1 3.5h1.5l1.6-2.1h4.8l-2.4 7.1H10l4.7-7.1H20c.8 0 1.5-.6 1.5-1.4Z"
+      />
+    </svg>
   );
 }

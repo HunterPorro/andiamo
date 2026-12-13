@@ -534,3 +534,310 @@
   border-radius: var(--r-control);
   background: var(--paper);
 }
+
+/* The trip header as a boarding pass: deep sea body, the route in big airport codes with the
+   legs drawn between them, and the numbers on a white strip like the gate and seat on a pass. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.ticket.boarding {
+  border: 0;
+  color: #fff;
+  background:
+    radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1.4px) 0 0 / 9px 9px,
+    linear-gradient(150deg, #0f2b5c 0%, #163f86 55%, #1d5bb8 100%);
+  border-radius: 20px;
+  overflow: hidden;
+  isolation: isolate;
+}
+/* The dot grid fades out toward the bottom left, so it reads as texture and not a pattern. */
+.ticket.boarding::before {
+  display: block !important;
+  content: "";
+  inset: 0;
+  top: 0;
+  right: 0;
+  width: auto;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  clip-path: none;
+  z-index: -1;
+  background: linear-gradient(200deg, transparent 30%, #0f2b5c 85%);
+}
+.ticket.boarding .ticket-main {
+  padding: 18px 22px 20px;
+}
+.ticket.boarding .brand {
+  color: #fff;
+}
+.ticket.boarding .ticket-title {
+  color: #fff;
+  margin-top: 12px;
+}
+.ticket.boarding .ticket-actions .btn.primary {
+  background: #fff;
+  color: var(--sea-deep);
+  border-color: #fff;
+}
+.ticket.boarding .switcher summary {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #fff;
+}
+.ticket.boarding .switcher[open] form {
+  color: var(--ink);
+}
+
+.pass-route {
+  display: flex;
+  align-items: center;
+  margin: 14px 0 18px;
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+.pass-route li {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+.pass-route li + li {
+  flex: 1 1 0;
+}
+.pass-route b {
+  font-size: clamp(20px, 2.8vw, 30px);
+  font-weight: 750;
+  letter-spacing: 0.03em;
+  line-height: 1;
+}
+.pass-route li:first-child b,
+.pass-route li:last-child b {
+  opacity: 0.72;
+}
+.pass-leg {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 14px;
+  height: 14px;
+  margin: 0 10px;
+  transform-origin: left center;
+}
+.pass-leg::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  border-top: 2px dashed rgba(255, 255, 255, 0.42);
+}
+.pass-leg::after {
+  content: "";
+  position: absolute;
+  right: -3px;
+  top: calc(50% - 3px);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #8fb8ff;
+}
+.pass-plane {
+  position: absolute;
+  left: calc(50% - 10px);
+  top: -3px;
+  width: 20px;
+  height: 20px;
+  color: #fff;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.3));
+}
+
+.ticket.boarding .ticket-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, auto)) 1fr;
+  align-items: center;
+  gap: 0;
+  padding: 12px 6px;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 8px 24px rgba(5, 20, 50, 0.25);
+}
+.ticket.boarding .ticket-fields > div {
+  padding: 0 16px;
+}
+.ticket.boarding .ticket-fields > div + div {
+  border-left: 1px solid var(--line);
+}
+.ticket.boarding .ticket-fields dd {
+  font-size: 17px;
+  white-space: nowrap;
+}
+.ticket.boarding .pass-status {
+  justify-self: end;
+  border-left: 0 !important;
+}
+
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px 6px 10px;
+  border-radius: var(--r-pill);
+  background: var(--wash);
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.25;
+}
+.status-chip::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.status-chip.ok {
+  background: var(--olive-wash);
+  color: var(--olive);
+}
+.status-chip.warn {
+  background: var(--coral-wash);
+  color: var(--coral-deep);
+}
+
+@media (max-width: 720px) {
+  .ticket.boarding .ticket-fields {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 12px;
+    padding: 12px 4px;
+  }
+  .ticket.boarding .ticket-fields > div {
+    padding: 0 12px;
+  }
+  .ticket.boarding .ticket-fields dd {
+    font-size: 15px;
+    white-space: normal;
+  }
+  .ticket.boarding .pass-status {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    padding-top: 10px !important;
+    border-top: 1px dashed var(--line);
+  }
+  .pass-leg {
+    margin: 0 6px;
+  }
+  .pass-plane {
+    width: 16px;
+    height: 16px;
+    left: calc(50% - 8px);
+    top: -1px;
+  }
+}
+@media (max-width: 520px) {
+  .ticket.boarding .ticket-main {
+    padding: 16px 16px 16px;
+  }
+  .ticket.boarding {
+    border-radius: 18px;
+  }
+}
+.trip-hero.compact .ticket.boarding .pass-route {
+  margin-bottom: 4px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ticket.boarding {
+    animation: pass-in 520ms var(--ease-out) both;
+  }
+  @keyframes pass-in {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.985);
+    }
+  }
+  .pass-route li {
+    animation: none;
+  }
+  .pass-route b {
+    display: inline-block;
+    animation: code-in 420ms var(--ease-out) backwards;
+    animation-delay: calc(140ms + var(--i) * 90ms);
+  }
+  .pass-leg {
+    animation: leg-draw 380ms var(--ease-out) backwards;
+    animation-delay: calc(60ms + var(--i) * 90ms);
+  }
+  @keyframes leg-draw {
+    from {
+      transform: scaleX(0);
+      opacity: 0;
+    }
+  }
+  .pass-plane {
+    animation: plane-glide 1100ms cubic-bezier(0.33, 0.9, 0.3, 1) 420ms backwards;
+  }
+  @keyframes plane-glide {
+    from {
+      opacity: 0;
+      transform: translateX(-220%);
+    }
+  }
+  .ticket.boarding .ticket-fields {
+    animation: strip-up 480ms var(--ease-out) 260ms backwards;
+  }
+  @keyframes strip-up {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+}
+.ticket.boarding .ticket-fields > div {
+  display: grid;
+  gap: 2px;
+}
+@media (max-width: 560px) {
+  /* Home is the same airport at both ends, so a phone drops it and keeps the cities. */
+  .pass-route li:first-child,
+  .pass-route li:last-child {
+    display: none;
+  }
+  .pass-route li:nth-child(2) .pass-leg {
+    display: none;
+  }
+  .pass-route b {
+    font-size: 21px;
+  }
+  .ticket.boarding .ticket-actions .btn {
+    min-height: 38px;
+  }
+}
+.trip-hero.compact .ticket.boarding .ticket-fields {
+  display: none;
+}
+.trip-hero.compact .ticket.boarding .pass-route {
+  margin: 10px 0 0;
+}
+.ticket.boarding .ticket-fields {
+  align-items: start;
+}
+@media (max-width: 720px) {
+  .ticket.boarding .ticket-fields {
+    grid-template-columns: 1.35fr 0.85fr 1.2fr;
+  }
+}
+@media (max-width: 560px) {
+  .pass-route li:nth-child(2) {
+    flex: 0 0 auto;
+  }
+  .ticket.boarding .ticket-fields > div {
+    padding: 0 10px;
+  }
+}

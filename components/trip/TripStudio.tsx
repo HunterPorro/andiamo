@@ -286,6 +286,7 @@ export function TripStudio({
           travelers={bundle.members.length}
           estimate={estimate}
           fit={fit}
+          budgetKnown={Boolean(plan.cost && budget?.ok)}
           onHome={() => setTab("group")}
           onInvite={() => setInviteOpen(true)}
           switcher={
@@ -479,7 +480,18 @@ export function TripStudio({
         />
       )}
 
-      <nav className="dock" aria-label="Sections">
+      <nav
+        className="dock"
+        aria-label="Sections"
+        style={{
+          ["--n" as string]: TABS.length,
+          ["--at" as string]: Math.max(
+            0,
+            TABS.findIndex(([id]) => id === tab),
+          ),
+        }}
+      >
+        <span className="dock-pill" aria-hidden="true" />
         {TABS.map(([id, label]) => (
           <button
             key={id}
