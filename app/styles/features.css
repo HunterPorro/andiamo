@@ -587,12 +587,12 @@
   color: #fff;
 }
 .booked-list li[data-kind="stay"] .booked-kind {
-  background: linear-gradient(120deg, #3d5520, #5c7d33);
+  background: linear-gradient(120deg, #0f2b5c, #163f86);
   color: #fff;
 }
 .booked-list li[data-kind="tour"] .booked-kind,
 .booked-list li[data-kind="meal"] .booked-kind {
-  background: linear-gradient(120deg, #8a2a1d, #b7442f);
+  background: linear-gradient(120deg, #1d5bb8, #3b7bd4);
   color: #fff;
 }
 .booked-body {

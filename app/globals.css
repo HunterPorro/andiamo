@@ -262,9 +262,9 @@ a.btn {
   opacity: 0.45;
 }
 .chip.on {
-  background: var(--sea-wash);
-  color: var(--sea-deep);
-  border-color: var(--sea-tint);
+  background: var(--sea-deep);
+  color: #fff;
+  border-color: var(--sea-deep);
 }
 .heart.on {
   background: var(--coral-wash);
@@ -4171,6 +4171,9 @@ select:focus-visible {
       0 1px 0 rgba(255, 255, 255, 0.8) inset,
       0 10px 30px rgba(21, 35, 58, 0.18),
       0 2px 6px rgba(21, 35, 58, 0.08);
+  }
+  .dock {
+    z-index: 1100;
   }
   .dock-pill {
     position: absolute;
