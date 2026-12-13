@@ -167,46 +167,12 @@
   padding-bottom: 18px;
   border-bottom: 1px solid var(--line);
 }
-.seg {
-  border: 0;
-  padding: 0;
-  margin: 0;
-  min-width: 0;
-}
-.seg legend,
 .finder-budget > span {
   font-size: 13px;
   font-weight: 650;
   color: var(--ink-soft);
   margin-bottom: 6px;
   padding: 0;
-}
-.seg > div {
-  display: flex;
-  padding: 3px;
-  gap: 2px;
-  background: var(--wash);
-  border-radius: 10px;
-}
-.seg button {
-  flex: 1;
-  min-height: 40px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  font-weight: 650;
-  font-size: 14px;
-  color: var(--ink-soft);
-  white-space: nowrap;
-  padding: 0 8px;
-  transition:
-    background-color 150ms ease,
-    color 150ms ease;
-}
-.seg button[aria-pressed="true"] {
-  background: var(--paper);
-  color: var(--ink);
-  box-shadow: 0 1px 3px rgba(21, 35, 58, 0.14);
 }
 .finder-budget {
   display: grid;
@@ -576,7 +542,7 @@
   .finder-nav nav a:not(.btn) {
     display: none;
   }
-  .seg button {
+  .segmented button {
     font-size: 13px;
     padding: 0 4px;
   }

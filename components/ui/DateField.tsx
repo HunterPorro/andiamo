@@ -31,6 +31,7 @@ export function DateField({
   ariaLabel,
   placeholder = "Pick a date",
   fallbackMonth = "2027-06-01",
+  from,
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -39,6 +40,8 @@ export function DateField({
   ariaLabel?: string;
   placeholder?: string;
   fallbackMonth?: string;
+  /** The start of a range (the outbound date for a return), marked on the calendar. */
+  from?: string;
 }) {
   const trigger = useRef<HTMLButtonElement>(null);
   const grid = useRef<HTMLDivElement>(null);
@@ -88,7 +91,11 @@ export function DateField({
     else if (e.key === "PageUp") monthShift(-1);
     else if (e.key === "PageDown") monthShift(1);
     else if (e.key === "Enter" || e.key === " ") choose(focus);
-    else return;
+    else if (e.key === "Tab") {
+      setOpen(false);
+      trigger.current?.focus();
+      return;
+    } else return;
     e.preventDefault();
   };
 
@@ -145,26 +152,31 @@ export function DateField({
           ))}
         </div>
         <div ref={grid} role="grid" aria-label={`${MONTHS[m]} ${y}`} className={`cal-grid ${dir}`} key={`${y}-${m}`} onKeyDown={onKey}>
-          {cells.map((d, i) =>
-            d ? (
-              <button
-                key={d}
-                type="button"
-                role="gridcell"
-                tabIndex={d === focus ? 0 : -1}
-                data-focus={d === focus ? "1" : undefined}
-                aria-selected={d === value}
-                aria-label={parse(d).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })}
-                disabled={!allowed(d)}
-                className={`cal-day ${d === value ? "on" : ""}`}
-                onClick={() => choose(d)}
-              >
-                {Number(d.slice(8))}
-              </button>
-            ) : (
-              <span key={`b${i}`} />
-            ),
-          )}
+          {Array.from({ length: cells.length / 7 }, (_, w) => (
+            <div role="row" key={w} className="cal-row">
+              {cells.slice(w * 7, w * 7 + 7).map((d, j) => {
+                const i = w * 7 + j;
+                return d ? (
+                  <button
+                    key={d}
+                    type="button"
+                    role="gridcell"
+                    tabIndex={d === focus ? 0 : -1}
+                    data-focus={d === focus ? "1" : undefined}
+                    aria-selected={d === value}
+                    aria-label={parse(d).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })}
+                    disabled={!allowed(d)}
+                    className={`cal-day ${d === value ? "on" : ""} ${from && d === from ? "from" : ""} ${from && value && d > from && d < value ? "span" : ""}`}
+                    onClick={() => choose(d)}
+                  >
+                    {Number(d.slice(8))}
+                  </button>
+                ) : (
+                  <span key={`b${i}`} role="gridcell" />
+                );
+              })}
+            </div>
+          ))}
         </div>
       </Popover>
     </>

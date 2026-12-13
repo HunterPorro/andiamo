@@ -100,7 +100,12 @@ export function Popover({
             : { visibility: "hidden" }
         }
       >
-        <div className="pop-grab" aria-hidden="true" />
+        <div className="pop-sheet-head">
+          <strong>{label}</strong>
+          <button type="button" className="textbtn" onClick={() => onClose(true)}>
+            Done
+          </button>
+        </div>
         {children}
       </div>
     </>,

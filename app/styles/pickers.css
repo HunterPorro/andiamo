@@ -81,9 +81,6 @@
 .pop.up {
   transform-origin: bottom left;
 }
-.pop-grab {
-  display: none;
-}
 @media (prefers-reduced-motion: no-preference) {
   .pop {
     animation: pop-in 180ms var(--ease-out);
@@ -256,14 +253,6 @@
     padding: 8px 16px calc(14px + env(safe-area-inset-bottom));
     transform-origin: bottom center;
   }
-  .pop-grab {
-    display: block;
-    width: 38px;
-    height: 5px;
-    border-radius: 3px;
-    background: var(--line-strong);
-    margin: 2px auto 10px;
-  }
   .pick-list {
     max-height: 55vh;
   }
@@ -387,4 +376,55 @@
 .inline-controls .segmented {
   flex: 1 1 240px;
   max-width: 420px;
+}
+
+/* Calendar rows and ranges */
+.cal-row {
+  display: contents;
+}
+.cal-day {
+  border-radius: 12px;
+}
+.cal-day.span {
+  background: var(--sea-wash);
+  border-radius: 4px;
+}
+.cal-day.from {
+  box-shadow: inset 0 0 0 2px var(--sea-deep);
+}
+
+/* Sheet header: shows on phones only, where the sheet covers the field it belongs to. */
+.pop-sheet-head {
+  display: none;
+}
+@media (max-width: 560px) {
+  .pop-sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 2px 10px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--line);
+  }
+  .pop-sheet-head strong {
+    font-size: 16px;
+  }
+  .pop-sheet-head .textbtn {
+    border: 0;
+    min-height: 40px;
+    color: var(--sea);
+    font-weight: 700;
+    background: transparent;
+  }
+  .segmented button {
+    padding: 0 6px;
+    font-size: 13.5px;
+  }
+  /* The fare-by-day strip runs past the edge, so it fades out to show there is more. */
+  .calstrip {
+    mask-image: linear-gradient(90deg, #000 82%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, #000 82%, transparent);
+    padding-right: 32px;
+  }
 }

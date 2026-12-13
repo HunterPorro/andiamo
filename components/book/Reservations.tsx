@@ -186,7 +186,7 @@ export function Reservations({
           {kind === "stay" && (
             <label>
               Check out
-              <DateField ariaLabel="Check out" value={endDate} min={addDays(date, 1)} onChange={setEndDate} />
+              <DateField ariaLabel="Check out" value={endDate} min={addDays(date, 1)} from={date} onChange={setEndDate} />
             </label>
           )}
           <label>

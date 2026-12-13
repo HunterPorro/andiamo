@@ -62,8 +62,12 @@ export function Select<T extends string>({
     else if (e.key === "Home") setActive(0);
     else if (e.key === "End") setActive(options.length - 1);
     else if (e.key === "Enter" || e.key === " ") pick(active);
-    else if (e.key === "Tab") close(false);
-    else if (e.key.length === 1) {
+    else if (e.key === "Tab") {
+      // Hand focus back to the field first, so Tab carries on to the next field in the form.
+      setOpen(false);
+      trigger.current?.focus();
+      return;
+    } else if (e.key.length === 1) {
       const now = Date.now();
       typed.current = { text: (now - typed.current.at < 600 ? typed.current.text : "") + e.key.toLowerCase(), at: now };
       const hit = options.findIndex((o) => o.label.toLowerCase().startsWith(typed.current.text));

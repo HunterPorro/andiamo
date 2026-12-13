@@ -101,6 +101,7 @@ export function SurveyPanel({
           <DateField
             ariaLabel="Last day you can travel"
             min={form.freeFrom || WINDOW_START}
+            from={form.freeFrom}
             max={WINDOW_END}
             value={form.freeTo}
             onChange={(v) => patch({ freeTo: v })}

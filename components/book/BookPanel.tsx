@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { CITIES } from "@/lib/catalog";
 import { airlineMark, durationLabel, stopsLabel, type Fare } from "@/lib/fares";
 import { addDays, buildPlan, initialStops, money, overlapInfo, pretty } from "@/lib/logic";
@@ -89,6 +89,7 @@ export function BookPanel({
   const [fares, setFares] = useState<Fare[]>([]);
   const [sample, setSample] = useState(true);
   const [calendar, setCalendar] = useState<{ date: string; price: number }[]>([]);
+  const stripRef = useRef<HTMLDivElement>(null);
   const prices = calendar.map((day) => day.price);
   const cheapestDay = prices.length ? Math.min(...prices) : 0;
   const dearestDay = prices.length ? Math.max(...prices) : 0;
@@ -119,6 +120,11 @@ export function BookPanel({
   const [tier, setTier] = useState("mid");
   const [nights, setNights] = useState(firstGap?.nights || 3);
   const [depart, setDepart] = useState(tripWindow?.start || "2027-06-05");
+  useEffect(() => {
+    const strip = stripRef.current;
+    const on = strip?.querySelector<HTMLElement>("button.on");
+    if (strip && on) strip.scrollTo({ left: on.offsetLeft - strip.clientWidth / 2 + on.offsetWidth / 2, behavior: "smooth" });
+  }, [depart, calendar]);
   const [stayFrom, setStayFrom] = useState(firstGap?.date || tripWindow?.start || "2027-06-05");
   const [note, setNote] = useState<string | null>(null);
   const [fareError, setFareError] = useState<string | null>(null);
@@ -225,7 +231,7 @@ export function BookPanel({
             </label>
             <label>
               Return
-              <DateField ariaLabel="Return" value={ret} min={depart} onChange={setRet} />
+              <DateField ariaLabel="Return" value={ret} min={depart} from={depart} onChange={setRet} />
             </label>
             <label>
               Travelers
@@ -238,7 +244,7 @@ export function BookPanel({
               Search
             </button>
           </form>
-          <div className="calstrip" aria-label="Lowest fare per person by departure day">
+          <div className="calstrip" ref={stripRef} aria-label="Lowest fare per person by departure day">
             {calendar.map((day) => (
               <button
                 key={day.date}
@@ -272,6 +278,7 @@ export function BookPanel({
               onChange={setStops}
             />
           </div>
+          {from === "PHL" && <p className="fine">Fares from New York and Newark are included too, marked with where they leave from.</p>}
           {loading && (
             <div className="skel-list" role="status" aria-label="Loading fares">
               <div className="skel skel-row" />
