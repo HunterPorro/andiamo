@@ -29,10 +29,6 @@ const SLIDES: { routeId: string; title: string; cityId: string; place: string; c
 const HOLD_MS = 7000;
 
 /** The catalog photos are card-sized. A full-bleed hero asks the source for a bigger original. */
-function large(url: string) {
-  return url.replace(/([?&])w=\d+/, "$1w=2400").replace("/1280px-", "/2560px-");
-}
-
 /**
  * The full-bleed opening: destination photos crossfade behind the headline, and the trips
  * underneath them are the controls. It moves on by itself unless someone is reading or pointing.
@@ -89,7 +85,7 @@ export function HeroReel({
           const country = city?.country === "Greece" ? "greece" : "italy";
           return (
             <div key={item.routeId} className={index === active ? `reel-photo ${country} on` : `reel-photo ${country}`}>
-              {city && <Image src={large(item.src || city.image)} alt="" fill priority={index === 0} sizes="100vw" />}
+              {city && <Image src={item.src || city.image} alt="" fill priority={index === 0} sizes="100vw" />}
             </div>
           );
         })}
