@@ -338,7 +338,7 @@ export function TripStudio({
           </button>
         </div>
       </div>
-      {heartTip && !showOnboard && (tab === "group" || (tab === "explore" && explore === "routes")) && (
+      {heartTip && !showOnboard && ((tab === "group" && me) || (tab === "explore" && explore === "routes")) && (
         <div className="callout heart-tip">
           <p>
             <strong>A heart is a vote.</strong> Tap it on a city or a thing to do, and the group can see you want it. It does not book

@@ -13,7 +13,7 @@ export type Fare = {
 };
 
 const AIRLINES = [
-  { airline: "Norse", from: "JFK", stops: 1, minutes: 680, price: 780 },
+  { airline: "Norse", from: "JFK", stops: 0, minutes: 545, price: 780 },
   { airline: "American", from: "PHL", stops: 1, minutes: 760, price: 1190 },
   { airline: "Delta", from: "JFK", stops: 0, minutes: 520, price: 1460 },
   { airline: "United", from: "EWR", stops: 1, minutes: 710, price: 1040 },

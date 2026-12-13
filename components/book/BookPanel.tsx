@@ -59,7 +59,24 @@ export function BookPanel({
 }) {
   const [lane, setLane] = useState<Lane>("flights");
   const people = Math.max(1, bundle.members.length || 5);
-  const tripEnd = overlapInfo(bundle.members).best.at(-1) || "2027-06-13";
+  // Flights default to the plan's own first and last day, so the fare search matches the trip.
+  const tripWindow = useMemo(() => {
+    const plan = buildPlan(bundle.members, bundle.hearts, bundle.trip.route);
+    const planStops = initialStops(plan);
+    const nightsTotal = planStops.reduce((sum, stop) => sum + stop.nights, 0);
+    if (!nightsTotal) return null;
+    // The first night the plan spends in each city, so picking a city in Stays moves the check-in with it.
+    const firstNight = new Map<string, { date: string; nights: number }>();
+    for (const card of buildDayCards(planStops, plan.start)) {
+      if (!card.cityId || card.date >= addDays(plan.start, nightsTotal)) continue;
+      const seen = firstNight.get(card.city);
+      if (!seen) firstNight.set(card.city, { date: card.date, nights: 1 });
+      else if (addDays(seen.date, seen.nights) === card.date) seen.nights += 1;
+    }
+    return { start: plan.start, end: addDays(plan.start, nightsTotal), firstNight };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const tripEnd = tripWindow?.end || overlapInfo(bundle.members).best.at(-1) || "2027-06-13";
   const [from, setFrom] = useState("PHL");
   const [ret, setRet] = useState(tripEnd);
   const [openJaw, setOpenJaw] = useState(true);
@@ -98,7 +115,8 @@ export function BookPanel({
   const [city, setCity] = useState(firstGap && CITIES.some((c) => c.name === firstGap.city) ? firstGap.city : "Rome");
   const [tier, setTier] = useState("mid");
   const [nights, setNights] = useState(firstGap?.nights || 3);
-  const [depart, setDepart] = useState(firstGap?.date || "2027-06-05");
+  const [depart, setDepart] = useState(tripWindow?.start || "2027-06-05");
+  const [stayFrom, setStayFrom] = useState(firstGap?.date || tripWindow?.start || "2027-06-05");
   const [note, setNote] = useState<string | null>(null);
   const [fareError, setFareError] = useState<string | null>(null);
 
@@ -160,7 +178,7 @@ export function BookPanel({
   const stay = TIERS.find((row) => row.id === tier) || TIERS[2];
   const stayTotal = stay.nightly * nights * people;
   const cityRow = CITIES.find((row) => row.name === city);
-  const checkout = shift(depart, nights);
+  const checkout = shift(stayFrom, nights);
 
   return (
     <div className="stack">
@@ -350,7 +368,7 @@ export function BookPanel({
             <h2>A place in {city}</h2>
           )}
           <p className="lede-line">
-            {nights === 1 ? "1 night" : `${nights} nights`} from {pretty(depart)} for {people}. {stay.label} runs about{" "}
+            {nights === 1 ? "1 night" : `${nights} nights`} from {pretty(stayFrom)} for {people}. {stay.label} runs about{" "}
             {money(stay.nightly)} a night each, so about <strong>{money(stayTotal)}</strong> for the group.
           </p>
           {firstGap ? (
@@ -367,7 +385,14 @@ export function BookPanel({
                   className={city === row.name ? "chip on" : "chip"}
                   type="button"
                   aria-pressed={city === row.name}
-                  onClick={() => setCity(row.name)}
+                  onClick={() => {
+                    setCity(row.name);
+                    const inPlan = tripWindow?.firstNight.get(row.name);
+                    if (inPlan) {
+                      setStayFrom(inPlan.date);
+                      setNights(inPlan.nights);
+                    }
+                  }}
                 >
                   {row.name}
                 </button>
@@ -412,7 +437,7 @@ export function BookPanel({
             <StaysLane
               city={cityRow}
               tier={tier}
-              checkin={depart}
+              checkin={stayFrom}
               checkout={checkout}
               people={people}
               nights={nights}

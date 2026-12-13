@@ -134,6 +134,10 @@ function homeSlots(homeNote: string): Record<SlotName, string> {
   if (/^Morning ferry/.test(homeNote)) {
     return { morning: homeNote, afternoon: "Flight home. Check-in closes about an hour before.", evening: "In the air." };
   }
+  // An island hop to Athens is the morning; the long flight home leaves from there.
+  if (/^Short morning flight/.test(homeNote)) {
+    return { morning: homeNote, afternoon: "Connect in Athens for the flight home.", evening: "In the air." };
+  }
   return { morning: "Leave for the airport with time to spare.", afternoon: homeNote, evening: "In the air." };
 }
 
