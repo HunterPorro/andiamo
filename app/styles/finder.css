@@ -635,3 +635,194 @@
   color: var(--ink-soft);
   font-weight: 600;
 }
+
+/* Plan tab: one summary card with the route map beside the numbers */
+.plan-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.plan-map {
+  position: relative;
+  min-height: 420px;
+  background: var(--wash);
+}
+.plan-map .leaflet-container,
+.plan-map .finder-map-wait {
+  position: absolute;
+  inset: 0;
+}
+.plan-map img {
+  object-fit: cover;
+}
+.plan-sum {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 26px 28px;
+}
+.plan-sum h2 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.plan-when {
+  margin: 0;
+  color: var(--ink-soft);
+}
+.plan-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin-top: 4px;
+}
+.plan-price strong {
+  font-size: 34px;
+  letter-spacing: -0.02em;
+}
+.plan-price span {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+.plan-sum .fit-meter {
+  margin: 4px 0 0;
+}
+.plan-sum .fit-plan,
+.plan-sum .fit-plan.over {
+  background: var(--ink);
+}
+.plan-sum .fit-band {
+  background: color-mix(in srgb, var(--sea) 14%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--sea) 45%, transparent);
+}
+.plan-sum .fit-mid {
+  background: var(--sea);
+}
+.plan-gap {
+  margin: 0;
+  font-weight: 650;
+}
+.plan-parts {
+  display: grid;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.plan-note {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+.plan-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+.plan-locked {
+  margin: 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.settle-list {
+  margin: 10px 0 4px;
+  padding: 0;
+  list-style: none;
+  counter-reset: settle;
+}
+.settle-list li {
+  position: relative;
+  padding: 12px 0 12px 34px;
+  border-top: 1px solid var(--line);
+  line-height: 1.45;
+}
+.settle-list li::before {
+  counter-increment: settle;
+  content: counter(settle);
+  position: absolute;
+  left: 0;
+  top: 11px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  font-size: 12px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  color: var(--ink-soft);
+}
+.settle-list li.settle-alt::before {
+  content: "";
+  border-style: dashed;
+}
+.textbtn {
+  border: 0;
+  background: none;
+  padding: 6px 0;
+  font-weight: 700;
+  color: var(--sea);
+  cursor: pointer;
+}
+/* Day board transfers: same quiet row for trains, ferries and flights */
+.transfer,
+.transfer.ferry,
+.transfer.flight {
+  border: 1px solid var(--line);
+  border-style: solid;
+  background: var(--plaster);
+}
+.transfer.ferry .leg-mark,
+.transfer.flight .leg-mark {
+  color: var(--ink);
+  border-color: var(--line-strong);
+  background: var(--paper);
+}
+@media (max-width: 860px) {
+  .plan-top {
+    grid-template-columns: 1fr;
+  }
+  .plan-map {
+    min-height: 260px;
+  }
+  .plan-sum {
+    padding: 20px;
+  }
+}
+/* Booked chips on the day board: one neutral style; a clash gets an outline, not a red fill */
+.day-booked li,
+.day-booked li[data-kind="stay"] {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+.day-booked li[data-clash] {
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  color: var(--ink);
+}
+.day-booked li[data-clash]::before {
+  content: "Check: ";
+  font-weight: 700;
+}
+.ticket-fit {
+  color: var(--ink-soft);
+}
+.plan-top + .card .board-head,
+.card .split.board-head {
+  align-items: flex-start;
+}
+.card .split.board-head > .btn {
+  align-self: flex-start;
+  flex: none;
+}
+@media (max-width: 520px) {
+  .plan-sum .fdetail-parts {
+    grid-template-columns: 1fr;
+  }
+}

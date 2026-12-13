@@ -1,9 +1,10 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { DEST_SHOTS } from "@/lib/places";
 import { TIER_LABEL, cityById, destById } from "@/lib/catalog";
+import { routeBySpec } from "@/lib/routes";
 import { buildDayCards } from "@/lib/days";
 import { nudgeLine, tally } from "@/lib/polls";
 import {
@@ -15,7 +16,6 @@ import {
   buildPlan,
   costImpact,
   daysFromStops,
-  fitAgainst,
   flightHref,
   initialStops,
   midpoint,
@@ -28,13 +28,18 @@ import {
   pretty,
   PRICE_NOTE,
   stayHref,
-  type Cost,
   type PlanStop,
 } from "@/lib/logic";
 import type { Bundle, Member } from "@/lib/types";
 import { tripApi } from "@/lib/api";
 import { DayBoard } from "@/components/plan/DayBoard";
-import { CostLead } from "@/components/ui/CostLead";
+
+const FinderMap = dynamic(() => import("@/components/map/FinderMap").then((m) => m.FinderMap), {
+  ssr: false,
+  loading: () => <div className="finder-map-wait" />,
+});
+
+const SETTLE_SHOWN = 3;
 
 export function PlanPanel({
   bundle,
@@ -60,6 +65,7 @@ export function PlanPanel({
   const [loading, setLoading] = useState(false);
   const [lockedUrl, setLockedUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [allSettle, setAllSettle] = useState(false);
   const sig = `${plan.winnerId}|${plan.routeId}|${plan.start}|${plan.weeks}`;
 
   useEffect(() => {
@@ -198,59 +204,120 @@ export function PlanPanel({
     : null;
   const diff = suggestion ? planDiff(stops, suggestion.stops) : [];
 
+  const spec = stops.every((stop) => stop.cityId) ? stops.map((stop) => `${stop.cityId}:${stop.nights}`).join(",") : "";
+  const mapRoute = spec ? routeBySpec(spec) : null;
+  const ceiling = plan.budget?.ok ? plan.budget.ceiling : null;
+  const mid = midpoint(cost.total);
+  const gap = ceiling != null ? Math.round((mid - ceiling) / 50) * 50 : null;
+  const parts: [string, string, { lo: number; hi: number }][] = [
+    ["flights", "Flights", cost.flights],
+    ["beds", "Beds", cost.lodging],
+    ["food", "Food", cost.food],
+    ["getting", "Getting around", cost.transport],
+  ];
+  const partTotal = parts.reduce((sum, [, , r]) => sum + midpoint(r), 0) || 1;
+  const pollLines = bundle.polls
+    .map((poll) => {
+      const result = tally(poll, bundle.votes);
+      if (!result.leader && !result.tied) return null;
+      return `${poll.question} ${result.leader ? `${result.leader.label} is ahead.` : "The vote is tied."} ${nudgeLine(poll, bundle.votes, bundle.members)}`;
+    })
+    .filter(Boolean) as string[];
+  const settle = [...plan.conflicts, ...pollLines];
+  const shownSettle = allSettle ? settle : settle.slice(0, SETTLE_SHOWN);
+
   return (
     <div className="stack">
-      <section className="card no-print">
-        <div className="plan-hero">
-          <Image
-            src={DEST_SHOTS[winner.id]?.src || winner.image}
-            alt={DEST_SHOTS[winner.id]?.alt || winner.name}
-            fill
-            sizes="(max-width: 860px) 100vw, 1120px"
-          />
-          <span className="credit corner">
-            <button
-              type="button"
-              className="credit-btn light"
-              aria-label={`Photo credit: ${DEST_SHOTS[winner.id]?.credit || "Photo"}`}
-              title={DEST_SHOTS[winner.id]?.credit || "Photo"}
-            >
-              i
-            </button>
-          </span>
+      <section className="card plan-top no-print">
+        <div className="plan-map">
+          {mapRoute ? (
+            <FinderMap quiet routeOnly routes={[]} active={mapRoute} framed={mapRoute} include={[]} onCity={() => undefined} />
+          ) : (
+            <Image src={winner.image} alt={winner.name} fill sizes="(max-width: 860px) 100vw, 600px" />
+          )}
         </div>
-        <div className="kicker">Per person, from everyone’s answers</div>
-        <h2>{winner.name}</h2>
-        <div aria-live="polite">
-          <CostLead cost={cost} ceiling={plan.budget?.ok ? plan.budget.ceiling : null} />
-        </div>
-        <BudgetMeter planLo={cost.total.lo} planHi={cost.total.hi} members={bundle.members} />
-        <p className="muted">
-          {nightsWord(nights)}, {TIER_LABEL[plan.lodging].toLowerCase()} lodging, {pretty(plan.start)} to {pretty(end)}.{" "}
-          {cost.official ? "This is the researched total." : "Scaled from the researched week as the nights change."} Not a quote.
-        </p>
-        {plan.why.map((line) => (
-          <p key={line}>{line}</p>
-        ))}
-      </section>
-      {(plan.conflicts.length > 0 || alt) && (
-        <section className="card no-print">
-          <h2>Where the group will argue</h2>
-          <ul className="argue-list">
-            {plan.conflicts.map((c) => (
-              <li key={c}>{c}</li>
-            ))}
-          </ul>
-          {alt && (
-            <div className="callout ok">
-              <strong>If nobody stretches: {alt.name}.</strong> {plan.alternativeWhy}
+        <div className="plan-sum">
+          <h2>{stops.map((stop) => stop.name).join(", ")}</h2>
+          <p className="plan-when">
+            {nightsWord(nights)}, {pretty(plan.start)} to {pretty(end)}, {TIER_LABEL[plan.lodging].toLowerCase()} stays
+          </p>
+          <div className="plan-price" aria-live="polite">
+            <strong>{moneyEur(mid)}</strong>
+            <span>per person, roughly. Range {moneyRangeEur(cost.total)}.</span>
+          </div>
+          <BudgetMeter planLo={cost.total.lo} planHi={cost.total.hi} members={bundle.members} />
+          {gap != null && (
+            <p className="plan-gap">
+              {gap > 0
+                ? `About ${money(gap)} a person more than the group's limit of ${money(ceiling!)}.`
+                : `Inside the group's limit of ${money(ceiling!)}.`}
+            </p>
+          )}
+          <div className="plan-parts">
+            <div className="fdetail-bar" aria-hidden="true">
+              {parts.map(([key, , r]) => (
+                <i key={key} className={key} style={{ flexGrow: midpoint(r) / partTotal }} />
+              ))}
             </div>
+            <dl className="fdetail-parts">
+              {parts.map(([key, label, r]) => (
+                <div key={key} className={key}>
+                  <dt>{label}</dt>
+                  <dd>{moneyRangeEur(r).replace(/ \(.*\)$/, "")}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <p className="plan-note">{PRICE_NOTE}</p>
+          <div className="plan-actions">
+            <button className="btn primary" type="button" onClick={lockPlan}>
+              Lock and share the plan
+            </button>
+            <button className="btn" type="button" onClick={downloadIcs}>
+              Add to calendar
+            </button>
+            <button className="btn" type="button" onClick={() => window.print()}>
+              Print
+            </button>
+          </div>
+          {lockedUrl && (
+            <p className="plan-locked" role="status">
+              Locked. {copied ? "The read-only link is copied." : "The read-only link:"}{" "}
+              <a href={lockedUrl}>{lockedUrl.replace(/^https?:\/\/[^/]+/, "")}</a>
+            </p>
+          )}
+        </div>
+      </section>
+      {(settle.length > 0 || alt) && (
+        <section className="card no-print">
+          <h2>Still to settle</h2>
+          <ol className="settle-list">
+            {shownSettle.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+            {alt && (allSettle || settle.length <= SETTLE_SHOWN) && (
+              <li className="settle-alt">
+                If nobody stretches, {alt.name} fits everyone. {plan.alternativeWhy}
+              </li>
+            )}
+          </ol>
+          {settle.length > SETTLE_SHOWN && (
+            <button type="button" className="textbtn" onClick={() => setAllSettle((v) => !v)}>
+              {allSettle ? "Show less" : `Show ${settle.length - SETTLE_SHOWN + (alt ? 1 : 0)} more`}
+            </button>
           )}
         </section>
       )}
       <section className="card no-print">
-        <h2>Cities</h2>
-        <p className="muted">Drag the handle, or use the arrows. Nights update the estimate above.</p>
+        <div className="split board-head">
+          <div>
+            <h2>Stops</h2>
+            <p className="muted">Drag to reorder. Nights change the price above.</p>
+          </div>
+          <button className="btn" type="button" onClick={ask} disabled={loading}>
+            {loading ? "Looking…" : "Suggest a change"}
+          </button>
+        </div>
         <div className="stop-list" role="list">
           {stops.map((stop, index) => (
             <div
@@ -316,15 +383,6 @@ export function PlanPanel({
             </div>
           ))}
         </div>
-      </section>
-      <section className="card no-print">
-        <h2>Second opinion</h2>
-        <p className="muted">
-          Get one suggested change to the cities and nights above, with what it does to the cost. Take it or leave it.
-        </p>
-        <button className="btn primary" type="button" onClick={ask} disabled={loading}>
-          {loading ? "Looking…" : "Suggest a change"}
-        </button>
         {suggestion && (
           <div className="diff">
             <p className="kicker">{suggestion.source === "grok" ? "From Grok" : "Built-in suggestion"}</p>
@@ -363,40 +421,7 @@ export function PlanPanel({
             {winner.name}, {pretty(plan.start)} to {pretty(end)}
           </p>
         </div>
-        <div className="split board-head no-print">
-          <h2>Day by day</h2>
-          <div className="links">
-            <button className="btn primary" type="button" onClick={lockPlan}>
-              Lock the plan
-            </button>
-            <button className="btn" type="button" onClick={downloadIcs}>
-              Add to calendar
-            </button>
-            <button className="btn" type="button" onClick={() => window.print()}>
-              Print itinerary
-            </button>
-          </div>
-        </div>
-        {lockedUrl && (
-          <div className="callout ok">
-            <strong>Locked.</strong> This link is the itinerary, read-only, for the group chat.
-            {copied ? " Copied." : ""}
-            <div>
-              <a href={lockedUrl}>{lockedUrl.replace(/^https?:\/\/[^/]+/, "")}</a>
-            </div>
-          </div>
-        )}
-        <CostSplit cost={cost} people={bundle.members.length || 1} ceiling={plan.budget?.ok ? plan.budget.ceiling : null} />
-        {bundle.polls.map((poll) => {
-          const result = tally(poll, bundle.votes);
-          if (!result.leader && !result.tied) return null;
-          return (
-            <div className="callout" key={poll.id}>
-              <strong>{poll.question}</strong> {result.leader ? `${result.leader.label} is ahead.` : "The vote is tied."}{" "}
-              {nudgeLine(poll, bundle.votes, bundle.members)}
-            </div>
-          );
-        })}
+        <h2 className="no-print">Day by day</h2>
         <DayBoard
           stops={stops}
           start={plan.start}
@@ -431,23 +456,17 @@ function BudgetMeter({ planLo, planHi, members }: { planLo: number; planHi: numb
   const high = Math.max(scale.high, Math.ceil(planHi / 500) * 500);
   const at = (value: number) => `${((value - low) / (high - low)) * 100}%`;
   const mid = (planLo + planHi) / 2;
-  const over = mid - budget.ceiling;
   return (
     <figure className="fit-meter">
       <div className="fit-track">
         <i className="fit-band" style={{ left: at(budget.floor), width: `calc(${at(budget.ceiling)} - ${at(budget.floor)})` }} />
-        <i className={over > 0 ? "fit-plan over" : "fit-plan"} style={{ left: at(planLo), width: `calc(${at(planHi)} - ${at(planLo)})` }} />
+        <i className="fit-plan" style={{ left: at(planLo), width: `calc(${at(planHi)} - ${at(planLo)})` }} />
         <i className="fit-mid" style={{ left: at(mid) }} />
       </div>
       <div className="fit-axis" aria-hidden="true">
         <span style={{ left: at(budget.ceiling) }}>Limit {money(budget.ceiling)}</span>
         <span style={{ left: at(mid) }}>This plan {money(mid)}</span>
       </div>
-      <figcaption className="muted">
-        {over > 0
-          ? `The bar is the full estimate. Its middle is ${money(over)} past ${money(budget.ceiling)}, the most everyone can spend.`
-          : `The middle of the estimate sits inside the ${money(budget.floor)}–${money(budget.ceiling)} everyone can spend.`}
-      </figcaption>
     </figure>
   );
 }
@@ -465,32 +484,6 @@ function planDiff(current: PlanStop[], next: PlanStop[]) {
     if (from !== to) lines.push({ label: stop.name, from, to });
   });
   return lines.filter((line) => line.from !== line.to);
-}
-
-function CostSplit({ cost, people, ceiling }: { cost: Cost; people: number; ceiling: number | null }) {
-  const mid = midpoint(cost.total);
-  const fit = ceiling != null ? fitAgainst(mid, ceiling) : null;
-  const rows: [string, { lo: number; hi: number }][] = [
-    ["Flights", cost.flights],
-    ["Lodging", cost.lodging],
-    ["Food", cost.food],
-    ["Getting around", cost.transport],
-  ];
-  return (
-    <div className="split-box">
-      <h3>Cost split</h3>
-      <p>
-        {moneyEur(mid)} per person, {moneyEur(mid * people)} for {people} {people === 1 ? "person" : "people"}.{fit ? ` ${fit}.` : ""}
-      </p>
-      {rows.map(([label, range]) => (
-        <div className="split" key={label}>
-          <span>{label}</span>
-          <span>{moneyRangeEur(range)} per person</span>
-        </div>
-      ))}
-      <p className="muted">{PRICE_NOTE} Not a bill.</p>
-    </div>
-  );
 }
 
 function GripIcon() {

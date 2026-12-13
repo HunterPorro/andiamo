@@ -87,19 +87,6 @@ export function TripStudio({
   const sentinelRef = useRef<HTMLDivElement>(null);
   const [stuck, setStuck] = useState(false);
   const [mark, setMark] = useState({ x: 0, w: 0 });
-  // No countdown until the group has dates in common: a number of days to a guessed date reads as a fact.
-  const depart = overlapInfo(bundle.members).best[0] || null;
-  const [daysOut, setDaysOut] = useState<number | null>(null);
-
-  useEffect(() => {
-    if (!depart) {
-      setDaysOut(null);
-      return;
-    }
-    const ms = Date.parse(`${depart}T00:00:00Z`) - Date.now();
-    setDaysOut(Math.max(0, Math.ceil(ms / 86400000)));
-  }, [depart]);
-
   // The underline follows the open tab, and re-measures when the window or the fonts change size.
   useEffect(() => {
     const bar = tabsRef.current;
@@ -299,7 +286,6 @@ export function TripStudio({
           travelers={bundle.members.length}
           estimate={estimate}
           fit={fit}
-          daysOut={daysOut}
           onHome={() => setTab("group")}
           onInvite={() => setInviteOpen(true)}
           switcher={

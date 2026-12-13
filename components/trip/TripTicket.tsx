@@ -10,7 +10,6 @@ type Props = {
   travelers: number;
   estimate: string;
   fit: string | null;
-  daysOut: number | null;
   onHome: () => void;
   onInvite: () => void;
   switcher: React.ReactNode;
@@ -18,14 +17,14 @@ type Props = {
 
 /**
  * The trip header, drawn as a ticket: the route the group is leaning toward, the dates that
- * work for everyone, and how far away it is. Everything on it is derived from the surveys,
+ * work for everyone, and the rough cost. Everything on it is derived from the surveys,
  * so it changes as people answer.
  */
-export function TripTicket({ tripName, stops, dates, travelers, estimate, fit, daysOut, onHome, onInvite, switcher }: Props) {
+export function TripTicket({ tripName, stops, dates, travelers, estimate, fit, onHome, onInvite, switcher }: Props) {
   const pending = stops.length === 0;
   const codes = pending ? ["PHL", "?", "PHL"] : routeCodes(stops);
   return (
-    <header className="ticket">
+    <header className="ticket no-stub">
       <div className="ticket-main">
         <div className="ticket-top">
           <button className="brand" type="button" onClick={onHome}>
@@ -33,8 +32,8 @@ export function TripTicket({ tripName, stops, dates, travelers, estimate, fit, d
           </button>
           <div className="ticket-actions">
             {switcher}
-            <button className="btn" type="button" onClick={onInvite}>
-              Invite
+            <button className="btn primary" type="button" onClick={onInvite}>
+              Invite friends
             </button>
           </div>
         </div>
@@ -67,14 +66,6 @@ export function TripTicket({ tripName, stops, dates, travelers, estimate, fit, d
           </div>
         </dl>
       </div>
-      {daysOut !== null && (
-        <div className="ticket-stub" aria-label={`${daysOut} days until the trip`}>
-          <span className="ticket-stamp">
-            <b>{daysOut}</b>
-            <span>{daysOut === 1 ? "day" : "days"} to go</span>
-          </span>
-        </div>
-      )}
     </header>
   );
 }

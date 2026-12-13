@@ -68,6 +68,7 @@ export function FinderMap({
   include,
   onCity,
   quiet = false,
+  routeOnly = false,
 }: {
   routes: PlannedRoute[];
   active: PlannedRoute | null;
@@ -77,6 +78,8 @@ export function FinderMap({
   onCity: (id: string) => void;
   /** On the home page the map sits in the scroll, so it must not grab the wheel or a swipe. */
   quiet?: boolean;
+  /** Show only the active route's stops, as on a trip's plan. */
+  routeOnly?: boolean;
 }) {
   const order = new Map(active ? active.stops.map((s, i) => [s.cityId, i + 1] as const) : []);
   return (
@@ -117,7 +120,7 @@ export function FinderMap({
           />
         </>
       )}
-      {CITIES.map((city) => {
+      {CITIES.filter((city) => !routeOnly || order.has(city.id)).map((city) => {
         const n = order.get(city.id) || null;
         const state = n ? "on" : include.includes(city.id) ? "must" : "idle";
         return (
@@ -125,7 +128,8 @@ export function FinderMap({
             key={`${city.id}-${state}-${n}`}
             position={[city.lat, city.lng]}
             icon={cityIcon(city.name, state, n, LEFT.has(city.id))}
-            keyboard
+            keyboard={!routeOnly}
+            interactive={!routeOnly}
             title={include.includes(city.id) ? `${city.name}: required. Click to drop.` : `Only show routes through ${city.name}`}
             eventHandlers={{ click: () => onCity(city.id) }}
           />

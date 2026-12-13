@@ -516,3 +516,21 @@
 .trip-hero.compact .ticket::after {
   display: none;
 }
+
+/* Trip header without the countdown stub: one column, actions easy to find top right. */
+.ticket.no-stub {
+  grid-template-columns: 1fr;
+}
+.ticket.no-stub::before,
+.ticket.no-stub::after {
+  display: none;
+}
+.ticket.no-stub .ticket-actions .btn.primary {
+  min-height: 40px;
+}
+.ticket.no-stub .switcher summary {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--paper);
+}
