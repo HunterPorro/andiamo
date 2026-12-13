@@ -40,15 +40,18 @@ export function ModeGlyph({ mode }: { mode: Mode }) {
 
 /** A thin version for small cards: color is the country, width is the nights. */
 export function RouteStripMini({ stops }: { stops: StripStop[] }) {
+  // Written out, not drawn: a row of colored segments read as decoration to testers.
   return (
-    <span className="route-mini" aria-hidden>
-      {stops.map((stop) => (
-        <i
-          key={stop.key ?? stop.cityId ?? stop.name}
-          className={stop.cityId && cityById(stop.cityId)?.country === "Greece" ? "greece" : "italy"}
-          style={{ flexGrow: stop.nights }}
-        />
-      ))}
+    <span className="route-mini-text">
+      {stops.map((stop, index) => {
+        const name = stop.name ?? (stop.cityId ? cityById(stop.cityId)?.name : undefined) ?? stop.cityId ?? "";
+        return (
+          <span key={stop.key ?? stop.cityId ?? stop.name}>
+            {name} {index === 0 ? `${stop.nights} ${stop.nights === 1 ? "night" : "nights"}` : stop.nights}
+            {index < stops.length - 1 ? ", " : ""}
+          </span>
+        );
+      })}
     </span>
   );
 }

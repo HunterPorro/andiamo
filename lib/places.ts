@@ -246,7 +246,7 @@ export const PLACES: Record<string, Place> = {
       },
       {
         tier: "Mid-range",
-        tip: "Split a flat in Monti or Trastevere four ways. Monti puts you between the Colosseum and a real dinner street. Trastevere is the meal, and the walk home is the evening.",
+        tip: "Split a flat in Monti or Trastevere. Monti puts you between the Colosseum and a real dinner street. Trastevere is the meal, and the walk home is the evening.",
       },
       {
         tier: "Boutique",
@@ -281,7 +281,7 @@ export const PLACES: Record<string, Place> = {
       },
       {
         tier: "Mid-range",
-        tip: "An apartment in Oltrarno, south of the river, split four ways. You cross Ponte Vecchio when you want the museum, and you eat on your own side.",
+        tip: "An apartment in Oltrarno, south of the river, split between you. You cross Ponte Vecchio when you want the museum, and you eat on your own side.",
       },
       {
         tier: "Boutique",
@@ -347,7 +347,7 @@ export const PLACES: Record<string, Place> = {
       },
       {
         tier: "Mid-range",
-        tip: "A flat in Sorrento split four ways, and day boats out. You will not have the Positano view from the pillow. You will be able to leave.",
+        tip: "A flat in Sorrento split between you, and day boats out. You will not have the Positano view from the pillow. You will be able to leave.",
       },
       {
         tier: "Boutique",
@@ -405,7 +405,7 @@ export const PLACES: Record<string, Place> = {
       { tier: "Hostel", tip: "They exist in Fira and they are not the infinity pool. Book them early. June is when they disappear." },
       {
         tier: "Mid-range",
-        tip: "A cave house or apartment in Fira or Kamari, split four ways, no caldera. You still see the caldera. You just don’t pay to sleep on it.",
+        tip: "A cave house or apartment in Fira or Kamari, split between you, no caldera. You still see the caldera. You just don’t pay to sleep on it.",
       },
       {
         tier: "Boutique",
@@ -440,7 +440,7 @@ export const PLACES: Record<string, Place> = {
       },
       {
         tier: "Mid-range",
-        tip: "An apartment in Chora, split four ways, for the restaurants. Or one in Agios Prokopios if the beach is the whole point.",
+        tip: "An apartment in Chora, split between you, for the restaurants. Or one in Agios Prokopios if the beach is the whole point.",
       },
       {
         tier: "Boutique",
@@ -531,7 +531,10 @@ export const PLACES: Record<string, Place> = {
     gallery: [windmills],
     stays: [
       { tier: "Hostel", tip: "A dorm in town exists and it is still not cheap in June. Book it or don’t come for the nightlife version." },
-      { tier: "Mid-range", tip: "Ornos or a back street in town, split four ways. You are not on the windmill ridge. You can walk home." },
+      {
+        tier: "Mid-range",
+        tip: "Ornos or a back street in town, split between you. You are not on the windmill ridge. You can walk home.",
+      },
       { tier: "Boutique", tip: "One night, town, and then leave. A second night is how this stop eats the Portugal alternative." },
     ],
     shots: {
