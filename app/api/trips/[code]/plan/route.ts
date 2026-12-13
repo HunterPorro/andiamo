@@ -44,7 +44,7 @@ function nightsFromModel(stops: PlanStop[], nights: unknown): PlanStop[] | null 
 export async function POST(req: Request, { params }: { params: { code: string } }) {
   const bundle = await getBundle(params.code);
   if (!bundle) return Response.json({ error: "No trip with that link." }, { status: 404 });
-  const plan = buildPlan(bundle.members, bundle.hearts);
+  const plan = buildPlan(bundle.members, bundle.hearts, bundle.trip.route);
   const body = await req.json().catch(() => ({}));
   const current = asStops(body?.stops) || initialStops(plan);
   const canned = suggestEdit(current);

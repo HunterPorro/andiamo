@@ -10,5 +10,5 @@ export async function POST(req: Request) {
   if (!name || typeof name !== "string" || !name.trim()) {
     return Response.json({ error: "Name the trip." }, { status: 400 });
   }
-  return Response.json(await createTrip(name));
+  return Response.json(await createTrip(name, typeof body?.route === "string" ? body.route : undefined));
 }

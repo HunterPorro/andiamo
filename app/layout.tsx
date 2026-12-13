@@ -5,6 +5,7 @@ import "./styles/ticket.css";
 import "./styles/features.css";
 import "./styles/landing.css";
 import "./styles/states.css";
+import "./styles/finder.css";
 import { ImageFallback } from "@/components/ui/ImageFallback";
 
 // One family throughout. Schibsted Grotesk was drawn for a newspaper, so it holds up in dense

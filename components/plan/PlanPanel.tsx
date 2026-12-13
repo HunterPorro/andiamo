@@ -47,7 +47,10 @@ export function PlanPanel({
   onStaged?: () => void;
   onChange?: (bundle: Bundle) => void;
 }) {
-  const plan = useMemo(() => buildPlan(bundle.members, bundle.hearts), [bundle.members, bundle.hearts]);
+  const plan = useMemo(
+    () => buildPlan(bundle.members, bundle.hearts, bundle.trip.route),
+    [bundle.members, bundle.hearts, bundle.trip.route],
+  );
   const winner = destById(plan.winnerId);
   const alt = plan.alternativeId ? destById(plan.alternativeId) : null;
   const baseStops = useMemo(() => initialStops(plan), [plan]);

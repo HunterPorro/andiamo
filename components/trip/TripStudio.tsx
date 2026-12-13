@@ -273,7 +273,7 @@ export function TripStudio({
 
   const overlap = overlapInfo(bundle.members);
   const budget = budgetOverlap(bundle.members);
-  const plan = buildPlan(bundle.members, bundle.hearts);
+  const plan = buildPlan(bundle.members, bundle.hearts, bundle.trip.route);
   const planStops = initialStops(plan);
   const planNights = planStops.reduce((sum, stop) => sum + stop.nights, 0);
   // The header shows the trip itself (first night to the flight home), the same dates as the

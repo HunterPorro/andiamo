@@ -13,6 +13,7 @@ import fs from "fs";
 import path from "path";
 import { DEMO_CODE, demoData } from "./demo";
 import { RESERVATION_KINDS } from "./reservations";
+import { cityById } from "./catalog";
 import type {
   ActivityEvent,
   ActivityVerb,
@@ -274,6 +275,20 @@ function logActivity(db: DB, tripId: string, memberId: string | null, verb: Acti
   db.activity = db.activity.filter((row) => !drop.has(row.id));
 }
 
+/** Keeps only `city:nights` pairs for stops the catalog knows, in the order given. */
+function cleanRoute(value: unknown) {
+  if (typeof value !== "string") return undefined;
+  const parts = value.split(",").slice(0, 8);
+  const clean: string[] = [];
+  for (const part of parts) {
+    const [id, nightsRaw] = part.split(":");
+    const nights = Math.round(Number(nightsRaw));
+    if (!cityById(id) || !Number.isFinite(nights)) return undefined;
+    clean.push(`${id}:${Math.max(1, Math.min(6, nights))}`);
+  }
+  return clean.length ? clean.join(",") : undefined;
+}
+
 function text(value: unknown, max: number, fallback = "") {
   const out = String(value ?? "").trim();
   return (out || fallback).slice(0, max);
@@ -328,7 +343,7 @@ export async function getBundle(code: string): Promise<Bundle | null> {
 // Trips and people
 // ---------------------------------------------------------------------------
 
-export function createTrip(name: string): Promise<Trip> {
+export function createTrip(name: string, route?: string): Promise<Trip> {
   return locked(async () => {
     const db = await readDb();
     let code = "";
@@ -336,6 +351,8 @@ export function createTrip(name: string): Promise<Trip> {
       code = Math.random().toString(36).slice(2, 8);
     } while (db.trips.some((t) => t.code === code));
     const trip: Trip = { id: crypto.randomUUID(), code, name: text(name, 80, "Our trip"), createdAt: new Date().toISOString() };
+    const stops = cleanRoute(route);
+    if (stops) trip.route = stops;
     db.trips.push(trip);
     await writeDb(db);
     return trip;

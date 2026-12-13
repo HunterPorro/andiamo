@@ -19,7 +19,7 @@ export function DiscoverPanel({
   onSchedule?: (title: string, kind: string) => void;
 }) {
   const ceiling = budgetOverlap(bundle.members)?.ceiling || 0;
-  const plan = buildPlan(bundle.members, bundle.hearts);
+  const plan = buildPlan(bundle.members, bundle.hearts, bundle.trip.route);
   const overage = plan.cost && ceiling ? Math.max(0, midpoint(plan.cost.total) - ceiling) : 0;
   const ranked = rankRecs(bundle.members, bundle.hearts, ceiling, overage);
   const [prompt, setPrompt] = useState("");

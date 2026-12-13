@@ -76,7 +76,7 @@ export function todosFor(bundle: Bundle, me: Member | null, today: string): Todo
   }
 
   if (bundle.members.length) {
-    const plan = buildPlan(bundle.members, bundle.hearts);
+    const plan = buildPlan(bundle.members, bundle.hearts, bundle.trip.route);
     const nights = initialStops(plan).reduce((sum, stop) => sum + stop.nights, 0);
     const clashes = stayClashes(bundle.reservations, buildDayCards(initialStops(plan), plan.start));
     const seen = new Set<string>();

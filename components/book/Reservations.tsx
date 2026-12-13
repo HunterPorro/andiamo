@@ -24,7 +24,7 @@ export function Reservations({
   onChange: (bundle: Bundle) => void;
   onClaim?: (id: string) => void;
 }) {
-  const plan = buildPlan(bundle.members, bundle.hearts);
+  const plan = buildPlan(bundle.members, bundle.hearts, bundle.trip.route);
   const stops = initialStops(plan);
   const tripEnd = addDays(
     plan.start,

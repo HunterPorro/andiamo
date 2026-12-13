@@ -16,7 +16,7 @@ export default async function Image({ params }: { params: { code: string } }) {
   const people = bundle?.members.length ?? 0;
   const best = bundle ? overlapInfo(bundle.members).best : [];
   const when = best.length ? `${pretty(best[0])} to ${pretty(best[best.length - 1])}` : "Early June 2027";
-  const codes = routeCodes(bundle ? initialStops(buildPlan(bundle.members, bundle.hearts)) : [], "PHL", 4);
+  const codes = routeCodes(bundle ? initialStops(buildPlan(bundle.members, bundle.hearts, bundle.trip.route)) : [], "PHL", 4);
 
   return new ImageResponse(
     (

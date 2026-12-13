@@ -76,7 +76,7 @@ export function GroupPanel({
   const overlap = overlapInfo(members);
   const budget = budgetOverlap(members);
   const vibes = vibeCounts(members);
-  const plan = buildPlan(members, hearts);
+  const plan = buildPlan(members, hearts, bundle.trip.route);
   const may = eachDate("2027-05-22", "2027-05-31");
   const june = eachDate("2027-06-01", "2027-06-30");
   const lane = initialView === "polls" || initialView === "packing" || initialView === "arrivals" ? initialView : "overview";

@@ -12,6 +12,8 @@ export type Trip = {
   name: string;
   createdAt: string;
   demo?: boolean;
+  /** Stops chosen up front, as `rome:3,florence:2`. The plan starts from these. */
+  route?: string;
 };
 
 export type Member = {

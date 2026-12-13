@@ -23,7 +23,7 @@ import { RouteStrip } from "@/components/explore/RouteStrip";
 import { TripBackdrop } from "@/components/trip/TripBackdrop";
 
 export function ItineraryView({ bundle, stopsQuery }: { bundle: Bundle; stopsQuery?: string }) {
-  const plan = buildPlan(bundle.members, bundle.hearts);
+  const plan = buildPlan(bundle.members, bundle.hearts, bundle.trip.route);
   const winner = plan.winnerId ? destById(plan.winnerId) : null;
   const base = initialStops(plan);
   const stops = stopsFromQuery(stopsQuery, base);

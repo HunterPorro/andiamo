@@ -31,8 +31,8 @@ async function request<T>(url: string, init: RequestInit & { json?: unknown } = 
   return body as T;
 }
 
-export function createTrip(name: string) {
-  return request<Trip>("/api/trips", { json: { name } }, "Could not start that trip.");
+export function createTrip(name: string, route?: string) {
+  return request<Trip>("/api/trips", { json: { name, route } }, "Could not start that trip.");
 }
 
 export function tripApi(code: string) {
