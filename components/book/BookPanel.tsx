@@ -6,9 +6,9 @@ import { CITIES } from "@/lib/catalog";
 import { airlineMark, durationLabel, stopsLabel, type Fare } from "@/lib/fares";
 import { money, overlapInfo, pretty } from "@/lib/logic";
 import { outPath } from "@/lib/links";
-import { GUIDE } from "@/lib/guide";
 import type { Bundle, Member, PoolKind, Reservation } from "@/lib/types";
 import { Reservations } from "@/components/book/Reservations";
+import { StaysLane } from "@/components/book/StaysLane";
 import { errorMessage, tripApi } from "@/lib/api";
 
 type Lane = "flights" | "stays" | "tickets";
@@ -139,7 +139,6 @@ export function BookPanel({
   const stay = TIERS.find((row) => row.id === tier) || TIERS[2];
   const stayTotal = stay.nightly * nights * people;
   const cityRow = CITIES.find((row) => row.name === city);
-  const hoods = (cityRow && GUIDE[cityRow.id]?.neighborhoods) || [];
   const checkout = shift(depart, nights);
 
   return (
@@ -382,53 +381,18 @@ export function BookPanel({
               </div>
             </div>
           </div>
-          {hoods.length > 0 && (
-            <>
-              <h3 className="section-label">Where to look</h3>
-              <div className="hoods">
-                {hoods.map((n) => (
-                  <article key={n.name} className="hood">
-                    <p className="kicker">{n.tier}</p>
-                    <h4>{n.name}</h4>
-                    <p className="price-line">{n.price} / person</p>
-                    <p>{n.tip}</p>
-                  </article>
-                ))}
-              </div>
-            </>
+          {cityRow && (
+            <StaysLane
+              city={cityRow}
+              tier={tier}
+              checkin={depart}
+              checkout={checkout}
+              people={people}
+              nights={nights}
+              groupTotal={stayTotal}
+              onPropose={(title, total, link) => addPool(title, "stay", total, link)}
+            />
           )}
-          <h3 className="section-label">Search with these dates</h3>
-          <ul className="providers">
-            {PROVIDERS.map((row) => {
-              const href = outPath({
-                provider: row.id,
-                city,
-                checkin: depart,
-                checkout,
-                adults: row.id === "hostel" ? "1" : String(people),
-              });
-              const total = row.id === "hostel" ? 40 * nights * people : stayTotal;
-              return (
-                <li key={row.id}>
-                  <div>
-                    <strong>{row.name}</strong>
-                    <em>{row.detail}</em>
-                  </div>
-                  <a className="btn" href={href} target="_blank" rel="noreferrer">
-                    Open search
-                  </a>
-                  <button className="btn" type="button" onClick={() => addPool(`${city} ${row.short}, ${nights} nights`, "stay", total)}>
-                    Propose to group
-                  </button>
-                  {onSchedule && row.id === "booking" && (
-                    <button className="btn" type="button" onClick={() => onSchedule(`${city} stay, ${nights} nights`, "stay")}>
-                      Add to a day
-                    </button>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
         </section>
       )}
 
@@ -525,14 +489,6 @@ export function BookPanel({
     </div>
   );
 }
-
-const PROVIDERS = [
-  { id: "booking", name: "Booking.com", short: "stay", detail: "Hotels and apartments, most cities’ widest list" },
-  { id: "airbnb", name: "Airbnb", short: "Airbnb", detail: "Whole places for the group. Andiamo earns nothing here." },
-  { id: "vrbo", name: "Vrbo", short: "Vrbo stay", detail: "Houses and villas, good on the islands" },
-  { id: "expedia", name: "Expedia", short: "Expedia stay", detail: "Hotels, sometimes cheaper with a flight" },
-  { id: "hostel", name: "Hostelworld", short: "hostel", detail: "Dorm beds and private rooms" },
-] as const;
 
 function shift(iso: string, nights: number) {
   const [y, m, d] = iso.split("-").map(Number);

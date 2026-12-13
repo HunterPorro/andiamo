@@ -826,3 +826,120 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Stays on the Book tab: places with their own photos, each handing off to a booking site */
+.stays {
+  display: grid;
+  gap: 14px;
+  margin-top: 16px;
+}
+.stays-areas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.stays-area-tip {
+  margin: 0;
+  color: var(--ink-soft);
+}
+.stays-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  transition: opacity 160ms ease;
+}
+.stays-grid.loading {
+  opacity: 0.55;
+}
+.stay-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--paper);
+  overflow: hidden;
+}
+.stay-card.skel {
+  min-height: 320px;
+  background: var(--wash);
+}
+.stay-photo {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: var(--wash);
+}
+.stay-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.stay-nophoto {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 40px;
+  font-weight: 750;
+  color: var(--ink-soft);
+}
+.stay-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px 16px;
+  flex: 1;
+}
+.stay-body h4 {
+  margin: 0;
+  font-size: 17px;
+}
+.stay-meta,
+.stay-tip {
+  margin: 0;
+  font-size: 14px;
+}
+.stay-tip {
+  color: var(--ink-soft);
+}
+.stay-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+.stay-map {
+  font-weight: 650;
+  font-size: 14px;
+}
+.stay-credit {
+  margin: 4px 0 0;
+  font-size: 11.5px;
+  color: var(--ink-soft);
+}
+.stays-source {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+.stays-other {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.stays-other span {
+  color: var(--ink-soft);
+}
+.stays-other a {
+  font-weight: 650;
+}
