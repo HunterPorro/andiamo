@@ -5,6 +5,7 @@ import { isPacked, packList, packedCount } from "@/lib/packing";
 import type { Bundle, Member } from "@/lib/types";
 import { WhoPicker } from "@/components/ui/WhoPicker";
 import { errorMessage, tripApi } from "@/lib/api";
+import { Select } from "@/components/ui/Select";
 
 export function PackPanel({
   bundle,
@@ -153,10 +154,15 @@ export function PackPanel({
           </label>
           <label>
             For
-            <select value={scope} onChange={(e) => setScope(e.target.value as "personal" | "shared")} aria-label="Shared or personal">
-              <option value="personal">Each person</option>
-              <option value="shared">The group</option>
-            </select>
+            <Select
+              ariaLabel="For"
+              value={scope}
+              onChange={setScope}
+              options={[
+                { value: "personal", label: "Each person" },
+                { value: "shared", label: "The group" },
+              ]}
+            />
           </label>
           <button className="btn primary" type="submit" disabled={busy}>
             Add

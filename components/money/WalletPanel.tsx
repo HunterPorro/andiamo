@@ -8,6 +8,8 @@ import type { Bundle, Currency, Member, PoolKind } from "@/lib/types";
 import { WhoPicker } from "@/components/ui/WhoPicker";
 import { avatarColor } from "@/lib/palette";
 import { SettleUp } from "@/components/money/SettleUp";
+import { Select } from "@/components/ui/Select";
+import { DateField } from "@/components/ui/DateField";
 
 const KINDS: { id: PoolKind; label: string }[] = [
   { id: "flight", label: "Flights" },
@@ -402,13 +404,7 @@ export function WalletPanel({
           </label>
           <label>
             Kind
-            <select value={kind} onChange={(e) => setKind(e.target.value as PoolKind)}>
-              {KINDS.map((row) => (
-                <option key={row.id} value={row.id}>
-                  {row.label}
-                </option>
-              ))}
-            </select>
+            <Select ariaLabel="Kind" value={kind} onChange={setKind} options={KINDS.map((row) => ({ value: row.id, label: row.label }))} />
           </label>
           <label>
             Amount, USD
@@ -424,14 +420,19 @@ export function WalletPanel({
           </label>
           <label>
             That amount is
-            <select value={scope} onChange={(e) => setScope(e.target.value as "each" | "total")}>
-              <option value="each">Per person</option>
-              <option value="total">The whole bill</option>
-            </select>
+            <Select
+              ariaLabel="That amount is"
+              value={scope}
+              onChange={setScope}
+              options={[
+                { value: "each", label: "Per person" },
+                { value: "total", label: "The whole bill" },
+              ]}
+            />
           </label>
           <label>
             Due
-            <input type="date" value={due} onChange={(e) => setDue(e.target.value)} />
+            <DateField ariaLabel="Due" value={due} onChange={setDue} fallbackMonth="2027-03-01" />
           </label>
           <p className="fine">
             {amount > 0 ? (
@@ -494,13 +495,12 @@ export function WalletPanel({
         <form className="form-grid" onSubmit={addFronted}>
           <label>
             Who paid
-            <select value={payerId} onChange={(e) => setPayerId(e.target.value)}>
-              {members.map((member) => (
-                <option key={member.id} value={member.id}>
-                  {member.name}
-                </option>
-              ))}
-            </select>
+            <Select
+              ariaLabel="Who paid"
+              value={payerId}
+              onChange={setPayerId}
+              options={members.map((member) => ({ value: member.id, label: member.name }))}
+            />
           </label>
           <label>
             What
@@ -509,10 +509,16 @@ export function WalletPanel({
           <label>
             Total
             <span className="amount-field">
-              <select aria-label="Currency" value={expenseCurrency} onChange={(e) => setExpenseCurrency(e.target.value as Currency)}>
-                <option value="EUR">€</option>
-                <option value="USD">$</option>
-              </select>
+              <Select
+                ariaLabel="Currency"
+                className="currency"
+                value={expenseCurrency}
+                onChange={setExpenseCurrency}
+                options={[
+                  { value: "EUR" as Currency, label: "€", hint: "Euro" },
+                  { value: "USD" as Currency, label: "$", hint: "US dollar" },
+                ]}
+              />
               <input
                 type="number"
                 min={1}

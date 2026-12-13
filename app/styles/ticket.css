@@ -841,3 +841,78 @@
     padding: 0 10px;
   }
 }
+
+/* Phones: a slimmer header so each section's work starts near the top. */
+.switcher-plus {
+  display: none;
+  width: 14px;
+  height: 14px;
+}
+@media (max-width: 560px) {
+  .invite-extra {
+    display: none;
+  }
+  .ticket.no-stub .switcher summary {
+    display: flex;
+    align-items: center;
+    min-height: 38px;
+    padding: 0 10px;
+    font-size: 14px;
+  }
+  .switcher form {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    top: 72px;
+  }
+  .switcher input {
+    flex: 1;
+    width: auto;
+  }
+  .trip-photos figcaption {
+    display: none;
+  }
+  .trip-hero {
+    padding-top: 44px;
+  }
+  .trip-hero.compact {
+    padding-top: 28px;
+  }
+  .trip-hero.compact .trip-photos {
+    height: 110px;
+  }
+  .trip-hero.compact .ticket.boarding .ticket-main {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: 10px;
+    padding: 12px 14px 12px 16px;
+  }
+  .trip-hero.compact .ticket-top {
+    display: contents;
+  }
+  .trip-hero.compact .ticket.boarding .brand {
+    display: none;
+  }
+  .trip-hero.compact .ticket-actions {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .trip-hero.compact .ticket-title {
+    grid-column: 1;
+    grid-row: 1;
+    margin: 0;
+    font-size: 20px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .trip-hero.compact .ticket.boarding .pass-route {
+    grid-column: 1 / -1;
+    margin: 8px 0 0;
+  }
+  .trip-hero.compact .pass-route b {
+    font-size: 17px;
+  }
+}

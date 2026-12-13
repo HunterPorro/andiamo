@@ -167,46 +167,12 @@
   padding-bottom: 18px;
   border-bottom: 1px solid var(--line);
 }
-.seg {
-  border: 0;
-  padding: 0;
-  margin: 0;
-  min-width: 0;
-}
-.seg legend,
 .finder-budget > span {
   font-size: 13px;
   font-weight: 650;
   color: var(--ink-soft);
   margin-bottom: 6px;
   padding: 0;
-}
-.seg > div {
-  display: flex;
-  padding: 3px;
-  gap: 2px;
-  background: var(--wash);
-  border-radius: 10px;
-}
-.seg button {
-  flex: 1;
-  min-height: 40px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  font-weight: 650;
-  font-size: 14px;
-  color: var(--ink-soft);
-  white-space: nowrap;
-  padding: 0 8px;
-  transition:
-    background-color 150ms ease,
-    color 150ms ease;
-}
-.seg button[aria-pressed="true"] {
-  background: var(--paper);
-  color: var(--ink);
-  box-shadow: 0 1px 3px rgba(21, 35, 58, 0.14);
 }
 .finder-budget {
   display: grid;
@@ -576,7 +542,7 @@
   .finder-nav nav a:not(.btn) {
     display: none;
   }
-  .seg button {
+  .segmented button {
     font-size: 13px;
     padding: 0 4px;
   }
@@ -1027,4 +993,59 @@
 
 .status-chip.plan-gap {
   margin: 2px 0 12px;
+}
+
+/* Label slots chosen by LabelLayout so names never collide or leave the map. */
+.fpin[data-slot] span {
+  transition: opacity 160ms ease;
+}
+.fpin[data-slot="r"] span {
+  left: 14px;
+  right: auto;
+  top: -11px;
+  transform: none;
+}
+.fpin.on[data-slot="r"] span {
+  left: 19px;
+}
+.fpin[data-slot="l"] span {
+  left: auto;
+  right: 14px;
+  top: -11px;
+  transform: none;
+}
+.fpin.on[data-slot="l"] span {
+  right: 19px;
+}
+.fpin[data-slot="b"] span {
+  left: 0;
+  right: auto;
+  top: 15px;
+  transform: translateX(-50%);
+}
+.fpin.on[data-slot="b"] span {
+  top: 19px;
+}
+.fpin[data-slot="t"] span {
+  left: 0;
+  right: auto;
+  top: auto;
+  bottom: 15px;
+  transform: translateX(-50%);
+}
+.fpin.on[data-slot="t"] span {
+  bottom: 19px;
+}
+.fpin[data-slot="hide"] span {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Map credit stays legible but small, so it doesn't eat a phone map. */
+.leaflet-container .leaflet-control-attribution {
+  font-size: 10px;
+  line-height: 1.4;
+  padding: 1px 6px;
+  background: rgba(255, 255, 255, 0.75);
+  border-radius: 6px 0 0 0;
 }

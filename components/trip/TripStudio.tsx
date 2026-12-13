@@ -291,7 +291,12 @@ export function TripStudio({
           onInvite={() => setInviteOpen(true)}
           switcher={
             <details className="switcher">
-              <summary>New trip</summary>
+              <summary aria-label="New trip">
+                <svg className="switcher-plus" viewBox="0 0 14 14" aria-hidden="true">
+                  <path d="M7 1.5v11M1.5 7h11" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                </svg>
+                <span className="switcher-text">New trip</span>
+              </summary>
               <form onSubmit={createTrip}>
                 <input
                   aria-label="New trip name"

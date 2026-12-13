@@ -1,0 +1,430 @@
+/* Custom select + date picker. One trigger look, one popover look. */
+.pick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-inner);
+  background: var(--paper);
+  font-weight: 600;
+  text-align: left;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+.pick:hover {
+  border-color: var(--line-strong);
+}
+.pick.open,
+.pick:focus-visible {
+  border-color: var(--sea);
+  box-shadow: var(--focus-ring);
+  outline: none;
+}
+.pick.empty .pick-value {
+  color: var(--ink-faint);
+}
+.pick-value {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pick-caret {
+  width: 12px;
+  height: 8px;
+  color: var(--ink-soft);
+  flex: none;
+  transition: transform 200ms var(--ease-out);
+}
+.pick.open .pick-caret {
+  transform: rotate(180deg);
+}
+.pick-cal {
+  width: 18px;
+  height: 18px;
+  color: var(--sea);
+  flex: none;
+}
+.finder-sort .pick {
+  min-height: 38px;
+  width: auto;
+}
+
+/* Popover */
+.pop-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: transparent;
+}
+.pop {
+  position: fixed;
+  top: var(--top, 0);
+  left: var(--left, 0);
+  min-width: var(--minw, 180px);
+  max-width: min(var(--maxw, 360px), calc(100vw - 16px));
+  z-index: 1201;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow:
+    0 2px 6px rgba(21, 35, 58, 0.08),
+    0 18px 40px rgba(21, 35, 58, 0.16);
+  padding: 6px;
+  transform-origin: top left;
+}
+.pop.up {
+  transform-origin: bottom left;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pop {
+    animation: pop-in 180ms var(--ease-out);
+  }
+  .cal-grid.next {
+    animation: cal-next 220ms var(--ease-out);
+  }
+  .cal-grid.prev {
+    animation: cal-prev 220ms var(--ease-out);
+  }
+  .cal-day.on {
+    animation: day-on 260ms var(--ease-out);
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(-4px);
+  }
+}
+@keyframes cal-next {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+}
+@keyframes cal-prev {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+}
+@keyframes day-on {
+  from {
+    transform: scale(0.8);
+  }
+}
+
+/* Listbox */
+.pick-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 300px;
+  overflow: auto;
+  outline: none;
+}
+.pick-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pick-list li > span {
+  flex: 1;
+  display: grid;
+}
+.pick-list li small {
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.pick-list li.active {
+  background: var(--sea-wash);
+}
+.pick-check {
+  width: 14px;
+  height: 11px;
+  color: var(--sea);
+  opacity: 0;
+  flex: none;
+}
+.pick-list li[aria-selected="true"] {
+  color: var(--sea-deep);
+}
+.pick-list li[aria-selected="true"] .pick-check {
+  opacity: 1;
+}
+
+/* Calendar */
+.cal-pop {
+  padding: 12px;
+}
+.cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.cal-title {
+  font-size: 15px;
+  color: var(--ink);
+}
+.cal-nav {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+}
+.cal-nav svg {
+  width: 8px;
+  height: 12px;
+}
+.cal-nav:hover:not(:disabled) {
+  background: var(--wash);
+}
+.cal-nav:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.cal-dow,
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+.cal-dow span {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-faint);
+  padding: 4px 0;
+}
+.cal-day {
+  aspect-ratio: 1;
+  min-height: 38px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.cal-day:hover:not(:disabled) {
+  background: var(--sea-wash);
+}
+.cal-day:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--sea);
+}
+.cal-day.on {
+  background: var(--sea-deep);
+  color: #fff;
+}
+.cal-day:disabled {
+  color: var(--line-strong);
+  cursor: default;
+}
+
+/* Phones: popovers become a bottom sheet */
+@media (max-width: 560px) {
+  .pop-scrim {
+    background: rgba(21, 35, 58, 0.32);
+  }
+  .pop {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    min-width: 0;
+    max-width: none;
+    border-radius: 22px 22px 0 0;
+    padding: 8px 16px calc(14px + env(safe-area-inset-bottom));
+    transform-origin: bottom center;
+  }
+  .pick-list {
+    max-height: 55vh;
+  }
+  .cal-day {
+    aspect-ratio: auto;
+    height: 44px;
+    border-radius: 12px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .pop-scrim {
+      animation: scrim-in 220ms ease-out;
+    }
+    .pop {
+      animation: sheet-up 300ms var(--ease-out);
+    }
+  }
+}
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes scrim-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.amount-field {
+  display: flex;
+  gap: 8px;
+}
+.amount-field .pick.currency {
+  width: 76px;
+  flex: none;
+}
+.amount-field input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Segmented control: one selection language across the app (filled sea-deep, white text). */
+.segmented {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.segmented legend {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 6px;
+  padding: 0;
+}
+.finder .segmented legend {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--ink-soft);
+}
+.segmented > div {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  padding: 3px;
+  background: var(--wash);
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  isolation: isolate;
+}
+.segmented-thumb {
+  position: absolute;
+  z-index: -1;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / var(--n));
+  border-radius: var(--r-pill);
+  background: var(--sea-deep);
+  box-shadow: 0 2px 8px rgba(18, 52, 107, 0.28);
+  transform: translateX(calc(var(--at) * 100%));
+}
+.segmented button {
+  min-height: 40px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  font-weight: 650;
+  font-size: 14px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 12px;
+  transition: color 200ms ease;
+}
+.segmented button:hover {
+  color: var(--ink);
+}
+.segmented button[aria-pressed="true"] {
+  color: #fff;
+}
+.segmented button:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--sea);
+}
+.segmented button:active {
+  transform: scale(0.97);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .segmented-thumb {
+    transition: transform 320ms cubic-bezier(0.34, 1.3, 0.64, 1);
+  }
+}
+.inline-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  align-items: end;
+}
+.inline-controls .segmented {
+  flex: 1 1 240px;
+  max-width: 420px;
+}
+
+/* Calendar rows and ranges */
+.cal-row {
+  display: contents;
+}
+.cal-day {
+  border-radius: 12px;
+}
+.cal-day.span {
+  background: var(--sea-wash);
+  border-radius: 4px;
+}
+.cal-day.from {
+  box-shadow: inset 0 0 0 2px var(--sea-deep);
+}
+
+/* Sheet header: shows on phones only, where the sheet covers the field it belongs to. */
+.pop-sheet-head {
+  display: none;
+}
+@media (max-width: 560px) {
+  .pop-sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 2px 10px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--line);
+  }
+  .pop-sheet-head strong {
+    font-size: 16px;
+  }
+  .pop-sheet-head .textbtn {
+    border: 0;
+    min-height: 40px;
+    color: var(--sea);
+    font-weight: 700;
+    background: transparent;
+  }
+  .segmented button {
+    padding: 0 6px;
+    font-size: 13.5px;
+  }
+  /* The fare-by-day strip runs past the edge, so it fades out to show there is more. */
+  .calstrip {
+    mask-image: linear-gradient(90deg, #000 82%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, #000 82%, transparent);
+    padding-right: 32px;
+  }
+}

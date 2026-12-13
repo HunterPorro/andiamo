@@ -8,6 +8,7 @@ import { recById } from "@/lib/recs";
 import type { Bundle, Member } from "@/lib/types";
 import { errorMessage, tripApi } from "@/lib/api";
 import { Avatar } from "@/components/ui/Avatar";
+import { DateField } from "@/components/ui/DateField";
 
 /** "Closes Feb 20", "Closes tomorrow", "Closed Feb 20": read against today, in the trip's calendar dates. */
 function closesLabel(deadline: string, today = new Date().toISOString().slice(0, 10)) {
@@ -60,6 +61,10 @@ export function PollsPanel({
 
   async function create(e: React.FormEvent) {
     e.preventDefault();
+    if (!deadline) {
+      setNote("Pick a deadline so people know when the vote closes.");
+      return;
+    }
     setBusy(true);
     setNote(null);
     try {
@@ -178,7 +183,13 @@ export function PollsPanel({
           </label>
           <label>
             Deadline
-            <input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} required aria-label="Poll deadline" />
+            <DateField
+              ariaLabel="Poll deadline"
+              placeholder="Pick a deadline"
+              value={deadline}
+              onChange={setDeadline}
+              fallbackMonth="2027-02-01"
+            />
           </label>
           <label>
             Choice A

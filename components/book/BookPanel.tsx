@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { CITIES } from "@/lib/catalog";
 import { airlineMark, durationLabel, stopsLabel, type Fare } from "@/lib/fares";
 import { addDays, buildPlan, initialStops, money, overlapInfo, pretty } from "@/lib/logic";
@@ -12,6 +12,9 @@ import type { Bundle, Member, PoolKind, Reservation } from "@/lib/types";
 import { Reservations } from "@/components/book/Reservations";
 import { StaysLane } from "@/components/book/StaysLane";
 import { errorMessage, tripApi } from "@/lib/api";
+import { Select } from "@/components/ui/Select";
+import { DateField } from "@/components/ui/DateField";
+import { Segmented } from "@/components/ui/Segmented";
 
 type Lane = "flights" | "stays" | "tickets";
 type Sort = "cheapest" | "fastest" | "best";
@@ -86,6 +89,7 @@ export function BookPanel({
   const [fares, setFares] = useState<Fare[]>([]);
   const [sample, setSample] = useState(true);
   const [calendar, setCalendar] = useState<{ date: string; price: number }[]>([]);
+  const stripRef = useRef<HTMLDivElement>(null);
   const prices = calendar.map((day) => day.price);
   const cheapestDay = prices.length ? Math.min(...prices) : 0;
   const dearestDay = prices.length ? Math.max(...prices) : 0;
@@ -116,6 +120,11 @@ export function BookPanel({
   const [tier, setTier] = useState("mid");
   const [nights, setNights] = useState(firstGap?.nights || 3);
   const [depart, setDepart] = useState(tripWindow?.start || "2027-06-05");
+  useEffect(() => {
+    const strip = stripRef.current;
+    const on = strip?.querySelector<HTMLElement>("button.on");
+    if (strip && on) strip.scrollTo({ left: on.offsetLeft - strip.clientWidth / 2 + on.offsetWidth / 2, behavior: "smooth" });
+  }, [depart, calendar]);
   const [stayFrom, setStayFrom] = useState(firstGap?.date || tripWindow?.start || "2027-06-05");
   const [note, setNote] = useState<string | null>(null);
   const [fareError, setFareError] = useState<string | null>(null);
@@ -205,19 +214,24 @@ export function BookPanel({
           >
             <label>
               From
-              <select value={from} onChange={(e) => setFrom(e.target.value)}>
-                <option value="PHL">Philadelphia (PHL)</option>
-                <option value="JFK">New York (JFK)</option>
-                <option value="EWR">Newark (EWR)</option>
-              </select>
+              <Select
+                ariaLabel="From"
+                value={from}
+                onChange={setFrom}
+                options={[
+                  { value: "PHL", label: "Philadelphia (PHL)" },
+                  { value: "JFK", label: "New York (JFK)" },
+                  { value: "EWR", label: "Newark (EWR)" },
+                ]}
+              />
             </label>
             <label>
               Outbound
-              <input type="date" value={depart} onChange={(e) => setDepart(e.target.value)} />
+              <DateField ariaLabel="Outbound" value={depart} onChange={setDepart} />
             </label>
             <label>
               Return
-              <input type="date" value={ret} onChange={(e) => setRet(e.target.value)} />
+              <DateField ariaLabel="Return" value={ret} min={depart} from={depart} onChange={setRet} />
             </label>
             <label>
               Travelers
@@ -230,7 +244,7 @@ export function BookPanel({
               Search
             </button>
           </form>
-          <div className="calstrip" aria-label="Lowest fare per person by departure day">
+          <div className="calstrip" ref={stripRef} aria-label="Lowest fare per person by departure day">
             {calendar.map((day) => (
               <button
                 key={day.date}
@@ -248,22 +262,23 @@ export function BookPanel({
               </button>
             ))}
           </div>
-          <div className="chips">
-            {(["cheapest", "fastest", "best"] as Sort[]).map((id) => (
-              <button key={id} className={sort === id ? "chip on" : "chip"} type="button" onClick={() => setSort(id)}>
-                {id === "cheapest" ? "Cheapest" : id === "fastest" ? "Fastest" : "Best"}
-              </button>
-            ))}
-            <button className={stops === "any" ? "chip on" : "chip"} type="button" onClick={() => setStops("any")}>
-              Any stops
-            </button>
-            <button className={stops === "0" ? "chip on" : "chip"} type="button" onClick={() => setStops("0")}>
-              Nonstop
-            </button>
-            <button className={stops === "1" ? "chip on" : "chip"} type="button" onClick={() => setStops("1")}>
-              Up to 1 stop
-            </button>
+          <div className="inline-controls">
+            <Segmented
+              label="Sort fares"
+              value={sort}
+              options={["cheapest", "fastest", "best"] as Sort[]}
+              word={(id) => (id === "cheapest" ? "Cheapest" : id === "fastest" ? "Fastest" : "Best")}
+              onChange={setSort}
+            />
+            <Segmented
+              label="Stops"
+              value={stops}
+              options={["any", "0", "1"] as const}
+              word={(v) => (v === "any" ? "Any" : v === "0" ? "Nonstop" : "1 stop max")}
+              onChange={setStops}
+            />
           </div>
+          {from === "PHL" && <p className="fine">Fares from New York and Newark are included too, marked with where they leave from.</p>}
           {loading && (
             <div className="skel-list" role="status" aria-label="Loading fares">
               <div className="skel skel-row" />
@@ -399,19 +414,14 @@ export function BookPanel({
               ))}
             </div>
             <div className="stay-row">
-              <div className="seg" role="group" aria-label="Comfort">
-                {TIERS.map((row) => (
-                  <button
-                    key={row.id}
-                    className={tier === row.id ? "on" : ""}
-                    type="button"
-                    aria-pressed={tier === row.id}
-                    onClick={() => setTier(row.id)}
-                  >
-                    {row.label}
-                  </button>
-                ))}
-              </div>
+              <Segmented
+                label="Comfort"
+                showLabel={false}
+                value={tier}
+                options={TIERS.map((row) => row.id)}
+                word={(id) => TIERS.find((row) => row.id === id)?.label ?? id}
+                onChange={setTier}
+              />
               <div className="stepper" role="group" aria-label="Nights">
                 <button
                   type="button"
