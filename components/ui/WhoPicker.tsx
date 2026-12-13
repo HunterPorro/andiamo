@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { Member } from "@/lib/types";
+import { Select } from "./Select";
 
 export function WhoPicker({ members, onClaim }: { members: Member[]; onClaim: (id: string) => void }) {
   const [id, setId] = useState("");
@@ -15,14 +16,13 @@ export function WhoPicker({ members, onClaim }: { members: Member[]; onClaim: (i
     >
       <label>
         Who are you on this trip?
-        <select value={id} onChange={(e) => setId(e.target.value)} required aria-label="Who are you on this trip?">
-          <option value="">Choose your name</option>
-          {members.map((member) => (
-            <option key={member.id} value={member.id}>
-              {member.name}
-            </option>
-          ))}
-        </select>
+        <Select
+          ariaLabel="Who are you on this trip?"
+          placeholder="Choose your name"
+          value={id}
+          onChange={setId}
+          options={members.map((member) => ({ value: member.id, label: member.name }))}
+        />
       </label>
       <button className="btn" type="submit">
         That’s me

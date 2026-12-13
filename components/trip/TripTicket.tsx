@@ -33,8 +33,8 @@ export function TripTicket({ tripName, stops, dates, travelers, estimate, fit, b
           </button>
           <div className="ticket-actions">
             {switcher}
-            <button className="btn primary" type="button" onClick={onInvite}>
-              Invite friends
+            <button className="btn primary" type="button" onClick={onInvite} aria-label="Invite friends">
+              Invite<span className="invite-extra"> friends</span>
             </button>
           </div>
         </div>

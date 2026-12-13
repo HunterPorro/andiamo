@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { TIER_LABEL, VIBE_LABEL, WINDOW_END, WINDOW_START, LODGING_TIERS, VIBE_IDS } from "@/lib/catalog";
 import { eachDate, pretty } from "@/lib/logic";
 import type { Member, MemberInput } from "@/lib/types";
+import { DateField } from "@/components/ui/DateField";
 
 const blank = (): MemberInput => ({
   name: "",
@@ -86,17 +87,25 @@ export function SurveyPanel({
         </label>
         <label className="field">
           First day you can travel
-          <input
-            type="date"
+          <DateField
+            ariaLabel="First day you can travel"
             min={WINDOW_START}
             max={WINDOW_END}
             value={form.freeFrom}
-            onChange={(e) => patch({ freeFrom: e.target.value })}
+            onChange={(v) => patch({ freeFrom: v })}
+            fallbackMonth={WINDOW_START}
           />
         </label>
         <label className="field">
           Last day you can travel
-          <input type="date" min={WINDOW_START} max={WINDOW_END} value={form.freeTo} onChange={(e) => patch({ freeTo: e.target.value })} />
+          <DateField
+            ariaLabel="Last day you can travel"
+            min={form.freeFrom || WINDOW_START}
+            max={WINDOW_END}
+            value={form.freeTo}
+            onChange={(v) => patch({ freeTo: v })}
+            fallbackMonth={WINDOW_START}
+          />
         </label>
       </div>
       <div>

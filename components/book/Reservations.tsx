@@ -7,6 +7,8 @@ import { addDays, buildPlan, initialStops, nightsWord, pretty } from "@/lib/logi
 import { errorMessage, tripApi } from "@/lib/api";
 import type { Bundle, Member, ReservationKind } from "@/lib/types";
 import { WhoPicker } from "@/components/ui/WhoPicker";
+import { Select } from "@/components/ui/Select";
+import { DateField } from "@/components/ui/DateField";
 
 function dateSpan(date: string, endDate?: string) {
   return endDate ? `${pretty(date)} – ${pretty(endDate)}` : pretty(date);
@@ -166,13 +168,12 @@ export function Reservations({
         <form className="form-grid booking-form" onSubmit={add}>
           <label>
             What
-            <select value={kind} onChange={(e) => setKind(e.target.value as ReservationKind)}>
-              {RESERVATION_KINDS.map((id) => (
-                <option key={id} value={id}>
-                  {RESERVATION_LABEL[id]}
-                </option>
-              ))}
-            </select>
+            <Select
+              ariaLabel="What"
+              value={kind}
+              onChange={setKind}
+              options={RESERVATION_KINDS.map((id) => ({ value: id, label: RESERVATION_LABEL[id] }))}
+            />
           </label>
           <label className="wide">
             Name
@@ -180,12 +181,12 @@ export function Reservations({
           </label>
           <label>
             {kind === "stay" ? "Check in" : "Date"}
-            <input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
+            <DateField ariaLabel={kind === "stay" ? "Check in" : "Date"} value={date} onChange={setDate} />
           </label>
           {kind === "stay" && (
             <label>
               Check out
-              <input type="date" value={endDate} min={addDays(date, 1)} onChange={(e) => setEndDate(e.target.value)} required />
+              <DateField ariaLabel="Check out" value={endDate} min={addDays(date, 1)} onChange={setEndDate} />
             </label>
           )}
           <label>

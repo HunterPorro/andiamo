@@ -12,6 +12,9 @@ import type { Bundle, Member, PoolKind, Reservation } from "@/lib/types";
 import { Reservations } from "@/components/book/Reservations";
 import { StaysLane } from "@/components/book/StaysLane";
 import { errorMessage, tripApi } from "@/lib/api";
+import { Select } from "@/components/ui/Select";
+import { DateField } from "@/components/ui/DateField";
+import { Segmented } from "@/components/ui/Segmented";
 
 type Lane = "flights" | "stays" | "tickets";
 type Sort = "cheapest" | "fastest" | "best";
@@ -205,19 +208,24 @@ export function BookPanel({
           >
             <label>
               From
-              <select value={from} onChange={(e) => setFrom(e.target.value)}>
-                <option value="PHL">Philadelphia (PHL)</option>
-                <option value="JFK">New York (JFK)</option>
-                <option value="EWR">Newark (EWR)</option>
-              </select>
+              <Select
+                ariaLabel="From"
+                value={from}
+                onChange={setFrom}
+                options={[
+                  { value: "PHL", label: "Philadelphia (PHL)" },
+                  { value: "JFK", label: "New York (JFK)" },
+                  { value: "EWR", label: "Newark (EWR)" },
+                ]}
+              />
             </label>
             <label>
               Outbound
-              <input type="date" value={depart} onChange={(e) => setDepart(e.target.value)} />
+              <DateField ariaLabel="Outbound" value={depart} onChange={setDepart} />
             </label>
             <label>
               Return
-              <input type="date" value={ret} onChange={(e) => setRet(e.target.value)} />
+              <DateField ariaLabel="Return" value={ret} min={depart} onChange={setRet} />
             </label>
             <label>
               Travelers
@@ -248,21 +256,21 @@ export function BookPanel({
               </button>
             ))}
           </div>
-          <div className="chips">
-            {(["cheapest", "fastest", "best"] as Sort[]).map((id) => (
-              <button key={id} className={sort === id ? "chip on" : "chip"} type="button" onClick={() => setSort(id)}>
-                {id === "cheapest" ? "Cheapest" : id === "fastest" ? "Fastest" : "Best"}
-              </button>
-            ))}
-            <button className={stops === "any" ? "chip on" : "chip"} type="button" onClick={() => setStops("any")}>
-              Any stops
-            </button>
-            <button className={stops === "0" ? "chip on" : "chip"} type="button" onClick={() => setStops("0")}>
-              Nonstop
-            </button>
-            <button className={stops === "1" ? "chip on" : "chip"} type="button" onClick={() => setStops("1")}>
-              Up to 1 stop
-            </button>
+          <div className="inline-controls">
+            <Segmented
+              label="Sort fares"
+              value={sort}
+              options={["cheapest", "fastest", "best"] as Sort[]}
+              word={(id) => (id === "cheapest" ? "Cheapest" : id === "fastest" ? "Fastest" : "Best")}
+              onChange={setSort}
+            />
+            <Segmented
+              label="Stops"
+              value={stops}
+              options={["any", "0", "1"] as const}
+              word={(v) => (v === "any" ? "Any" : v === "0" ? "Nonstop" : "1 stop max")}
+              onChange={setStops}
+            />
           </div>
           {loading && (
             <div className="skel-list" role="status" aria-label="Loading fares">
@@ -399,19 +407,14 @@ export function BookPanel({
               ))}
             </div>
             <div className="stay-row">
-              <div className="seg" role="group" aria-label="Comfort">
-                {TIERS.map((row) => (
-                  <button
-                    key={row.id}
-                    className={tier === row.id ? "on" : ""}
-                    type="button"
-                    aria-pressed={tier === row.id}
-                    onClick={() => setTier(row.id)}
-                  >
-                    {row.label}
-                  </button>
-                ))}
-              </div>
+              <Segmented
+                label="Comfort"
+                showLabel={false}
+                value={tier}
+                options={TIERS.map((row) => row.id)}
+                word={(id) => TIERS.find((row) => row.id === id)?.label ?? id}
+                onChange={setTier}
+              />
               <div className="stepper" role="group" aria-label="Nights">
                 <button
                   type="button"

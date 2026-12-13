@@ -25,6 +25,8 @@ import { CostLead } from "@/components/ui/CostLead";
 import { HeartButton } from "@/components/ui/HeartButton";
 import { PriceLadder } from "@/components/explore/PriceLadder";
 import { Photo } from "@/components/ui/Photo";
+import { Select } from "@/components/ui/Select";
+import { Segmented } from "@/components/ui/Segmented";
 
 export function ComparePanel({
   bundle,
@@ -75,27 +77,31 @@ export function ComparePanel({
   return (
     <div>
       <div className="controls">
-        <div className="chips">
-          <button type="button" className={weeks === 1 ? "chip on" : "chip"} onClick={() => setWeeks(1)}>
-            1 week
-          </button>
-          <button type="button" className={weeks === 2 ? "chip on" : "chip"} onClick={() => setWeeks(2)}>
-            2 weeks
-          </button>
-        </div>
+        <Segmented
+          label="Trip length"
+          value={weeks}
+          options={[1, 2] as const}
+          word={(w) => (w === 1 ? "1 week" : "2 weeks")}
+          onChange={setWeeks}
+        />
         <label className="field">
           Lodging: {TIER_LABEL[lodging]}
           <input className="slider" type="range" min={0} max={4} value={tierIndex} onChange={(e) => setTierIndex(Number(e.target.value))} />
         </label>
         <label className="field">
           Stopover add-on
-          <select value={stop} onChange={(e) => setStop(e.target.value as Stopover)}>
-            <option value="none">None</option>
-            <option value="iceland">Icelandair, 3 nights swapped in</option>
-            <option value="tap">TAP Lisbon / Porto</option>
-            <option value="turkish">Turkish, one free Istanbul night</option>
-            <option value="copa">Copa Panama</option>
-          </select>
+          <Select
+            ariaLabel="Stopover add-on"
+            value={stop}
+            onChange={setStop}
+            options={[
+              { value: "none", label: "None" },
+              { value: "iceland", label: "Icelandair", hint: "3 nights swapped in" },
+              { value: "tap", label: "TAP Lisbon / Porto" },
+              { value: "turkish", label: "Turkish", hint: "One free Istanbul night" },
+              { value: "copa", label: "Copa Panama" },
+            ]}
+          />
         </label>
       </div>
       <p className="muted">

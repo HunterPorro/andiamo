@@ -10,6 +10,8 @@ import { createTrip, errorMessage } from "@/lib/api";
 import { money, moneyRange, nightsWord } from "@/lib/logic";
 import { ALL_ROUTES, filterRoutes, routeById, type Length, type PlannedRoute, type Scope, type Tier } from "@/lib/routes";
 import { ModeGlyph, RouteStripMini } from "@/components/explore/RouteStrip";
+import { Select } from "@/components/ui/Select";
+import { Segmented } from "@/components/ui/Segmented";
 
 const FinderMap = dynamic(() => import("@/components/map/FinderMap").then((m) => m.FinderMap), {
   ssr: false,
@@ -26,33 +28,6 @@ function coverOf(route: PlannedRoute) {
   const islands = route.stops.filter((s) => cityById(s.cityId)?.country === "Greece" && s.cityId !== "athens");
   const pick = islands.length ? islands[islands.length - 1] : route.stops[0];
   return cityById(pick.cityId)!;
-}
-
-function Segmented<T extends string | number>({
-  label,
-  value,
-  options,
-  word,
-  onChange,
-}: {
-  label: string;
-  value: T;
-  options: T[];
-  word: (v: T) => string;
-  onChange: (v: T) => void;
-}) {
-  return (
-    <fieldset className="seg">
-      <legend>{label}</legend>
-      <div>
-        {options.map((option) => (
-          <button key={String(option)} type="button" aria-pressed={value === option} onClick={() => onChange(option)}>
-            {word(option)}
-          </button>
-        ))}
-      </div>
-    </fieldset>
-  );
 }
 
 export function RouteFinder() {
@@ -222,14 +197,16 @@ export function RouteFinder() {
                   <strong>{results.length}</strong> {results.length === 1 ? "route" : "routes"}
                   {cheapest ? `, from ${money(cheapest)}` : ""}
                 </p>
-                <label>
-                  <span className="sr-only">Sort</span>
-                  <select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}>
-                    <option value="price">Lowest price</option>
-                    <option value="calm">Fewest moves</option>
-                    <option value="islands">Most islands</option>
-                  </select>
-                </label>
+                <Select
+                  ariaLabel="Sort"
+                  value={sort}
+                  onChange={setSort}
+                  options={[
+                    { value: "price", label: "Lowest price" },
+                    { value: "calm", label: "Fewest moves" },
+                    { value: "islands", label: "Most islands" },
+                  ]}
+                />
               </div>
 
               {results.length === 0 ? (

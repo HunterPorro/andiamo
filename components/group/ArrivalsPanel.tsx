@@ -7,6 +7,7 @@ import { errorMessage, tripApi } from "@/lib/api";
 import type { Bundle, Member } from "@/lib/types";
 import { Avatar } from "@/components/ui/Avatar";
 import { WhoPicker } from "@/components/ui/WhoPicker";
+import { DateField } from "@/components/ui/DateField";
 
 /** Airports a group flying into Italy or Greece is likely to use. Any three-letter code works. */
 const AIRPORTS = [
@@ -198,7 +199,7 @@ export function ArrivalsPanel({
             </label>
             <label>
               Date
-              <input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
+              <DateField ariaLabel="Date" value={date} onChange={setDate} />
             </label>
             <label>
               Local time

@@ -17,7 +17,7 @@ function cityIcon(name: string, state: "idle" | "must" | "on", order: number | n
   const safe = name.replace(/</g, "");
   const dot = order ? `<b>${order}</b>` : "<b></b>";
   return L.divIcon({
-    className: `fpin ${state}${left ? " left" : ""}`,
+    className: `fpin ${state}${left ? " left prefer-left" : ""}`,
     html: `${dot}<span>${safe}</span>`,
     iconSize: [0, 0],
     iconAnchor: [0, 0],
@@ -54,6 +54,87 @@ function Frame({ route }: { route: PlannedRoute | null }) {
     observer.observe(map.getContainer());
     return () => observer.disconnect();
   }, [route, map]);
+  return null;
+}
+
+type Slot = "r" | "l" | "b" | "t";
+const SLOTS: Slot[] = ["r", "l", "b", "t"];
+const RANK = { on: 0, must: 1, idle: 2 } as const;
+
+/**
+ * Places every city name so no two labels touch and none runs off the map. Each label tries the
+ * right, left, below and above slots in turn; the stops on the active route are placed first, and
+ * a background city whose name can't fit anywhere hides its name until you zoom in.
+ */
+function LabelLayout({ signature }: { signature: string }) {
+  const map = useMap();
+  useEffect(() => {
+    let frame = 0;
+    const run = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const box = map.getContainer().getBoundingClientRect();
+        const items: { el: HTMLElement; span: HTMLElement; x: number; y: number; r: number; rank: number; order: number; left: boolean }[] =
+          [];
+        map.eachLayer((layer) => {
+          if (!(layer instanceof L.Marker)) return;
+          const el = layer.getElement();
+          const span = el?.querySelector("span");
+          if (!el || !span || !el.classList.contains("fpin")) return;
+          const p = map.latLngToContainerPoint(layer.getLatLng());
+          const state = el.classList.contains("on") ? "on" : el.classList.contains("must") ? "must" : "idle";
+          const order = Number(el.querySelector("b")?.textContent) || 99;
+          items.push({
+            el,
+            span,
+            x: p.x,
+            y: p.y,
+            r: state === "on" ? 14 : 10,
+            rank: RANK[state],
+            order,
+            left: el.classList.contains("prefer-left"),
+          });
+        });
+        type Rect = { x1: number; y1: number; x2: number; y2: number };
+        const taken: Rect[] = items.map((i) => ({ x1: i.x - i.r, y1: i.y - i.r, x2: i.x + i.r, y2: i.y + i.r }));
+        const hits = (a: Rect, b: Rect) => a.x1 < b.x2 + 3 && a.x2 + 3 > b.x1 && a.y1 < b.y2 + 3 && a.y2 + 3 > b.y1;
+        items.sort((a, b) => a.rank - b.rank || a.order - b.order);
+        for (const it of items) {
+          const w = it.span.offsetWidth;
+          const h = it.span.offsetHeight || 22;
+          const gap = it.r + 5;
+          const rect = (s: Slot): Rect =>
+            s === "r"
+              ? { x1: it.x + gap, y1: it.y - h / 2, x2: it.x + gap + w, y2: it.y + h / 2 }
+              : s === "l"
+                ? { x1: it.x - gap - w, y1: it.y - h / 2, x2: it.x - gap, y2: it.y + h / 2 }
+                : s === "b"
+                  ? { x1: it.x - w / 2, y1: it.y + gap, x2: it.x + w / 2, y2: it.y + gap + h }
+                  : { x1: it.x - w / 2, y1: it.y - gap - h, x2: it.x + w / 2, y2: it.y - gap };
+          const inside = (r: Rect) => r.x1 >= 4 && r.y1 >= 4 && r.x2 <= box.width - 4 && r.y2 <= box.height - 24;
+          const own = { x1: it.x - it.r, y1: it.y - it.r, x2: it.x + it.r, y2: it.y + it.r };
+          const order = it.left ? (["l", "r", "b", "t"] as Slot[]) : SLOTS;
+          let pick: Slot | null = null;
+          for (const s of order) {
+            const r = rect(s);
+            if (inside(r) && !taken.some((t) => t !== own && hits(r, t) && !(t.x1 === own.x1 && t.y1 === own.y1))) {
+              pick = s;
+              break;
+            }
+          }
+          if (!pick && it.rank === 0) pick = order.find((s) => inside(rect(s))) || order[0];
+          it.el.dataset.slot = pick || "hide";
+          if (pick) taken.push(rect(pick));
+        }
+      });
+    };
+    run();
+    map.on("zoomend moveend resize layeradd", run);
+    return () => {
+      cancelAnimationFrame(frame);
+      map.off("zoomend moveend resize layeradd", run);
+    };
+  }, [map, signature]);
   return null;
 }
 
@@ -96,6 +177,7 @@ export function FinderMap({
     >
       <TileLayer attribution={ATTR} url={TILES} />
       <Frame route={framed} />
+      <LabelLayout signature={`${active?.id ?? ""}|${include.join(",")}|${routeOnly}`} />
       {routes.map((route) => (
         <Polyline
           key={route.id}
