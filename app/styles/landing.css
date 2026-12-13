@@ -692,8 +692,7 @@
   width: var(--wrap);
   margin: 0 auto;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 32px;
+  gap: 28px;
   padding: 40px 0 56px;
   border-top: 1px solid var(--line);
 }
@@ -784,9 +783,6 @@
   .inside div {
     grid-template-columns: 1fr;
     gap: 4px;
-  }
-  .land-foot {
-    grid-template-columns: 1fr;
   }
 }
 
@@ -928,118 +924,86 @@
 }
 
 .reel-foot {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: 14px;
-}
-.reel-foot .reel-trips {
-  grid-column: 1 / -1;
-}
-.reel-pause {
-  justify-self: end;
-  padding: 4px 0;
-  border: 0;
-  background: none;
-  color: rgba(255, 255, 255, 0.85);
-  font-size: 13px;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-.reel-pause:hover {
-  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
 }
 .reel-place {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 10px;
+  display: grid;
+  gap: 2px;
   margin: 0;
-  font-size: 15px;
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.4);
 }
 .reel-place strong {
-  font-size: 17px;
-}
-.reel-place span {
-  opacity: 0.85;
-}
-.reel-place small {
-  margin-left: auto;
-  font-size: 11px;
-  opacity: 0.7;
-}
-.reel-trips {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-}
-.reel-trip {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  display: grid;
-  align-content: start;
-  gap: 4px;
-  padding: 14px 16px 16px;
-  text-align: left;
-  color: #fff;
-  background: rgba(14, 24, 36, 0.38);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: var(--r-card);
-  backdrop-filter: blur(14px) saturate(1.2);
-  cursor: pointer;
-  overflow: hidden;
-  transition:
-    background-color 200ms ease,
-    border-color 200ms ease;
-}
-.reel-trip.on {
-  background: rgba(255, 255, 255, 0.94);
-  border-color: #fff;
-  color: var(--ink);
-}
-.reel-trip:active {
-  transform: scale(0.98);
-}
-.reel-trip-name {
-  font-weight: 700;
   font-size: 16px;
 }
-.reel-trip-stops {
-  font-size: 13px;
-  line-height: 1.4;
-  opacity: 0.85;
+.reel-place small {
+  font-size: 11px;
+  opacity: 0.72;
 }
-.reel-trip .route-mini {
-  margin: 6px 0 4px;
+.reel-dashes {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
-.reel-trip:not(.on) .route-mini i {
-  opacity: 0.8;
+.reel-dashes button {
+  position: relative;
+  width: 26px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
 }
-.reel-trip-cost {
-  font-size: 13px;
-  font-weight: 650;
-}
-.reel-trip.on .reel-trip-cost {
-  color: var(--sea-deep);
-}
-/* How long until the next photo. Linear, because it is a clock. */
-.reel-timer {
+.reel-dashes button::before {
+  content: "";
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 0;
+  top: 50%;
   height: 3px;
-  background: var(--sea);
+  margin-top: -1.5px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.38);
+  transition: background-color 200ms ease;
+}
+.reel-dashes button:hover::before {
+  background: rgba(255, 255, 255, 0.7);
+}
+.reel-dashes button.on::before {
+  background: rgba(255, 255, 255, 0.55);
+}
+.reel-dashes button i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 3px;
+  margin-top: -1.5px;
+  border-radius: 2px;
+  background: #fff;
   transform-origin: left;
   animation: reel-timer linear both;
 }
+.reel-dashes .reel-pause {
+  width: 32px;
+  height: 32px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  display: grid;
+  place-items: center;
+}
+.reel-dashes .reel-pause::before {
+  display: none;
+}
+.reel-pause svg {
+  width: 12px;
+  height: 12px;
+  fill: #fff;
+}
+/* How long until the next photo. Linear, because it is a clock. */
 @keyframes reel-timer {
   from {
     transform: scaleX(0);
@@ -1048,12 +1012,41 @@
     transform: scaleX(1);
   }
 }
-@media (hover: hover) and (pointer: fine) {
-  .reel-trip:not(.on):hover {
-    background: rgba(14, 24, 36, 0.55);
-    border-color: rgba(255, 255, 255, 0.4);
-  }
+
+/* The hero form sits on a white card so it reads on any photo. */
+.reel .land-start {
+  max-width: 560px;
+  padding: 18px;
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 18px 50px rgba(8, 16, 28, 0.28);
 }
+.reel .land-start label {
+  color: var(--ink);
+}
+.reel .land-start-row input {
+  color: var(--ink);
+  background: var(--plaster);
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+.reel .land-start-row input::placeholder {
+  color: var(--ink-faint);
+}
+.reel .land-start-row input:focus {
+  border-color: var(--sea);
+  background: var(--paper);
+}
+.land-start-more {
+  margin: 12px 0 0;
+  font-size: 14.5px;
+  color: var(--ink-soft);
+}
+.land-start-more a {
+  font-weight: 650;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .reel-photo.on img {
     animation: reel-drift 9000ms var(--ease-out) both;
@@ -1061,17 +1054,8 @@
   .reel-copy {
     animation: reel-rise 700ms var(--ease-out) 120ms backwards;
   }
-  .reel-trips li {
-    animation: reel-rise 600ms var(--ease-out) backwards;
-  }
-  .reel-trips li:nth-child(2) {
-    animation-delay: 60ms;
-  }
-  .reel-trips li:nth-child(3) {
-    animation-delay: 120ms;
-  }
-  .reel-trips li:nth-child(4) {
-    animation-delay: 180ms;
+  .reel-place strong {
+    animation: reel-rise 500ms var(--ease-out) both;
   }
   @keyframes reel-drift {
     from {
@@ -1084,16 +1068,13 @@
   @keyframes reel-rise {
     from {
       opacity: 0;
-      transform: translateY(16px);
+      transform: translateY(12px);
     }
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .reel-photo {
     transition: none;
-  }
-  .reel-timer {
-    display: none;
   }
 }
 
@@ -1109,9 +1090,6 @@
 }
 
 @media (max-width: 960px) {
-  .reel-trips {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .land-sample {
     grid-template-columns: 1fr;
   }
@@ -1124,22 +1102,13 @@
     padding-top: 28px;
     gap: 28px;
   }
-  .reel-trips {
-    display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    margin: 0 -20px;
-    padding: 0 20px 4px;
-    scroll-padding-inline: 20px;
-    scrollbar-width: none;
+  .reel-foot {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
   }
-  .reel-trips li {
-    flex: 0 0 78%;
-    scroll-snap-align: start;
-  }
-  .reel-place small {
-    margin-left: 0;
-    flex-basis: 100%;
+  .reel-dashes button {
+    width: 18px;
   }
 }
 
@@ -1458,5 +1427,572 @@
   }
   .pg-split {
     gap: 8px;
+  }
+}
+
+/* ---- Home, December pass: fewer words, more of the thing itself ---- */
+.land-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.land-head h2 {
+  font-size: clamp(28px, 3.4vw, 40px);
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+.land-head a {
+  font-weight: 650;
+  white-space: nowrap;
+}
+.land-section > h2 {
+  margin-bottom: 28px;
+}
+
+/* Routes teaser: the map with four trips beside it */
+.teaser {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr);
+  gap: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  min-height: 520px;
+}
+.teaser-map {
+  position: relative;
+  min-height: 360px;
+  background: #dfe7ea;
+}
+.teaser-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-left: 1px solid var(--line);
+}
+.teaser-side ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.tcard {
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  padding: 10px;
+  border-radius: 12px;
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color 150ms ease;
+}
+.tcard.on,
+.tcard:hover {
+  background: var(--sea-wash);
+}
+.tcard-photo {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--wash);
+}
+.tcard-photo img {
+  object-fit: cover;
+}
+.tcard-body {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.tcard-body small {
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--sea);
+}
+.tcard-body strong {
+  font-size: 15.5px;
+  line-height: 1.25;
+}
+.tcard-body > span:last-child {
+  font-size: 13.5px;
+  color: var(--ink-soft);
+}
+.tcard-body b {
+  color: var(--ink);
+}
+.teaser-all {
+  margin-top: auto;
+  min-height: 48px;
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+}
+
+/* How a trip comes together: three small animated pictures */
+.how {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.how h3 {
+  font-size: 19px;
+  letter-spacing: -0.01em;
+  margin: 18px 0 4px;
+}
+.how p {
+  margin: 0;
+  color: var(--ink-soft);
+}
+.how-art {
+  position: relative;
+  height: 230px;
+  border-radius: 16px;
+  background: var(--plaster);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.how-answers {
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  padding: 18px;
+}
+.how-row {
+  display: grid;
+  grid-template-columns: 28px 64px minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--paper);
+  box-shadow: 0 1px 3px rgba(21, 35, 58, 0.08);
+}
+.how-face,
+.et-face {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+}
+.how-name {
+  font-weight: 650;
+  font-size: 14px;
+}
+.how-budget {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--wash);
+  overflow: hidden;
+}
+.how-budget i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--sea);
+  transform-origin: left;
+}
+.how-check {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--olive);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.how-dates {
+  padding: 40px 18px 18px;
+  display: grid;
+  align-content: center;
+  gap: 18px;
+}
+.how-lane {
+  position: relative;
+  height: 14px;
+}
+.how-lane i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 7px;
+  transform-origin: left;
+}
+.how-lanes {
+  position: relative;
+  display: grid;
+  gap: 10px;
+}
+.how-band {
+  position: absolute;
+  top: -10px;
+  bottom: -10px;
+  border-radius: 8px;
+  background: rgba(29, 91, 184, 0.12);
+  border: 2px solid var(--sea);
+}
+.how-band span {
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--sea);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.how-axis {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--ink-faint);
+  margin-top: 4px;
+}
+.how-route svg {
+  width: 100%;
+  height: 100%;
+}
+.how-path-shadow {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 4;
+  stroke-dasharray: 4 6;
+  stroke-linecap: round;
+}
+.how-path {
+  fill: none;
+  stroke: var(--sea);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.how-other {
+  fill: var(--line-strong);
+}
+.how-stop circle {
+  fill: var(--paper);
+  stroke: var(--sea);
+  stroke-width: 3;
+}
+.how-stop text {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .how-row {
+    opacity: 0;
+    transform: translateY(10px);
+    transition:
+      opacity 400ms var(--ease-out),
+      transform 400ms var(--ease-out);
+    transition-delay: calc(var(--i) * 180ms);
+  }
+  .how-budget i {
+    transform: scaleX(0);
+    transition: transform 600ms var(--ease-out);
+    transition-delay: calc(var(--i) * 180ms + 250ms);
+  }
+  .how-check path {
+    stroke-dasharray: 20;
+    stroke-dashoffset: 20;
+    transition: stroke-dashoffset 300ms var(--ease-out);
+    transition-delay: calc(var(--i) * 180ms + 500ms);
+  }
+  .how-lane i {
+    transform: scaleX(0);
+    transition: transform 700ms var(--ease-out);
+    transition-delay: calc(var(--i) * 140ms + 700ms);
+  }
+  .how-band {
+    opacity: 0;
+    transform: scaleY(0.9);
+    transition:
+      opacity 400ms var(--ease-out),
+      transform 400ms var(--ease-out);
+    transition-delay: 1.7s;
+  }
+  .how-path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 1.6s var(--ease-in-out) 1.6s;
+  }
+  .how-stop {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    transform: scale(0.6);
+    transition:
+      opacity 300ms var(--ease-out),
+      transform 300ms var(--ease-out);
+    transition-delay: calc(1.6s + var(--i) * 320ms);
+  }
+  .how.seen .how-row,
+  .how.seen .how-band {
+    opacity: 1;
+    transform: none;
+  }
+  .how.seen .how-budget i,
+  .how.seen .how-lane i {
+    transform: none;
+  }
+  .how.seen .how-check path,
+  .how.seen .how-path {
+    stroke-dashoffset: 0;
+  }
+  .how.seen .how-stop {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Also in every trip: small working pictures instead of paragraphs */
+.et {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px 20px;
+}
+.et h3 {
+  font-size: 17px;
+  margin: 14px 0 2px;
+}
+.et p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+.et-art {
+  height: 150px;
+  border-radius: 14px;
+  background: var(--plaster);
+  border: 1px solid var(--line);
+  padding: 16px;
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  font-size: 13.5px;
+}
+.et-poll p {
+  margin: 0 0 2px;
+  font-weight: 700;
+  color: var(--ink);
+  font-size: 14px;
+}
+.et-poll div {
+  display: grid;
+  grid-template-columns: 70px minmax(0, 1fr) 16px;
+  align-items: center;
+  gap: 8px;
+}
+.et-poll i {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--sea);
+}
+.et-poll div + div i {
+  background: var(--line-strong);
+}
+.et-arrive div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px;
+  border-radius: 10px;
+  background: var(--paper);
+  font-weight: 650;
+}
+.et-book {
+  grid-template-columns: 1fr 1fr;
+  align-items: stretch;
+}
+.et-ticket {
+  display: grid;
+  gap: 2px;
+  align-content: start;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--paper);
+  border-left: 4px solid var(--olive);
+}
+.et-ticket span {
+  color: var(--ink-soft);
+  font-size: 12.5px;
+}
+.et-ticket em {
+  font-style: normal;
+  font-weight: 700;
+  font-size: 12.5px;
+  color: var(--olive);
+  margin-top: 6px;
+}
+.et-ticket.open {
+  border-left-color: var(--line-strong);
+}
+.et-ticket.open em {
+  color: var(--ink-soft);
+}
+.et-split {
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 28px;
+}
+.et-split .et-face {
+  width: 44px;
+  height: 44px;
+  font-size: 17px;
+}
+.et-arrow {
+  position: relative;
+  height: 2px;
+  background: var(--ink);
+  display: grid;
+  place-items: center;
+}
+.et-arrow::after {
+  content: "";
+  position: absolute;
+  right: -1px;
+  top: -4px;
+  border: 5px solid transparent;
+  border-left: 7px solid var(--ink);
+  border-right: 0;
+}
+.et-arrow b {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  font-size: 14px;
+}
+.et-pack span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+.et-pack span::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  border: 2px solid var(--line-strong);
+  background: var(--paper);
+}
+.et-pack span.done {
+  color: var(--ink-soft);
+  text-decoration: line-through;
+}
+.et-pack span.done::before {
+  background: var(--olive);
+  border-color: var(--olive);
+}
+.et-days {
+  grid-template-columns: repeat(3, 1fr);
+  align-items: start;
+  gap: 6px;
+  padding: 12px;
+}
+.et-days div {
+  display: grid;
+  gap: 4px;
+}
+.et-days small {
+  font-weight: 700;
+  color: var(--ink-faint);
+  font-size: 11.5px;
+}
+.et-days span {
+  padding: 5px 6px;
+  border-radius: 6px;
+  background: var(--paper);
+  font-size: 12px;
+  font-weight: 600;
+  border-left: 3px solid var(--sea);
+}
+.et-days span.move {
+  border-left-color: var(--ink-faint);
+  color: var(--ink-soft);
+  background: transparent;
+}
+
+/* FAQ, shorter; footer with the join form */
+.land-faq .faq {
+  max-width: 760px;
+}
+.land-foot .land-join {
+  margin: 0;
+  color: var(--ink);
+}
+.land-foot .land-join label {
+  font-weight: 650;
+}
+.land-foot .land-join .btn {
+  min-height: 40px;
+}
+.land-foot-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.land-foot-row nav {
+  display: flex;
+  gap: 20px;
+}
+.land-foot-row nav a {
+  color: var(--ink-soft);
+  font-weight: 600;
+  text-decoration: none;
+}
+.land-foot .fine {
+  font-size: 13px;
+  max-width: 80ch;
+}
+
+@media (max-width: 960px) {
+  .teaser {
+    grid-template-columns: 1fr;
+  }
+  .teaser-side {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .how,
+  .et {
+    grid-template-columns: 1fr;
+  }
+  .et {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .et {
+    grid-template-columns: 1fr;
+  }
+  .reel .land-start {
+    padding: 14px;
   }
 }

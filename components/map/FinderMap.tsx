@@ -39,7 +39,7 @@ function Frame({ route }: { route: PlannedRoute | null }) {
     const bounds = L.latLngBounds(pts);
     const wide = map.getContainer().clientWidth > 600;
     const opts = {
-      paddingTopLeft: (wide ? [60, 40] : [24, 24]) as L.PointTuple,
+      paddingTopLeft: (wide ? [120, 40] : [24, 24]) as L.PointTuple,
       paddingBottomRight: (wide ? [110, 40] : [56, 30]) as L.PointTuple,
       maxZoom: 7.5,
     };
@@ -67,6 +67,7 @@ export function FinderMap({
   framed,
   include,
   onCity,
+  quiet = false,
 }: {
   routes: PlannedRoute[];
   active: PlannedRoute | null;
@@ -74,6 +75,8 @@ export function FinderMap({
   framed: PlannedRoute | null;
   include: string[];
   onCity: (id: string) => void;
+  /** On the home page the map sits in the scroll, so it must not grab the wheel or a swipe. */
+  quiet?: boolean;
 }) {
   const order = new Map(active ? active.stops.map((s, i) => [s.cityId, i + 1] as const) : []);
   return (
@@ -81,7 +84,10 @@ export function FinderMap({
       center={[39.5, 18.5]}
       zoom={5}
       zoomSnap={0.25}
-      scrollWheelZoom
+      scrollWheelZoom={!quiet}
+      dragging={!quiet}
+      touchZoom={!quiet}
+      doubleClickZoom={!quiet}
       zoomControl={false}
       style={{ height: "100%", width: "100%" }}
     >
