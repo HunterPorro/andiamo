@@ -4,7 +4,9 @@ import Image from "next/image";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { CITIES } from "@/lib/catalog";
 import { airlineMark, durationLabel, stopsLabel, type Fare } from "@/lib/fares";
-import { money, overlapInfo, pretty } from "@/lib/logic";
+import { addDays, buildPlan, initialStops, money, overlapInfo, pretty } from "@/lib/logic";
+import { buildDayCards } from "@/lib/days";
+import { unbookedNights } from "@/lib/reservations";
 import { outPath } from "@/lib/links";
 import type { Bundle, Member, PoolKind, Reservation } from "@/lib/types";
 import { Reservations } from "@/components/book/Reservations";
@@ -59,7 +61,6 @@ export function BookPanel({
   const people = Math.max(1, bundle.members.length || 5);
   const tripEnd = overlapInfo(bundle.members).best.at(-1) || "2027-06-13";
   const [from, setFrom] = useState("PHL");
-  const [depart, setDepart] = useState("2027-06-05");
   const [ret, setRet] = useState(tripEnd);
   const [openJaw, setOpenJaw] = useState(true);
   const [adults, setAdults] = useState(String(people));
@@ -75,9 +76,29 @@ export function BookPanel({
   const barHeight = (price: number) => (dearestDay === cheapestDay ? 60 : 34 + ((price - cheapestDay) / (dearestDay - cheapestDay)) * 66);
   const [links, setLinks] = useState<{ skyscanner: string; google: string } | null>(null);
   const [loading, setLoading] = useState(false);
-  const [city, setCity] = useState("Rome");
+  // Stays opens on the first night nobody has a bed for, in the city the plan has that night.
+  const firstGap = useMemo(() => {
+    const plan = buildPlan(bundle.members, bundle.hearts, bundle.trip.route);
+    const stops = initialStops(plan);
+    const end = addDays(
+      plan.start,
+      stops.reduce((sum, stop) => sum + stop.nights, 0),
+    );
+    const gaps = unbookedNights(bundle.reservations, plan.start, end);
+    const cards = buildDayCards(stops, plan.start);
+    const card = cards.find((c) => c.date === gaps[0] && c.cityId);
+    if (!card) return null;
+    let run = 1;
+    while (gaps.includes(addDays(card.date, run)) && cards.find((c) => c.date === addDays(card.date, run))?.cityId === card.cityId)
+      run += 1;
+    return { date: card.date, city: card.city, nights: run, open: gaps };
+    // Only the first render decides where Stays opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const [city, setCity] = useState(firstGap && CITIES.some((c) => c.name === firstGap.city) ? firstGap.city : "Rome");
   const [tier, setTier] = useState("mid");
-  const [nights, setNights] = useState(3);
+  const [nights, setNights] = useState(firstGap?.nights || 3);
+  const [depart, setDepart] = useState(firstGap?.date || "2027-06-05");
   const [note, setNote] = useState<string | null>(null);
   const [fareError, setFareError] = useState<string | null>(null);
 
@@ -332,6 +353,12 @@ export function BookPanel({
             {nights === 1 ? "1 night" : `${nights} nights`} from {pretty(depart)} for {people}. {stay.label} runs about{" "}
             {money(stay.nightly)} a night each, so about <strong>{money(stayTotal)}</strong> for the group.
           </p>
+          {firstGap ? (
+            <p className="stay-gap">
+              {firstGap.open.length === 1 ? "One night still has" : `${firstGap.open.length} nights still have`} no bed. This opens on the
+              first one, {pretty(firstGap.date)} in {firstGap.city}.
+            </p>
+          ) : null}
           <div className="stay-controls">
             <div className="chips views" role="group" aria-label="City">
               {CITIES.slice(0, 8).map((row) => (

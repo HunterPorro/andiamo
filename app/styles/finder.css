@@ -190,7 +190,7 @@
 }
 .seg button {
   flex: 1;
-  min-height: 36px;
+  min-height: 40px;
   border: 0;
   border-radius: 8px;
   background: transparent;
@@ -946,4 +946,55 @@
 }
 .stays-grid .stay-card {
   padding: 0;
+}
+
+/* Group tab, someone who hasn't said who they are: one clear first step */
+.join-card {
+  border-color: var(--sea);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sea) 14%, transparent);
+}
+.join-card h2 {
+  margin: 0 0 6px;
+}
+.join-card p {
+  margin: 0 0 14px;
+  max-width: 62ch;
+}
+.join-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.join-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 6px 16px 6px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  background: var(--paper);
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+}
+.join-name:hover {
+  border-color: var(--sea);
+}
+.join-name.new {
+  padding-left: 16px;
+  border-style: dashed;
+  color: var(--sea);
+}
+.route-mini-text {
+  display: block;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+  line-height: 1.4;
+}
+
+.stay-gap {
+  margin: -4px 0 12px;
+  color: var(--ink-soft, #4a4a4a);
+  font-size: 0.95rem;
 }

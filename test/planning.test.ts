@@ -97,7 +97,7 @@ test("openJawNote follows the route and sends island endings home through Athens
       { name: "Rome", cityId: "rome" },
       { name: "Naxos", cityId: "naxos" },
     ]),
-    "Fly into Rome, ferry back from Naxos and home from Athens.",
+    "Fly into Rome, then home from Naxos through Athens.",
   );
   assert.equal(openJawNote([{ name: "Lisbon", cityId: null }]), "Fly into Lisbon and home from there.");
 });
@@ -129,14 +129,14 @@ test("stayClash ignores bookings with no city and anything that isn't a stay", a
   assert.equal(stayClash({ ...base, kind: "tour", city: "Rome" }, "Florence"), false);
 });
 
-test("the last day puts the ferry before the flight when the trip ends on an island", async () => {
+test("the last day flies from the island through Athens rather than ferrying and flying the same day", async () => {
   const { homeDayNote } = await import("../lib/logic");
   assert.match(
     homeDayNote([
       { name: "Rome", cityId: "rome" },
       { name: "Naxos", cityId: "naxos" },
     ]),
-    /ferry from Naxos to Piraeus/,
+    /flight from Naxos to Athens/,
   );
   assert.equal(homeDayNote([{ name: "Lisbon", cityId: "lisbon" }]), "Flight home from Lisbon.");
 });

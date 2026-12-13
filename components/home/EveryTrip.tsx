@@ -27,7 +27,7 @@ export function EveryTrip() {
           </div>
         </div>
         <h3>Polls</h3>
-        <p>For the calls a heart can't settle.</p>
+        <p>Vote on the things that need a decision.</p>
       </li>
       <li>
         <div className="et-art et-arrive" aria-hidden="true">

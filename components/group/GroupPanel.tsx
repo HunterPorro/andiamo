@@ -28,7 +28,6 @@ import { UpNext } from "@/components/group/UpNext";
 import { Avatar } from "@/components/ui/Avatar";
 import { CostLead } from "@/components/ui/CostLead";
 import { HeartButton } from "@/components/ui/HeartButton";
-import { WhoPicker } from "@/components/ui/WhoPicker";
 import { BudgetChart } from "@/components/ui/BudgetChart";
 
 /** "Maya", "Maya and Jordan", "Maya, Jordan and Priya". */
@@ -115,6 +114,29 @@ export function GroupPanel({
           {section === "packing" && <PackPanel bundle={bundle} me={me} onChange={onChange} onClaim={onClaim} />}
           {section === "overview" && (
             <>
+              {!me && onClaim && (
+                <section className="card join-card">
+                  <h2>Which one is you?</h2>
+                  <p>
+                    Tap your name to see the trip as you. New to the group? Answer five quick questions, about two minutes. Your answers
+                    move the dates, the route and the budget.
+                  </p>
+                  <div className="join-names">
+                    {members.map((m) => (
+                      <button key={m.id} type="button" className="join-name" onClick={() => onClaim(m.id)}>
+                        <Avatar name={m.name} />
+                        {m.name.split(" ")[0]}
+                      </button>
+                    ))}
+                    {onSave && (
+                      <button type="button" className="join-name new" onClick={() => setRedo(true)}>
+                        I’m not listed
+                      </button>
+                    )}
+                  </div>
+                  {redo && onSave && <SurveyPanel me={null} saving={saving} onSave={(input) => onSave(input, { stay: true })} />}
+                </section>
+              )}
               <section className="card next-decision">
                 <h2>
                   {plan.cost && budget?.ok
@@ -137,13 +159,12 @@ export function GroupPanel({
                     {pretty(addDays(plan.start, -42))}.
                   </p>
                 </div>
-                {onSave && (
+                {me && onSave && (
                   <button className="textbtn" type="button" onClick={() => setRedo((open) => !open)}>
-                    {redo ? "Hide the survey" : "Redo my answers"}
+                    {redo ? "Hide the survey" : "Change my answers"}
                   </button>
                 )}
-                {redo && onSave && <SurveyPanel me={me} saving={saving} onSave={(input) => onSave(input, { stay: true })} />}
-                {!me && onClaim && <WhoPicker members={members} onClaim={onClaim} />}
+                {me && redo && onSave && <SurveyPanel me={me} saving={saving} onSave={(input) => onSave(input, { stay: true })} />}
               </section>
 
               <UpNext
@@ -161,7 +182,7 @@ export function GroupPanel({
 
               <section className="stats rise repeat-cards">
                 <div className="stat">
-                  <span>Shared dates</span>
+                  <span>Everyone is free</span>
                   <b>{overlap.best.length ? `${pretty(overlap.best[0])}–${pretty(overlap.best[overlap.best.length - 1])}` : "None yet"}</b>
                 </div>
                 <div className="stat">
@@ -169,8 +190,10 @@ export function GroupPanel({
                   <b>{budget?.ok ? `Up to ${money(budget.ceiling)}` : "No overlap"}</b>
                 </div>
                 <div className="stat">
-                  <span>Length the dates allow</span>
-                  <b>{plan.weeks === 1 ? "1 week" : "2 weeks"}</b>
+                  <span>The plan</span>
+                  <b>
+                    {pretty(plan.start)}–{pretty(plan.end)}
+                  </b>
                 </div>
                 <div className="stat">
                   <span>Leaning toward</span>
@@ -229,7 +252,7 @@ export function GroupPanel({
               )}
 
               <section className="card">
-                <h2>Where the group will argue</h2>
+                <h2>Where the group disagrees</h2>
                 <ul className="argue-list">
                   {plan.conflicts.slice(0, 3).map((c) => (
                     <li key={c}>{c}</li>

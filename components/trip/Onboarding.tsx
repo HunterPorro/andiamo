@@ -52,7 +52,7 @@ const VIBE_HINT: Record<Vibe, string> = {
 const BED: Record<Lodging, string> = {
   hostel: "A dorm near Termini or the port. Fine for one night.",
   budget: "A private room. Basic hotel or a tight apartment.",
-  mid: "A flat split four ways. This is the researched baseline.",
+  mid: "A shared flat or a simple hotel. Most groups pick this.",
   boutique: "A small hotel on a quieter street. Rooms that face a bus route cost less.",
   luxury: "A caldera view or a pool. This is how the ceiling breaks.",
 };

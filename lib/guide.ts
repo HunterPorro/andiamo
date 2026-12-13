@@ -83,7 +83,7 @@ export const GUIDE: Record<string, Guide> = {
         name: "Monti",
         tier: "Mid-range",
         price: "$70–$110",
-        tip: "Between the Colosseum and a real dinner street. Split a flat four ways.",
+        tip: "Between the Colosseum and a real dinner street. Big flats here suit a group.",
       },
       { name: "Trastevere", tier: "Mid-range", price: "$65–$100", tip: "The meal of the trip. The walk home is the evening plan." },
       { name: "Termini", tier: "Hostel", price: "$28–$45", tip: "The cheap landing pad. Fine for one night. Rough after midnight." },

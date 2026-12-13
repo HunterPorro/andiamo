@@ -80,7 +80,7 @@ export function midpoint(r: Range) {
 export function fitAgainst(estimate: number, ceiling: number) {
   const gap = estimate - ceiling;
   if (gap <= 0) return `Fits your ${money(ceiling)} max`;
-  return `${money(gap)} over`;
+  return `${money(gap)} over the group limit of ${money(ceiling)}`;
 }
 
 export function nightsWord(n: number) {
@@ -366,7 +366,7 @@ export function buildPlan(members: Member[], hearts: Heart[], route?: string | n
     const span = overlap.best.length
       ? `${pretty(overlap.best[0])}–${pretty(overlap.best[overlap.best.length - 1])} (${overlap.best.length} days)`
       : "no shared run";
-    conflicts.push(`${namesOf(want2)} asked for two weeks. Shared dates are ${span}, so the plan is one week.`);
+    conflicts.push(`${namesOf(want2)} asked for two weeks. Everyone is free ${span}, which only fits one week.`);
   }
   const tiers = new Map<Lodging, Member[]>();
   members.forEach((m) => {
@@ -376,9 +376,7 @@ export function buildPlan(members: Member[], hearts: Heart[], route?: string | n
   });
   if (tiers.size >= 3) {
     const bits = [...tiers.entries()].map(([tier, people]) => `${TIER_LABEL[tier]} (${namesOf(people)})`);
-    conflicts.push(
-      `Lodging votes are split: ${bits.join(", ")}. Costs here use ${TIER_LABEL[lodging]}, the researched baseline when that is the middle setting.`,
-    );
+    conflicts.push(`Lodging votes are split: ${bits.join(", ")}. Prices here use ${TIER_LABEL[lodging].toLowerCase()}, the middle choice.`);
   }
   const pricey = hearts.filter((h) => h.targetId === "santorini" || h.targetId === "mykonos");
   if (!preset && winner.d.id === "italy-greece" && pricey.length && ceiling <= 2200) {
@@ -588,7 +586,7 @@ export function openJawNote(stops: Pick<PlanStop, "name" | "cityId">[]) {
   const island = lastCity?.country === "Greece" && lastCity.id !== "athens";
   const last = island ? "Athens" : lastStop.name;
   if (first === last) return `Fly into ${first} and home from there.`;
-  return island ? `Fly into ${first}, ferry back from ${lastStop.name} and home from Athens.` : `Fly into ${first}, home from ${last}.`;
+  return island ? `Fly into ${first}, then home from ${lastStop.name} through Athens.` : `Fly into ${first}, home from ${last}.`;
 }
 
 /** What the last afternoon looks like: the boat back first when the trip ends on an island. */
@@ -597,7 +595,7 @@ export function homeDayNote(stops: Pick<PlanStop, "name" | "cityId">[]) {
   const lastStop = stops[stops.length - 1];
   const lastCity = lastStop.cityId ? cityById(lastStop.cityId) : null;
   if (lastCity?.country === "Greece" && lastCity.id !== "athens")
-    return `Morning ferry from ${lastStop.name} to Piraeus, then the flight home from Athens. Leave a few hours between them.`;
+    return `Short morning flight from ${lastStop.name} to Athens, about 45 minutes, then home. Book both on one ticket so a delay is the airline’s problem. The ferry to Piraeus takes 4 to 7 hours and summer winds cancel sailings, so don’t ferry and fly home the same day.`;
   return `Flight home from ${lastStop.name}.`;
 }
 

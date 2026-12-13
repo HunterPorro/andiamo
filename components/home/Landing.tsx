@@ -71,7 +71,9 @@ export function Landing() {
       >
         <div className="land-hero-copy">
           <h1>The group trip, without the group chat.</h1>
-          <p className="lede">Send one link. Andiamo finds the dates, budget and route that work for everyone.</p>
+          <p className="lede">
+            Planning Italy and Greece with friends? Send one link, and Andiamo finds the dates, budget and route that work for everyone.
+          </p>
           <form className="land-start" onSubmit={start}>
             <label htmlFor="trip-name">Name your trip</label>
             <div className="land-start-row">
@@ -93,7 +95,8 @@ export function Landing() {
               </p>
             )}
             <p className="land-start-more">
-              Not sure where yet? <Link href="/routes">Browse {ALL_ROUTES.length} routes on the map</Link>
+              Free, and nobody needs an account. Not sure where yet?{" "}
+              <Link href="/routes">Browse {ALL_ROUTES.length} routes on the map</Link>
             </p>
           </form>
         </div>
